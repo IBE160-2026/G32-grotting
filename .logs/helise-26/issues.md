@@ -378,3 +378,4 @@
 - [ ] 2026-11-25 [epic-6-retrospektiv](929-2026-11-25-17-12-00-epic-6-retrospektiv.md) — `application-form.tsx` er 714 linjer (518 før Epic 6) og `use-phase-two.ts` 702; del opp før mer legges til på Søknad
 - [ ] 2026-11-25 [epic-6-retrospektiv](929-2026-11-25-17-12-00-epic-6-retrospektiv.md) — oppfølgingsreview anbefalt og ikke kjørt: 6.12 (fire medium test-patcher) og 6.2 (økt-oppslag og innloggingsopprydding uten deterministisk samtidighetstest)
 - [ ] 2026-11-25 [epic-6-retrospektiv](929-2026-11-25-17-12-00-epic-6-retrospektiv.md) — 3. desember er åtte dager unna: live-sjekklista (Epic 5 retro punkt 16) og CV-oppføringsgrensen (punkt 17, besluttet 2026-11-21, ikke bygd) står åpne; Story 7.1 avhenger av dem
+- [ ] 2026-11-26 [goal-md-for-epic-7](927-2026-11-26-10-04-18-goal-md-for-epic-7.md) — Helene: les `goal.md` og bekreft valgene (ingen live KI-kall, CV-oppføringsgrensen utenfor), og commit/merge den før `/goal` startes
