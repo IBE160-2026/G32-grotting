@@ -4,7 +4,7 @@ Covers NFR-1 to NFR-4, SM-7, SM-8, PRD §9.3 and UX-DR47.
 
 **How to read this.** A row with Tester «Claude» is something a machine did: it says the date, what was run and what it does not cover. A row that needs a person or a live AI request has an empty Date and Tester and the Result «ikke kjørt». It is open, not passed. An automated row never stands in for a manual one.
 
-**State of the code for Claude's rows:** commit `11ae4d5` with the Story 7.2 changes not yet committed (they are the commits of this story's pull request). All rows are from 2026-11-30, on the developer machine (Windows 11). Nothing here was run on the local Docker app, on Hosted or with a live AI request.
+**State of the code for Claude's rows:** commit `0bc83bd`, the Story 7.2 commit that holds the code and tests of its pull request. All rows are from 2026-11-30, on the developer machine (Windows 11). Nothing here was run on the local Docker app, on Hosted or with a live AI request.
 
 ## Summary
 
@@ -25,16 +25,16 @@ Covers NFR-1 to NFR-4, SM-7, SM-8, PRD §9.3 and UX-DR47.
 
 **Date and tester:** 2026-11-30, Claude.
 
-**What was run:** `next build`, then a freshly started `next start -p 3107` on the host, set up as the Playwright server (`E2E=1`, `TEST_MODE=true`, `APP_ENV=local`, `DATABASE_URL=pglite://memory`, the made-up `ENCRYPTION_KEY` of `playwright.config.ts`, accounts on by default), and `npx tsx scripts/time-score.ts http://localhost:3107`. The time is measured in the page, from the click on «Analyser og skriv utkast» to the score sentence being visible in the document. Each submission is a new tab, so a new Application. The first submission of each ad asks for the Keyword list and saves it; NFR-4's 2 s are for a saved list, so it is shown but not counted. The server log shows four Keyword requests, one per Fixture, all answered from Cached responses. A counted run on the code-only list fails a Fixture; that rule was added to the script after these runs, and none of them was on the code-only list.
+**What was run:** `next build`, then a freshly started `next start -p 3107` on the host, set up as the Playwright server (`E2E=1`, `TEST_MODE=true`, `APP_ENV=local`, `DATABASE_URL=pglite://memory`, the made-up `ENCRYPTION_KEY` of `playwright.config.ts`, accounts on by default), and `npx tsx scripts/time-score.ts http://localhost:3107`. The time is measured in the page, from the click on «Analyser og skriv utkast» to the score sentence being visible in the document. Each submission is a new tab, so a new Application. The first submission of each ad asks for the Keyword list and saves it; NFR-4's 2 s are for a saved list, so it is shown but not counted. The server log shows four Keyword requests, one per Fixture, all answered from Cached responses. A counted run on the code-only list fails a Fixture. The table is one run of the script, at 2026-11-30T18:29Z, on commit `0bc83bd` with a clean tree.
 
 **Machine:** AMD Ryzen 7 5800U, 16 threads, 14 GB, Windows 11 (10.0.26300), Node 26.7.0, Chromium 158. **Not the local Docker app.**
 
 | Fixture | First submission, not counted | Run 1 | Run 2 | Run 3 | Run 4 | Run 5 | Score shown | Result |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| example-nordic-digital | 177 ms | 145 ms | 148 ms | 149 ms | 141 ms | 142 ms | 63 % samsvar – 12 av 19 nøkkelord | pass |
-| held-out-regnskap-kvale | 232 ms | 148 ms | 144 ms | 264 ms | 249 ms | 155 ms | 40 % samsvar – 8 av 20 nøkkelord | pass |
-| nursing-sarvurdering | 213 ms | 144 ms | 147 ms | 143 ms | 137 ms | 159 ms | 41 % samsvar – 7 av 17 nøkkelord | pass |
-| two-column-fjord-analytics | 162 ms | 105 ms | 105 ms | 105 ms | 105 ms | 105 ms | 82 % samsvar – 9 av 11 nøkkelord | pass |
+| example-nordic-digital | 175 ms | 143 ms | 145 ms | 139 ms | 143 ms | 142 ms | 63 % samsvar – 12 av 19 nøkkelord | pass |
+| held-out-regnskap-kvale | 222 ms | 143 ms | 141 ms | 145 ms | 143 ms | 145 ms | 40 % samsvar – 8 av 20 nøkkelord | pass |
+| nursing-sarvurdering | 195 ms | 130 ms | 130 ms | 145 ms | 141 ms | 136 ms | 41 % samsvar – 7 av 17 nøkkelord | pass |
+| two-column-fjord-analytics | 151 ms | 98 ms | 98 ms | 96 ms | 98 ms | 94 ms | 82 % samsvar – 9 av 11 nøkkelord | pass |
 
 **Does not cover:** the Docker app and its Postgres, a live run, a new ad in a live run (it waits for the Keyword request, FR-5b), another machine or browser, a network between browser and app. The times of the AI sections are not written down: Test mode answers them from files, so they say nothing about the 60 s.
 

@@ -203,6 +203,7 @@ Status: done (this spec's scope). Story 7.2 itself stays `review` in `sprint-sta
 - `npm test`, after the review patches: first run 411 of 412 Playwright tests (the new border check ran on the saved Application while it loaded; fixed by waiting for the content). Second run: exit 0; Biome 478 files, `tsc`, Vitest 166 files with 1967 passed and 2 expected failures, Playwright 412 passed.
 - The four changed specs repeated five times: first round 174 of 175 (a file chooser event lost in the keyboard walk; the listener is now registered earlier, same assertions), then 12 of 12 for the walk and 175 of 175 for all four.
 - Fault tests seen failing before their fix: error pages (3), focus (4), thousands separator (1), caption (2). Not seen failing: the global «Prøv igjen» test, the 360 px border check, the stops added to the keyboard walk.
+- Timed score, `scripts/time-score.ts` against a freshly started server on commit `0bc83bd`: 20 counted runs, 94 to 145 ms, all pass (Test mode on the host).
 - Docker test not run: no path that requires it was touched; `ci` runs it on the pull request.
 
 **Residual risks:** Chromium only; 44 px touch targets not checked; the phone routes are untried; the focus move may make a screen reader read the whole page (screen-reader row).
