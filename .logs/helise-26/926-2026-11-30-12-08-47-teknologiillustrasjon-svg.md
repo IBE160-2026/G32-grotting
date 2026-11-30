@@ -4,6 +4,7 @@
 
 ### Oppgave
 Lage en illustrasjon i SVG-format av teknologien som brukes i applikasjonen.
+Deretter: en SVG til, med teknologistacken delt i frontend, backend, database og AI.
 
 ### Plan
 - Hente teknologivalgene fra `package.json`, konfigfilene, kildekoden og `docs/architecture.md`.
@@ -15,6 +16,7 @@ Lage en illustrasjon i SVG-format av teknologien som brukes i applikasjonen.
 - Vercel-boksen sier «Frozen skeleton, no AI», i tråd med README og D23.
 - Kontrollert ved rendring i Chromium. Ingen kode er endret, og ingen tester er kjørt.
 - Fontene er ikke bygd inn i SVG-en; uten Schibsted Grotesk og Archivo installert brukes reservefonter.
+- Ny fil `docs/tech-stack.svg` (1200×620) med de fire kategoriene; hosting, test og CI er ikke med, de står i `docs/technology.svg`. Ukommittert, kontrollert ved rendring i Chromium.
 
 ### Åpne punkter
 - `docs/architecture.md` §7 sier fortsatt at Vercel bygger og deployer `main`, men `main` har vært frosset siden 2026-11-19 (D23); rett før innlevering.
