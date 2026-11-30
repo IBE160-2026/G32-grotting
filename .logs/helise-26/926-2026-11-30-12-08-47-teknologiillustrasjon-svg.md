@@ -18,6 +18,7 @@ Deretter: en SVG til, med teknologistacken delt i frontend, backend, database og
 - Fontene er ikke bygd inn i SVG-en; uten Schibsted Grotesk og Archivo installert brukes reservefonter.
 - Ny fil `docs/tech-stack.svg` (1200×620) med de fire kategoriene; hosting, test og CI er ikke med, de står i `docs/technology.svg`. Ukommittert, kontrollert ved rendring i Chromium.
 - Begge SVG-filene committet etterpå (`0ba55fe`) på grenen `docs/tech-illustrations`; det erstatter «Ukommittert» over. Ikke pushet, ingen PR.
+- Til slutt, på brukerens bestilling: `goal.md` (Epic 7) committet, grenen pushet og PR #109 åpnet mot `main`, for merge når `ci` er grønn; det erstatter «Ikke pushet, ingen PR» over.
 
 ### Åpne punkter
 - `docs/architecture.md` §7 sier fortsatt at Vercel bygger og deployer `main`, men `main` har vært frosset siden 2026-11-19 (D23); rett før innlevering.
