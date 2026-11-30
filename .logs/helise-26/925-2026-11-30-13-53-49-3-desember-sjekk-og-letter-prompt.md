@@ -25,3 +25,5 @@ Finne neste steg i BMad, sjekke at de automatiske testene for FR-13 til FR-17 be
 - Brev under 250 ord (L5): 232 ord live 2026-11-22, og 237–247 ord i flere `letter-3`-brev; ta med før den siste innspillingen i Story 7.1
 - To e2e-tester i `e2e/ai-notice.spec.ts` (linje 358 og 379) feilet lokalt i full kjøring og bestod alene; trolig ustabile
 - `goal.md` (7.1) sier at L7, G1, G3 og G5 ikke er kjørt og nevner to R1/R2-feil; radene er endret 2026-11-30, så les over før `/goal`
+- Etterpå, på Helenes bestilling: `goal.md` oppdatert for Story 7.1, sjekklista og bevismappen committet (`760413d`) og merget til `main` i PR #110 etter grønn `ci`; det erstatter «ukommitterte på `main`» under Resultat.
+- Merk til Story 7.1: AC-en krever null L2-feil i alle de endelige kjøringene; den godtatte grensen endrer ikke det (nytt punkt i `issues.md`).
