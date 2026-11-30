@@ -229,7 +229,7 @@ action_items:
       G1-G5, R1-R3), run qa:compare on the fresh answers, commit the live outputs
       and make the 3 December decision"
     owner: "Helene"
-    status: open
+    status: done
     ref: "_bmad-output/implementation-artifacts/epic-5-retro-2026-11-21.md"
   - id: "epic-5-retro-item-17-decide-how-a-cv-entry-is-bounded-when-th"
     epic: 5
