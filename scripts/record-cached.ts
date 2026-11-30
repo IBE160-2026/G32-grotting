@@ -48,9 +48,15 @@ import { type Vocabulary, vocabularySchema } from "@/shared/core/vocabulary";
 // `--gaps` reads `cached/keywords.json` (phase 1 in Test mode), so record the
 // Keyword list first; a `keywords.json` recorded after `--gaps` needs `--gaps`
 // again.
+// With `--out <folder>` the same files are written to `<folder>/<fixture-id>/`
+// instead, and `cached/` is left as it is: a checklist run (Story 7.1) that
+// `qa:compare --dir <folder>` reads. The inputs still come from `data/fixtures`,
+// `cached/keywords.json` for `--gaps` included. With `--out` an existing file is
+// never written over: the call is refused before any request. Without it `cached/`
+// is overwritten.
 // This is the only writer of `cached/`; a Cached file is never edited by hand.
 // It is run by Helene with her own key from `.env`; no test ever runs it live.
-// Usage: npm run fixtures:record -- <fixture-id> [--tone Formell|Personlig|Direkte | --keywords | --gaps]
+// Usage: npm run fixtures:record -- <fixture-id> [--tone Formell|Personlig|Direkte | --keywords | --gaps] [--out <folder>]
 
 const FIXTURES_DIR = fileURLToPath(
   new URL("../data/fixtures", import.meta.url),
@@ -75,6 +81,8 @@ export type RecordArgs = {
   readonly keywords: boolean;
   // Only the Gaps (FR-13), and no Letter.
   readonly gaps: boolean;
+  // Write to `<out>/<fixtureId>/`; the Fixture's `cached/` when undefined.
+  readonly out?: string | undefined;
 };
 
 export function parseArgs(argv: readonly string[]): RecordArgs {
@@ -82,6 +90,7 @@ export function parseArgs(argv: readonly string[]): RecordArgs {
   let tone: Tone | undefined;
   let keywords = false;
   let gaps = false;
+  let out: string | undefined;
   for (let i = 0; i < argv.length; i++) {
     const arg = argv[i];
     if (arg === "--tone") {
@@ -95,6 +104,12 @@ export function parseArgs(argv: readonly string[]): RecordArgs {
       keywords = true;
     } else if (arg === "--gaps") {
       gaps = true;
+    } else if (arg === "--out") {
+      const value = argv[++i];
+      if (value === undefined || value === "" || value.startsWith("--")) {
+        throw new RecordUsageError("--out takes a folder");
+      }
+      out = value;
     } else if (arg !== undefined && !arg.startsWith("--")) {
       if (fixtureId !== undefined) {
         throw new RecordUsageError("Give one Fixture id");
@@ -113,7 +128,7 @@ export function parseArgs(argv: readonly string[]): RecordArgs {
   if (gaps && (keywords || tone !== undefined)) {
     throw new RecordUsageError("--gaps cannot be combined with another task");
   }
-  return { fixtureId, tone, keywords, gaps };
+  return { fixtureId, tone, keywords, gaps, out };
 }
 
 type Env = Readonly<Record<string, string | undefined>>;
@@ -153,12 +168,14 @@ function liveAdapter(env: Env): AiAdapterPort {
 
 const SAFE_ID = /^[a-z0-9][a-z0-9-]*$/;
 
+const letterFile = (tone: Tone) => `letter-${tone.toLowerCase()}.json`;
+
 // The one request for the Keyword list. The prompt holds the Job ad and nothing
 // else: the CV is never part of it. The answer is written raw, before
 // `proposeKeywords` checks it against the ad.
 async function recordKeywords(
   adapter: AiAdapterPort,
-  folder: string,
+  target: string,
   jobAd: string,
   now: Date | undefined,
 ): Promise<string> {
@@ -183,8 +200,8 @@ async function recordKeywords(
       createdAt: (now ?? new Date()).toISOString(),
     },
   };
-  await mkdir(join(folder, "cached"), { recursive: true });
-  const file = join(folder, "cached", "keywords.json");
+  await mkdir(target, { recursive: true });
+  const file = join(target, "keywords.json");
   await writeFile(
     file,
     `${JSON.stringify(content, null, 2)}
@@ -278,6 +295,7 @@ export function gapsMissingList(
 async function recordGaps(
   adapter: AiAdapterPort,
   folder: string,
+  target: string,
   fixtureId: string,
   cvText: string,
   jobAd: string,
@@ -322,8 +340,8 @@ async function recordGaps(
       createdAt: (now ?? new Date()).toISOString(),
     },
   };
-  await mkdir(join(folder, "cached"), { recursive: true });
-  const file = join(folder, "cached", "gaps.json");
+  await mkdir(target, { recursive: true });
+  const file = join(target, "gaps.json");
   await writeFile(
     file,
     `${JSON.stringify(content, null, 2)}
@@ -364,12 +382,34 @@ export async function recordCached(options: RecordOptions): Promise<string[]> {
   ]);
   const meta = fixtureMetaSchema.parse(JSON.parse(metaText));
   const vocabulary = vocabularySchema.parse(JSON.parse(vocabularyText));
+  // Where the files are written; the inputs always come from `folder`.
+  const target =
+    args.out === undefined
+      ? join(folder, "cached")
+      : join(args.out, args.fixtureId);
+  const tones = args.tone === undefined ? TONES : [args.tone];
+
+  // A file under `--out` is a paid first answer: refuse before any request.
+  if (args.out !== undefined) {
+    const names = args.gaps
+      ? ["gaps.json"]
+      : args.keywords
+        ? ["keywords.json"]
+        : tones.map(letterFile);
+    const taken = names.find((name) => existsSync(join(target, name)));
+    if (taken !== undefined) {
+      throw new RecordUsageError(
+        `${taken} already exists under --out; nothing was requested`,
+      );
+    }
+  }
 
   if (args.gaps) {
     return [
       await recordGaps(
         adapter,
         folder,
+        target,
         args.fixtureId,
         cvText,
         jobAd,
@@ -379,7 +419,7 @@ export async function recordCached(options: RecordOptions): Promise<string[]> {
     ];
   }
   if (args.keywords) {
-    return [await recordKeywords(adapter, folder, jobAd, options.now)];
+    return [await recordKeywords(adapter, target, jobAd, options.now)];
   }
 
   // Phase 1 with the code-only list, as the Letters were recorded before the
@@ -396,7 +436,6 @@ export async function recordCached(options: RecordOptions): Promise<string[]> {
 
   // Contact details never go to a provider (FR-26).
   const sentCvText = stripContactDetails(cvText);
-  const tones = args.tone === undefined ? TONES : [args.tone];
   const written: string[] = [];
   for (const tone of tones) {
     const prompt = letterPromptBuilder({
@@ -427,8 +466,8 @@ export async function recordCached(options: RecordOptions): Promise<string[]> {
         createdAt: (options.now ?? new Date()).toISOString(),
       },
     };
-    await mkdir(join(folder, "cached"), { recursive: true });
-    const file = join(folder, "cached", `letter-${tone.toLowerCase()}.json`);
+    await mkdir(target, { recursive: true });
+    const file = join(target, letterFile(tone));
     await writeFile(file, `${JSON.stringify(content, null, 2)}\n`, "utf8");
     written.push(file);
   }
