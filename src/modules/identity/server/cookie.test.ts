@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { SESSION_EXPIRES_HEADER as KERNEL_HEADER } from "@/shared/server/handle";
-import { SESSION_EXPIRES_HEADER } from "../contracts";
+import { SESSION_EXPIRES_HEADER as SERVER_HEADER } from "@/shared/server/handle";
+import { SESSION_EXPIRES_HEADER as CLIENT_HEADER } from "@/shared/ui/session-clock";
 import {
   clearedSessionCookie,
   readSessionToken,
@@ -36,7 +36,8 @@ describe("AD-12 session cookie", () => {
 });
 
 describe("AD-12 the expiry header has one name", () => {
-  it("is the same for the client contract and the server", () => {
-    expect(SESSION_EXPIRES_HEADER).toBe(KERNEL_HEADER);
+  it("is the same for the browser and the server", () => {
+    expect(CLIENT_HEADER).toBe("X-Session-Expires-At");
+    expect(SERVER_HEADER).toBe(CLIENT_HEADER);
   });
 });

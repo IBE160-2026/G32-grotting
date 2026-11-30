@@ -30,8 +30,6 @@ export const savedJobSchema = z.object({
   employer: z.string(),
 });
 
-export type SavedJob = z.infer<typeof savedJobSchema>;
-
 // The Student's next lower entry, for the link to it. `employer` is null when
 // its job section cannot be read.
 export const savedPreviousSchema = z.object({

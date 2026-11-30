@@ -223,7 +223,10 @@ describe("FR-22: the raw rows of a Student with a saved Application", () => {
       student.studentId,
       EMAIL,
     ]) {
-      expect(text).not.toContain(personal.toLowerCase());
+      const raw = personal.toLowerCase();
+      expect(text).not.toContain(raw);
+      // As JSON writes it, with a line break or a quote escaped.
+      expect(text).not.toContain(JSON.stringify(raw).slice(1, -1));
     }
   });
 
@@ -337,7 +340,8 @@ describe("FR-22: passwords and sessions", () => {
       .join("\n");
     expect(whole).not.toContain(PASSWORD);
     expect(whole.toLowerCase()).not.toContain("hemmelig-passord");
-    // A second Student with the same password gets another salt and hash.
+    // Six parts: scheme, N, r, p, salt, hash. That each password gets its own
+    // salt is tested in identity/server/passwords.test.ts.
     expect(String(row?.password_hash).split("$")).toHaveLength(6);
   });
 
@@ -392,7 +396,10 @@ describe("FR-22: what reaches a log", () => {
     );
     const text = JSON.stringify(logged).toLowerCase();
     for (const secret of [...secrets(), student.token, "feil-passord-FR22"]) {
-      expect(text).not.toContain(secret.toLowerCase());
+      const raw = secret.toLowerCase();
+      expect(text).not.toContain(raw);
+      // As JSON writes it, with a line break or a quote escaped.
+      expect(text).not.toContain(JSON.stringify(raw).slice(1, -1));
     }
   });
 });

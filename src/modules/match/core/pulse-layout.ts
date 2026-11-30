@@ -73,7 +73,6 @@ export type PlotLayout = {
   };
 };
 
-export const SQUARE = 9;
 const TERM_FONT = 12.5;
 const STATE_FONT = 10;
 const COMPACT_TERM_FONT = 12;

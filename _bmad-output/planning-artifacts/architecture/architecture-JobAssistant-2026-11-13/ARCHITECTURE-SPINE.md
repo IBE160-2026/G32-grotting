@@ -7,7 +7,7 @@ paradigm: 'modular monolith of vertical slices, each with a functional core and 
 scope: 'JobAssistant v1, S1–S7 (FR-1–FR-31, FR-5b, NFR-1–NFR-11): the local Test-mode run and the Vercel Hosted version'
 status: final
 created: '2026-11-13'
-updated: '2026-11-14'
+updated: '2026-11-30'
 binds: [FR-1, FR-2, FR-3, FR-4, FR-5, FR-5b, FR-6, FR-7, FR-8, FR-9, FR-10, FR-11, FR-12, FR-13, FR-14, FR-15, FR-16, FR-17, FR-18, FR-19, FR-20, FR-21, FR-22, FR-23, FR-24, FR-25, FR-26, FR-27, FR-28, FR-29, FR-30, FR-31, NFR-1, NFR-2, NFR-3, NFR-4, NFR-5, NFR-6, NFR-7, NFR-8, NFR-9, NFR-10, NFR-11]
 sources:
   - ../../prds/prd-JobAssistant-2026-10-31/prd.md
@@ -590,6 +590,8 @@ JobAssistant/
   src/
     app/                    # pages and api/** (see Route inventory)
     proxy.ts                # Access-code gate (AD-12)
+    instrumentation.ts      # start-up check of the Hosted settings (AD-3)
+    instrumentation-node.ts # under E2E=1, registers the test-user seed (AD-9)
     modules/
       cv/                   # FR-1–FR-3: extraction, limits
       keywords/             # FR-4–FR-6, FR-5b: engine, KeywordSource, keyword_lists
@@ -609,13 +611,19 @@ JobAssistant/
     vocabulary/             # versioned keyword vocabulary (AD-5)
     fixtures/               # Fixtures, Answer keys, Cached responses (AD-15)
   drizzle/                  # generated SQL migrations
-  scripts/                  # setup.ts, migrate.ts, smoke.mjs, record-cached.ts, extract-fixture-cv.ts, qa-compare.ts
+  scripts/                  # setup.ts, migrate.ts, db-check.ts, smoke.mjs, record-cached.ts, extract-fixture-cv.ts, qa-compare.ts
+                            # developer tools: bake-off.ts and bake-off/, qa-stub-proxy.ts, time-score.ts
   e2e/                      # Playwright + axe
-  docs/qa/                  # manual check records (PRD §9.4)
+  test/                     # Vitest tests that cross slices or read repository files, and their helpers
+  docs/                     # architecture.md and its diagrams
+    qa/                     # manual check records (PRD §9.4)
+  _bmad-output/             # planning and implementation artifacts; _bmad/, .claude/, .logs/ are tooling and session logs
   .github/workflows/        # ci.yml, keep-alive.yml
   Dockerfile                # stages deps, build, app, test (AD-17)
   compose.yaml              # services db, app, test (AD-17)
   .dockerignore
+  vercel.json, next.config.ts, drizzle.config.ts, biome.json, vitest.config.ts, playwright.config.ts
+  .gitleaks.toml            # secret-scan exemptions (docs/qa/repository-cleanup.md)
 ```
 
 **Deployment and environments**
@@ -691,6 +699,34 @@ erDiagram
 | NFR-9 runnability | Docker Compose (`db`, `app`, `test`), `scripts/setup.ts` | AD-3, AD-9, AD-17, conventions |
 | NFR-10, NFR-11 traceability, maintainability | conventions, Biome | AD-1, conventions |
 | SM-2, SM-3 checks | `data/fixtures`, `scripts/qa-compare.ts` | AD-14, AD-15 |
+
+## As built
+
+Recorded 2026-11-30 (Story 7.4), where the delivered tree differs from the text of this spine beyond the source tree above. The rules are not rewritten; these are the deliberate or accepted differences.
+
+**Slices, layers and imports**
+- `ai` has a UI, `ai/ui` (the AI notice and its consent), although the Design Paradigm says it has none.
+- Edges missing from the first diagram: `identity` imports `profile`'s `index.ts` (registration, seed, session view, AI caller), and a type from `ai`'s. The diagram's `profile --> identity` is only the schema reference below.
+- `application/server/schema.ts` and `profile/server/schema.ts` take `studentIdRef` from `identity/server/schema` by a relative path (AD-9). These are the only imports into another slice's internals from inside `src/modules`; the Biome rule does not catch a two-level relative path.
+- `match/index.ts` is pure and has no `server-only`: `application/ui/catalogue-register.tsx` takes `verdictOf` from it, and `scripts/record-cached.ts` loads it without the `react-server` condition. `match/core/index.ts` also exists: a barrel for the slice itself, which `e2e/support` reads too.
+- Other files that AD-1 says start with `server-only` and do not:
+  - loaded by `scripts/record-cached.ts` without the condition: `ai/server/adapters/live.ts`, the three `server/prompts/` files and `shared/server/content-hash.ts`;
+  - the rest: `ai/server/adapters/{cached,factory,mock}.ts`, `ai/server/{daily-cap,run-ai}.ts`, `application/server/{analyse,check-letter}.ts`, `cv/server/extract.ts`, `gaps/server/analyse.ts`, `identity/server/access.ts`, `keywords/server/keyword-source.ts` and `letter/server/generate.ts`.
+  - No file in a `ui/` folder imports any of them.
+- `ai/core/lookup-key.ts` imports `shared/server/content-hash.ts`: hashing lives there, not in `shared/core`, which Biome does not let import `node:crypto`.
+- Arrows the layer diagram does not draw: `shared/server/run-mode.ts` imports the `RunMode` type from `shared/ui`, and every layer may import `shared/core` and its own `contracts.ts`.
+- `application/saved-contracts.ts` is a second contracts file, for the saved Application. In `contracts.ts` it would form an import cycle with the `letter` and `gaps` contracts (accepted in the Epic 6 retrospective).
+- `scripts/`, `test/`, `e2e/` and the tests under `src/` import slice internals; the entry-point table holds for application code.
+
+**Rules and tables**
+- AD-4: `src/instrumentation.ts` also reads `process.env.NEXT_RUNTIME`, which Next.js sets.
+- AD-9: `shared/` may not import a slice, so under `E2E=1` `src/instrumentation-node.ts` gives `db.ts` the `seedTestUser` it runs.
+- AD-14: `checkTone` runs only in the automated tests; `scripts/qa-compare.ts` does not call it.
+- Tests: there is no Vitest setup file; `shared/server/db.ts` migrates each in-memory database when it first opens it.
+- Tests: `playwright.config.ts` starts ten web servers (ports 3100–3109), not one, all on `pglite://memory`: four in Test mode, four with `TEST_MODE=false` and a made-up AI key (these set no `E2E=1`), and two as Hosted. Their feature flags differ, and only the first builds the app.
+- Route inventory: step 6 also has `GET /api/applications/next`, `GET /api/applications/count` and `GET /api/applications/[id]/letter`.
+- Deployment: `vercel.json` has `git.deploymentEnabled.main` `false`, because Hosted is frozen (Cut 0, D23 option (a)).
+- Stack: `ai` is 7.0.176 and `docx` 9.16.0; the AI provider package is `@openrouter/ai-sdk-provider` 3.1.0, and the two bake-off packages are removed; `fflate` 0.8.3 is a development dependency for tests.
 
 ## Deferred
 

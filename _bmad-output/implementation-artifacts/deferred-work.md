@@ -1,6 +1,6 @@
 - source_spec: `_bmad-output/implementation-artifacts/spec-1-1-scaffold-the-app-with-a-pinned-stack-and-boundary-rules.md`
   summary: A slice file can still reach another slice's internals with a short relative import (for example `../../b/server/x` from `server/`).
-  evidence: Biome `noRestrictedImports` cannot tell an own-slice `../../core/x` from a cross-slice `../../b/x` by pattern; only 3+ levels up and the `@/` alias are caught. Convention is the `@/` alias across slices. Revisit if a slice breaks it, or add an import-graph check in CI (Story 1.4).
+  evidence: Biome `noRestrictedImports` cannot tell an own-slice `../../core/x` from a cross-slice `../../b/x` by pattern; only 3+ levels up and the `@/` alias are caught. Convention is the `@/` alias across slices. Revisit if a slice breaks it, or add an import-graph check in CI (Story 1.4). Story 7.4: checked on 2026-11-30 over every tracked file under `src`: the only relative imports into another slice are `studentIdRef` from `identity/server/schema` in `application/server/schema.ts` and `profile/server/schema.ts` (AD-9). No rule or CI check was added, so the gap in the Biome rules is unchanged for new code.
 - source_spec: `_bmad-output/implementation-artifacts/spec-1-1-scaffold-the-app-with-a-pinned-stack-and-boundary-rules.md`
   summary: `npm test` needs Playwright's Chromium, which nothing in the repo installs yet.
   evidence: Chromium was installed by hand with `npx playwright install chromium`. The Docker `test` stage (Story 1.3) installs it, and the README (NFR-9) must name it for the developer loop.
@@ -55,7 +55,7 @@
   evidence: Needs the real Supabase and Vercel projects; settled by the first deploy and the FR-30 manual row in `docs/qa/hosted-deployment.md`.
 - source_spec: `_bmad-output/implementation-artifacts/spec-2-4-normalise-and-stem-norwegian-words.md`
   summary: The new core allow-lists still let a relative import leave the slice from a `core` folder («../../integrity/core» from `keywords/core`, «../../keywords/core/stem» from `integrity/core`).
-  evidence: Verification Gap and Edge Case Hunter. The same hole existed with the old ban lists (see the first entry about short relative imports). Needs the import-graph check or a `../../**` ban once core folders stay flat.
+  evidence: Verification Gap and Edge Case Hunter. The same hole existed with the old ban lists (see the first entry about short relative imports). Needs the import-graph check or a `../../**` ban once core folders stay flat. Story 7.4: checked on 2026-11-30: no file in a `core` folder reaches outside its slice (or, for `shared`, outside the shared kernel) by a relative import; one test, `src/shared/core/fixtures.test.ts`, imports a script. The allow-lists are unchanged, so the gap is the same for new code.
 - source_spec: `_bmad-output/implementation-artifacts/spec-2-5-extract-keywords-from-the-job-ad-with-a-versioned-vocabulary.md`
   summary: The Norwegian ESCO skills list as a backup vocabulary source is not in the code; the vocabulary is the curated `data/vocabulary/nb.json` only.
   evidence: Spec 2.5 Never list. Revisit in Story 2.11 (FR-5b) if code-only extraction fails the Answer keys on the held-out Fixture.

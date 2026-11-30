@@ -22,12 +22,10 @@ export type ProfileView = z.infer<typeof profileViewSchema>;
 // `PUT /api/profile`: the CV text replaces the old one. Other keys, the name
 // among them, are ignored, so the name cannot be changed through it.
 export const saveProfileRequestSchema = z.object({ cvText: cvTextSchema });
-export type SaveProfileRequest = z.infer<typeof saveProfileRequestSchema>;
 
 // `POST /api/profile/ai-notice` (Story 6.6): the notice version the Student has
 // just accepted. The route accepts only the version the server runs.
 export const aiNoticeRequestSchema = z.object({ noticeVersion: z.string() });
-export type AiNoticeRequest = z.infer<typeof aiNoticeRequestSchema>;
 
 // What other slices may ask the Profile for: the name and the accepted AI
 // notice. Never the CV text.

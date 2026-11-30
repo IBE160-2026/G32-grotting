@@ -1,0 +1,129 @@
+# Secret scan of the whole history (Story 7.4). The commands and the reason for
+# every exemption are in docs/qa/repository-cleanup.md.
+#
+# An exemption needs all three: the rule, the exact file and the exact literal.
+# Add one only for a value that is confirmed made up; never exempt a whole file.
+
+title = "JobAssistant"
+
+[extend]
+useDefault = true
+
+[[allowlists]]
+description = "A file hash, not a key: sha256 of .claude/skills/bmad-ux/assets/key-screens.md in BMad's manifest"
+targetRules = ["generic-api-key"]
+condition = "AND"
+regexTarget = "secret"
+paths = [
+  '''^_bmad/_config/files-manifest\.csv$''',
+]
+regexes = ['''^ff1c5060673dd595edd61e76806bae876264ec6895c2eaadf8a6190785bf5f7b$''']
+
+[[allowlists]]
+description = "Made-up test password of the account journey in the browser tests"
+targetRules = ["generic-api-key"]
+condition = "AND"
+regexTarget = "secret"
+paths = [
+  '''^e2e/account-journey\.spec\.ts$''',
+]
+regexes = ['''^journey-passord-1$''']
+
+[[allowlists]]
+description = "Made-up wrong password for the local test user, sent to be refused (browser seed test and auth route tests)"
+targetRules = ["generic-api-key"]
+condition = "AND"
+regexTarget = "secret"
+paths = [
+  '''^e2e/seed-user\.spec\.ts$''',
+  '''^src/app/api/auth/auth-routes\.test\.ts$''',
+]
+regexes = ['''^feil-passord-123$''']
+
+[[allowlists]]
+description = "Made-up 32-byte test ENCRYPTION_KEY: it decodes to readable ASCII text (the accounts server of the browser tests)"
+targetRules = ["generic-api-key"]
+condition = "AND"
+regexTarget = "secret"
+paths = [
+  '''^playwright\.config\.ts$''',
+]
+regexes = ['''^ZTItYWNjb3VudHMta2V5LTMyLWJ5dGVzLTAxMjM0NTY=$''']
+
+[[allowlists]]
+description = "Made-up 32-byte test ENCRYPTION_KEY: it decodes to readable ASCII text (unit, route and setup tests and vitest.config.ts)"
+targetRules = ["generic-api-key"]
+condition = "AND"
+regexTarget = "secret"
+paths = [
+  '''^scripts/setup-secrets\.test\.ts$''',
+  '''^scripts/setup-seed\.test\.ts$''',
+  '''^src/app/api/auth/auth-routes\.test\.ts$''',
+  '''^src/app/api/cv/extract/accounts\.test\.ts$''',
+  '''^src/app/api/profile/ai-notice/route\.test\.ts$''',
+  '''^src/app/api/profile/route\.test\.ts$''',
+  '''^src/instrumentation-node\.test\.ts$''',
+  '''^src/modules/identity/server/page-session\.test\.ts$''',
+  '''^src/modules/identity/server/register\.test\.ts$''',
+  '''^src/modules/identity/server/seed\.test\.ts$''',
+  '''^src/shared/server/config-secrets\.test\.ts$''',
+  '''^src/shared/server/crypto\.test\.ts$''',
+  '''^src/shared/server/db-crypto\.test\.ts$''',
+  '''^test/accounts-kit\.ts$''',
+  '''^vitest\.config\.ts$''',
+]
+regexes = ['''^dGVzdC1lbmNyeXB0aW9uLWtleS0zMi1ieXRlcyEhISE=$''']
+
+[[allowlists]]
+description = "Made-up ACCESS_CODE in the setup tests: the digits followed by a to f"
+targetRules = ["generic-api-key"]
+condition = "AND"
+regexTarget = "secret"
+paths = [
+  '''^scripts/setup-secrets\.test\.ts$''',
+  '''^scripts/setup-seed\.test\.ts$''',
+  '''^scripts/setup\.test\.ts$''',
+  '''^src/instrumentation-node\.test\.ts$''',
+  '''^src/modules/identity/server/seed\.test\.ts$''',
+]
+regexes = ['''^0123456789abcdef$''']
+
+[[allowlists]]
+description = "Made-up password of the throwaway account the timing script registers"
+targetRules = ["generic-api-key"]
+condition = "AND"
+regexTarget = "secret"
+paths = [
+  '''^scripts/time-score\.ts$''',
+]
+regexes = ['''^tidtaking-passord-1$''']
+
+[[allowlists]]
+description = "Made-up test password in the auth route tests"
+targetRules = ["generic-api-key"]
+condition = "AND"
+regexTarget = "secret"
+paths = [
+  '''^src/app/api/auth/auth-routes\.test\.ts$''',
+]
+regexes = ['''^hemmelig-passord-9$''']
+
+[[allowlists]]
+description = "Made-up test password of the Student in the raw-row test"
+targetRules = ["generic-api-key"]
+condition = "AND"
+regexTarget = "secret"
+paths = [
+  '''^test/fr22-raw-rows\.test\.ts$''',
+]
+regexes = ['''^Hemmelig-passord-FR22-q9x7$''']
+
+[[allowlists]]
+description = "Made-up wrong password in the raw-row test, sent to check it never reaches a log"
+targetRules = ["generic-api-key"]
+condition = "AND"
+regexTarget = "secret"
+paths = [
+  '''^test/fr22-raw-rows\.test\.ts$''',
+]
+regexes = ['''^feil-passord-FR22$''']
