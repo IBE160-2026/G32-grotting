@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import { Archivo, DM_Mono, Schibsted_Grotesk } from "next/font/google";
 import { connection } from "next/server";
 import { countApplications } from "@/modules/application";
 import { getPageSession } from "@/modules/identity";
@@ -11,31 +10,14 @@ import { toRunMode } from "@/shared/server/run-mode";
 import { LIVE_REGION_IDS } from "@/shared/ui/announce";
 import { AppBar } from "@/shared/ui/components/app-bar";
 import { Banner } from "@/shared/ui/components/banner";
+import { FocusTopOnNavigation } from "@/shared/ui/components/focus-top";
 import type { AccountNav } from "@/shared/ui/components/nav-items";
+import { SkipLink } from "@/shared/ui/components/skip-link";
 import { messages } from "@/shared/ui/messages.nb";
 import { QueryProvider } from "@/shared/ui/query-provider";
 import { RunModeProvider } from "@/shared/ui/run-mode";
+import { FONT_VARIABLES } from "./fonts";
 import "./globals.css";
-
-const schibstedGrotesk = Schibsted_Grotesk({
-  subsets: ["latin"],
-  variable: "--font-schibsted",
-  display: "swap",
-});
-
-const dmMono = DM_Mono({
-  subsets: ["latin"],
-  weight: ["400", "500"],
-  variable: "--font-dm-mono",
-  display: "swap",
-});
-
-const archivo = Archivo({
-  subsets: ["latin"],
-  axes: ["wdth"],
-  variable: "--font-archivo",
-  display: "swap",
-});
 
 export const metadata: Metadata = { title: messages.siteName };
 
@@ -70,18 +52,12 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
   }
 
   return (
-    <html
-      lang="nb"
-      className={`${schibstedGrotesk.variable} ${dmMono.variable} ${archivo.variable}`}
-    >
+    <html lang="nb" className={FONT_VARIABLES}>
       <body>
+        {/* Ahead of the page, so a focus move of the page's own wins. */}
+        <FocusTopOnNavigation />
         <RunModeProvider value={runMode}>
-          <a
-            href="#hovedinnhold"
-            className="sr-only focus:not-sr-only focus:absolute focus:top-2 focus:left-2 focus:z-10 focus:inline-flex focus:min-h-control-height focus:items-center focus:border focus:border-ink focus:bg-ink focus:px-5 focus:text-button focus:text-ground"
-          >
-            {messages.skipLink}
-          </a>
+          <SkipLink />
           {/* One client for the app bar and the page: the count by Historikk
               and the list share a cache. */}
           <QueryProvider>

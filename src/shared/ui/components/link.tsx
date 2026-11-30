@@ -10,11 +10,14 @@ type LinkProps = ComponentProps<typeof NextLink> & {
   kind?: "inline" | "standalone" | "nav" | "button";
 };
 
+// Also for a plain `<a>` that must load the app afresh (the error pages).
+export const standaloneLinkClasses =
+  "inline-flex min-h-6 items-center text-ink underline decoration-edge decoration-1 underline-offset-4 hover:decoration-amber";
+
 const KIND = {
   inline:
     "text-ink underline decoration-edge decoration-1 underline-offset-4 hover:decoration-amber",
-  standalone:
-    "inline-flex min-h-6 items-center text-ink underline decoration-edge decoration-1 underline-offset-4 hover:decoration-amber",
+  standalone: standaloneLinkClasses,
   nav: "inline-flex min-h-touch-target items-center no-underline",
   button: buttonClasses("primary"),
 } as const;

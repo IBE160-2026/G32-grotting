@@ -152,7 +152,7 @@ export const messages = {
       emailInvalid: "Skriv inn en gyldig e-postadresse.",
       emailTaken: "Denne e-postadressen er allerede registrert.",
       passwordShort: "Passordet må ha minst 8 tegn.",
-      passwordLong: "Passordet kan ha høyst 1000 tegn.",
+      passwordLong: "Passordet kan ha høyst 1 000 tegn.",
     },
   },
   login: {
@@ -545,8 +545,16 @@ export const messages = {
         .filter((sentence) => sentence !== "")
         .join(" "),
     // «Viser de 6 av 14 avsnittene som har nøkkelord. Tallet til venstre er avsnittet.»
-    compactCaption: (shown: number, total: number) =>
-      `Viser de ${shown} av ${total} avsnittene som har nøkkelord. Tallet til venstre er avsnittet.`,
+    // One paragraph is named in the singular.
+    compactCaption: (shown: number, total: number) => {
+      const what =
+        shown !== 1
+          ? `de ${shown} av ${total} avsnittene`
+          : total === 1
+            ? "det ene avsnittet,"
+            : `det ene av ${total} avsnitt`;
+      return `Viser ${what} som har nøkkelord. Tallet til venstre er avsnittet.`;
+    },
     legend: {
       thin: "Tynn linje: ett avsnitt i annonsen",
       matched: "Tykk linje: nøkkelord funnet i CV-en",
@@ -585,6 +593,14 @@ export const messages = {
   notFound: {
     heading: "Fant ikke siden",
     body: "Den finnes ikke, eller du har ikke tilgang til den.",
+    home: "Til Hjem",
+  },
+  // A page that failed to render (`error.tsx`, `global-error.tsx`): the fact,
+  // then the way on. Nothing of the error is shown.
+  errorPage: {
+    heading: "Noe gikk galt",
+    body: "Siden kunne ikke vises. Prøv igjen, eller gå til Hjem.",
+    retry: "Prøv igjen",
     home: "Til Hjem",
   },
 } as const;

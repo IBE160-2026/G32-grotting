@@ -111,7 +111,7 @@ development_status:
 
   epic-7: in-progress
   7-1-record-the-final-checklist-runs: review
-  7-2-check-timing-accessibility-and-language-on-the-finished-app: backlog
+  7-2-check-timing-accessibility-and-language-on-the-finished-app: review
   7-3-finish-the-readme-and-do-a-clean-machine-dry-run: backlog
   7-4-clean-the-repository-and-scan-for-secrets: backlog
   7-5-match-every-planning-document-to-the-delivered-app: backlog
