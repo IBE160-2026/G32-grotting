@@ -1,0 +1,12 @@
+{
+  "data": {
+    "text": "Hei Nordic Digital,\n\nJeg søker stillingen som junior frontendutvikler hos dere. Jeg har en bachelor i informatikk fra Høgskolen i Oslo (2023–2026), og jeg liker å bygge ting som folk faktisk bruker. Derfor ble jeg nysgjerrig da jeg leste om arbeidet deres med brukervendte løsninger.\n\nDet beste eksempelet på hvordan jeg jobber, er semesterprosjektet fra høsten 2025. Vi var fire studenter som lagde en nettside for en lokal frivillig organisasjon som trengte en enklere måte å melde seg på arrangementer. Jeg hadde ansvar for brukergrensesnittet og skrev komponentene i React. Jeg skrev også enkle tester for skjemaene våre. Vi brukte Git og GitHub, og et annet gruppemedlem gikk gjennom alle endringer før de ble slått sammen. Jeg satte pris på den arbeidsmåten, fordi den gjorde at vi hjalp hverandre til å skrive bedre kode.\n\nVi hadde også møter med organisasjonen hver andre uke. Der viste jeg frem det vi hadde laget og forklarte det på en enkel måte. Jeg har lang praksis i å forklare ting enkelt fra jobben som butikkmedarbeider hos Nærbutikken, der jeg har jobbet deltid siden 2022. Jeg ser at dere legger vekt på at tekniske valg skal forklares forståelig, og det er noe jeg har lyst til å bli enda bedre på.\n\nI faget Programvareutvikling jobbet jeg med Agile og Scrum i praksis, med to ukers sprinter og retrospektiv. I faget Brukeropplevelse laget jeg prototyper i Figma og lærte om universell utforming av nettsider. Jeg brenner for at nettsider skal fungere for alle som bruker dem, og jeg vil gjerne ta med meg dette inn i arbeidet hos dere. I Webutvikling 1 bygde jeg en nettside i HTML, CSS og JavaScript som tilpasser seg mobilskjermer.\n\nJeg lærer raskt, og jeg setter pris på at dere tilbyr en erfaren mentor det første året. Jeg har lyst til å bli en del av frontend-teamet og bidra der jeg kan, samtidig som jeg lærer av kollegene mine.\n\nTakk for at dere tar dere tid til å lese søknaden min. Jeg kommer gjerne til en samtale.\n\nMed vennlig hilsen\n{{SIGNATUR}}"
+  },
+  "meta": {
+    "source": "live",
+    "provider": "openrouter",
+    "model": "anthropic/claude-sonnet-5.5",
+    "promptVersion": "letter-2",
+    "createdAt": "2026-11-30T12:36:32.692Z"
+  }
+}

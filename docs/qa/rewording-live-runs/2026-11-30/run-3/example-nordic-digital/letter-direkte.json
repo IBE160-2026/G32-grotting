@@ -1,0 +1,12 @@
+{
+  "data": {
+    "text": "Hei Nordic Digital,\n\nJeg søker stillingen som junior frontendutvikler hos dere. Jeg tar bachelor i informatikk ved Høgskolen i Oslo (2023–2026), og jeg liker å bygge ting som folk faktisk bruker. Jeg lærer raskt, og jeg vil gjerne bruke det jeg har lært i frontend-teamet deres.\n\nI et semesterprosjekt høsten 2025 utviklet vi fire studenter en nettside for en lokal frivillig organisasjon som trengte en enklere måte å melde seg på arrangementer. Jeg hadde ansvar for brukergrensesnittet og skrev komponentene i React. Jeg skrev også enkle tester for skjemaene våre. Vi brukte Git og GitHub, og et annet gruppemedlem gjennomgikk alle endringer før de ble slått sammen. Hver andre uke hadde vi møte med organisasjonen, og der viste jeg frem og forklarte hva vi hadde laget.\n\nI emnet Webutvikling 1 brukte jeg HTML, CSS og JavaScript til å bygge en nettside som tilpasser seg mobilskjermer. I Webutvikling 2 bygde jeg en liten app med state og skjemaer i React.\n\nI emnet Programvareutvikling jobbet vi med Agile og Scrum i praksis, med to ukers sprinter og retrospektiv. I emnet Brukeropplevelse laget jeg prototyper i Figma og arbeidet med universell utforming av nettsider.\n\nFra 2022 til 2025 jobbet jeg deltid som butikkmedarbeider i Nærbutikken. Der lærte jeg å forklare ting enkelt og å jobbe sammen i et lite team. Det tar jeg med meg inn i teamarbeid og samtaler med kunder.\n\nJeg forteller gjerne mer om prosjektet og hvordan jeg jobbet i gruppen i en samtale.\n\nMed vennlig hilsen\n{{SIGNATUR}}"
+  },
+  "meta": {
+    "source": "live",
+    "provider": "openrouter",
+    "model": "anthropic/claude-sonnet-5.5",
+    "promptVersion": "letter-3",
+    "createdAt": "2026-11-30T12:50:23.122Z"
+  }
+}
