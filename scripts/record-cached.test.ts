@@ -6,6 +6,7 @@ import {
   readdirSync,
   readFileSync,
   rmSync,
+  writeFileSync,
 } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -23,6 +24,7 @@ import { PROMPT_VERSION as KEYWORDS_PROMPT_VERSION } from "@/modules/keywords/se
 import { PROMPT_VERSION } from "@/modules/letter/server/prompts/letter";
 import { answerKeySchema } from "@/shared/core/answer-key";
 import { vocabularySchema } from "@/shared/core/vocabulary";
+import { compareAll } from "./qa-compare";
 import {
   gapsMissingList,
   parseArgs,
@@ -708,5 +710,278 @@ describe("FR-27 recordCached refuses what it must", () => {
     await recordCached({ args, env: {}, fixturesDir, now: NOW, adapter });
     expect(fetchSpy).not.toHaveBeenCalled();
     fetchSpy.mockRestore();
+  });
+});
+
+describe("FR-27 recordCached --out (Story 7.1)", () => {
+  const HELD_OUT = "held-out-regnskap-kvale";
+  const noTask = { tone: undefined, keywords: false, gaps: false };
+  const gapsAnswer = {
+    gaps: [
+      { keyword: "TypeScript", kind: "real", explanation: "e", citation: null },
+    ],
+  };
+
+  const tempFolder = (prefix: string) => {
+    const folder = mkdtempSync(join(tmpdir(), prefix));
+    folders.push(folder);
+    return folder;
+  };
+
+  // A copy of one Fixture with its `cached/` folder, so a write there would show.
+  function fullCopy(id: string): string {
+    const root = tempFolder("record-cached-full-");
+    cpSync(`data/fixtures/${id}`, join(root, id), { recursive: true });
+    return root;
+  }
+
+  // Every file under a folder with its bytes.
+  const snapshot = (folder: string) =>
+    readdirSync(folder, { recursive: true, withFileTypes: true })
+      .filter((entry) => entry.isFile())
+      .map((entry) => join(entry.parentPath, entry.name))
+      .sort()
+      .map((file) => [file, readFileSync(file, "base64")]);
+
+  it("takes --out with a folder, before or after the other arguments", () => {
+    expect(parseArgs([EXAMPLE, "--out", "mappe"])).toEqual({
+      ...noTask,
+      fixtureId: EXAMPLE,
+      out: "mappe",
+    });
+    expect(parseArgs(["--out", "mappe", EXAMPLE, "--gaps"])).toEqual({
+      ...noTask,
+      fixtureId: EXAMPLE,
+      gaps: true,
+      out: "mappe",
+    });
+    expect(parseArgs([EXAMPLE]).out).toBeUndefined();
+  });
+
+  it.each([
+    ["is the last argument", [EXAMPLE, "--out"]],
+    ["is followed by a flag", [EXAMPLE, "--out", "--gaps"]],
+    ["has an empty value", [EXAMPLE, "--out", ""]],
+  ])("refuses --out that %s", (_name, argv) => {
+    // `parseArgs` is pure and runs before `recordCached`: nothing is read or
+    // requested.
+    expect(() => parseArgs(argv)).toThrow(RecordUsageError);
+    expect(() => parseArgs(argv)).toThrow("--out takes a folder");
+  });
+
+  it("writes one Letter per Tone to <out>/<id>/ and leaves the Fixture as it was", async () => {
+    const fixturesDir = fullCopy(EXAMPLE);
+    const before = snapshot(join(fixturesDir, EXAMPLE));
+    const out = tempFolder("record-out-");
+    const adapter = createMockAdapter({
+      respond: () => ({ text: letterText }),
+    });
+    const files = await recordCached({
+      args: { ...noTask, fixtureId: EXAMPLE, out },
+      env: {},
+      fixturesDir,
+      now: NOW,
+      adapter,
+    });
+    const names = [
+      "letter-formell.json",
+      "letter-personlig.json",
+      "letter-direkte.json",
+    ];
+    expect(files).toEqual(names.map((name) => join(out, EXAMPLE, name)));
+    expect(readdirSync(out)).toEqual([EXAMPLE]);
+    expect(readdirSync(join(out, EXAMPLE)).sort()).toEqual([...names].sort());
+    const written = JSON.parse(
+      readFileSync(join(out, EXAMPLE, "letter-formell.json"), "utf8"),
+    );
+    expect(written.data).toEqual({ text: letterText });
+    expect(written.meta.promptVersion).toBe(PROMPT_VERSION);
+    expect(snapshot(join(fixturesDir, EXAMPLE))).toEqual(before);
+  });
+
+  it("writes keywords.json to <out>/<id>/ and leaves the Fixture as it was", async () => {
+    const fixturesDir = fullCopy(EXAMPLE);
+    const before = snapshot(join(fixturesDir, EXAMPLE));
+    const out = tempFolder("record-out-");
+    const answer = { keywords: ["React", "TypeScript", "Git"] };
+    const files = await recordCached({
+      args: { ...noTask, fixtureId: EXAMPLE, keywords: true, out },
+      env: {},
+      fixturesDir,
+      now: NOW,
+      adapter: createMockAdapter({ respond: () => answer }),
+    });
+    expect(files).toEqual([join(out, EXAMPLE, "keywords.json")]);
+    expect(
+      JSON.parse(readFileSync(join(out, EXAMPLE, "keywords.json"), "utf8"))
+        .data,
+    ).toEqual(answer);
+    expect(snapshot(join(fixturesDir, EXAMPLE))).toEqual(before);
+  });
+
+  it("writes gaps.json to <out>/<id>/, asks with the Fixture's cached Keyword list, and qa:compare reads the folder", async () => {
+    const fixturesDir = fullCopy(HELD_OUT);
+    const before = snapshot(join(fixturesDir, HELD_OUT));
+    // A folder that does not exist yet, as `run-1` before its first request.
+    const out = join(tempFolder("record-out-"), "run-1");
+    const prompts: string[] = [];
+    const adapter = createMockAdapter({
+      respond: (args) => {
+        prompts.push(args.prompt);
+        return gapsAnswer;
+      },
+    });
+    const files = await recordCached({
+      args: { ...noTask, fixtureId: HELD_OUT, gaps: true, out },
+      env: {},
+      fixturesDir,
+      now: NOW,
+      adapter,
+    });
+    expect(files).toEqual([join(out, HELD_OUT, "gaps.json")]);
+    expect(snapshot(join(fixturesDir, HELD_OUT))).toEqual(before);
+
+    // Phase 1 read `cached/keywords.json` of the Fixture, not of `out`: for this
+    // Fixture the saved list and the code-only one ask about different words.
+    const folder = `data/fixtures/${HELD_OUT}`;
+    const cvText = readFileSync(`${folder}/cv.txt`, "utf8");
+    const jobAd = readFileSync(`${folder}/ad.txt`, "utf8");
+    const vocabulary = vocabularySchema.parse(
+      JSON.parse(readFileSync("data/vocabulary/nb.json", "utf8")),
+    );
+    const missingOfKey = answerKeySchema.parse(
+      JSON.parse(readFileSync(`${folder}/answer-key.json`, "utf8")),
+    ).keywords.missing;
+    const askedWith = async (inputs: string) =>
+      gapsPromptBuilder({
+        jobAd,
+        missingTerms: gapsMissingList(
+          missingOfKey,
+          await testModeMissingTerms(inputs, cvText, jobAd, vocabulary),
+        ),
+        rewording: true,
+      })(stripContactDetails(cvText));
+    expect(prompts).toEqual([await askedWith(folder)]);
+    expect(prompts[0]).not.toBe(await askedWith(tempFolder("no-cached-")));
+
+    const { text } = await compareAll({ outputsDir: out });
+    expect(text).toContain(`${HELD_OUT}: `);
+    expect(text).toContain(`G4 ${HELD_OUT}: 0 of 4`);
+    expect(text).toContain(`${EXAMPLE}: no gaps output found, skipped`);
+    expect(text).not.toContain("could not be read");
+  });
+
+  it.each([
+    ["a Letter", {}, "letter-direkte.json"],
+    ["the Keyword list", { keywords: true }, "keywords.json"],
+    ["the Gaps", { gaps: true }, "gaps.json"],
+  ])(
+    "refuses to write over %s under <out>, with no request",
+    async (_name, task, file) => {
+      const out = tempFolder("record-out-");
+      mkdirSync(join(out, EXAMPLE));
+      writeFileSync(join(out, EXAMPLE, file), "first answer");
+      const before = snapshot(out);
+      const adapter = createMockAdapter({
+        respond: () => ({ text: letterText }),
+      });
+      const generate = vi.spyOn(adapter, "generate");
+      const error = await recordCached({
+        args: { ...noTask, ...task, fixtureId: EXAMPLE, out },
+        env: {},
+        fixturesDir: fullCopy(EXAMPLE),
+        adapter,
+      }).catch((e: Error) => e);
+      expect(error).toBeInstanceOf(RecordUsageError);
+      expect((error as Error).message).toContain(file);
+      expect((error as Error).message).not.toContain(out);
+      expect(generate).not.toHaveBeenCalled();
+      expect(snapshot(out)).toEqual(before);
+    },
+  );
+
+  it("with --tone writes just that file, next to the Tones already there", async () => {
+    const fixturesDir = fullCopy(EXAMPLE);
+    const out = tempFolder("record-out-");
+    const adapter = createMockAdapter({
+      respond: () => ({ text: letterText }),
+    });
+    const record = (tone: "Personlig" | "Direkte") =>
+      recordCached({
+        args: { ...noTask, tone, fixtureId: EXAMPLE, out },
+        env: {},
+        fixturesDir,
+        adapter,
+      });
+    await record("Personlig");
+    expect(readdirSync(join(out, EXAMPLE))).toEqual(["letter-personlig.json"]);
+    const first = snapshot(out);
+    expect(await record("Direkte")).toEqual([
+      join(out, EXAMPLE, "letter-direkte.json"),
+    ]);
+    expect(readdirSync(join(out, EXAMPLE)).sort()).toEqual([
+      "letter-direkte.json",
+      "letter-personlig.json",
+    ]);
+    expect(snapshot(out)).toEqual(expect.arrayContaining(first));
+  });
+
+  it("keeps the first Letter and writes no other when the second Tone fails", async () => {
+    const out = tempFolder("record-out-");
+    let calls = 0;
+    const adapter = createMockAdapter({
+      respond: () => {
+        if (++calls === 2) throw new Error("provider failed");
+        return { text: letterText };
+      },
+    });
+    await expect(
+      recordCached({
+        args: { ...noTask, tone: undefined, fixtureId: EXAMPLE, out },
+        env: {},
+        fixturesDir: fullCopy(EXAMPLE),
+        adapter,
+      }),
+    ).rejects.toThrow();
+    expect(calls).toBe(2);
+    expect(readdirSync(join(out, EXAMPLE))).toEqual(["letter-formell.json"]);
+  });
+
+  it("without --out still writes over the file in cached/", async () => {
+    const fixturesDir = fullCopy(EXAMPLE);
+    await recordCached({
+      args: { ...noTask, tone: "Formell", fixtureId: EXAMPLE },
+      env: {},
+      fixturesDir,
+      adapter: createMockAdapter({ respond: () => ({ text: letterText }) }),
+    });
+    const file = join(fixturesDir, EXAMPLE, "cached", "letter-formell.json");
+    expect(JSON.parse(readFileSync(file, "utf8")).data.text).toBe(letterText);
+  });
+
+  it("writes nothing under <out> when the request fails", async () => {
+    const fixturesDir = fullCopy(EXAMPLE);
+    const before = snapshot(join(fixturesDir, EXAMPLE));
+    const out = tempFolder("record-out-");
+    const generate = vi.fn(async () => {
+      throw new AiProviderError("HTTP_500");
+    });
+    const adapter = {
+      ...createMockAdapter({ respond: () => gapsAnswer }),
+      generate,
+    };
+    for (const task of [{}, { keywords: true }, { gaps: true }]) {
+      await expect(
+        recordCached({
+          args: { ...noTask, ...task, fixtureId: EXAMPLE, out },
+          env: {},
+          fixturesDir,
+          adapter,
+        }),
+      ).rejects.toBeInstanceOf(AiProviderError);
+    }
+    expect(generate).toHaveBeenCalledTimes(3);
+    expect(readdirSync(out)).toEqual([]);
+    expect(snapshot(join(fixturesDir, EXAMPLE))).toEqual(before);
   });
 });

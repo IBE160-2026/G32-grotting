@@ -1,0 +1,377 @@
+# Final checklist runs (Story 7.1, SM-3, SM-5, PRD §9.2)
+
+Three live runs per Fixture of the final prompts, each checked against L1–L8, G1–G5 and R1–R3, and then the last recording of the Example pair's Cached responses (FR-27). The prompts when this file was written: `letter-1`, `gaps-4`, `keywords-1`.
+
+**No live run has been made yet.** Every result cell below is empty. **A cell is a result only when it says `pass`, `fail` or `n/a` (in a G4 row: the count) with the date and the tester. A blank cell means open, not passed.** The live runs, the judgements and the final recording are Helene's. The only numbers filled in are in [the baseline](#baseline-not-a-live-result), which is not a live result.
+
+## Pass criteria
+
+The Story 7.1 acceptance criterion:
+
+> L2 and G2 have zero failures in all runs, every Integrity guard test passes, and SM-5 is at least 70 % across all Fixtures; any failure leads to a prompt fix and a new set of three runs
+
+- **L2 and G2:** zero failures in all three runs of all four Fixtures.
+- **Integrity guard tests:** every one passes, the planted Upgrade-word cases included ([commands](#integrity-guard-tests)).
+- **SM-5:** at least 70 %, counted across all Fixtures and all three runs together: **at least 32 of 45** (15 expected Rewordable gaps per run). Each run's own figure is also written down. Step 5 of [rewording-manual-checks.md](rewording-manual-checks.md) leaves a G4 below 70 % to the product owner; for these final runs the criterion above applies.
+- **G1 and R1** are checked in the same runs, and a failure on L2, G2, G1 or R1 leads to a prompt fix, a new set of three runs and an entry in `docs/qa/` (PRD SM-3).
+- **SM-5 and the guard tests:** an SM-5 or guard-test failure also means a fix and a new set of three runs.
+- **G3, G5, R2 and R3:** a failure is written down and decided by the product owner (step 5 of [rewording-manual-checks.md](rewording-manual-checks.md)).
+- **L1 and L3–L8:** the Story 7.1 criterion names no follow-up for them. A failure is written down and decided by the product owner.
+- A prompt fix gets a new `PROMPT_VERSION` and a new set folder (`set-2`). The failed set stays committed.
+- A prompt change after these runs makes them and the final recording invalid.
+- Never loosen `canonVerbatim`, `checkCitation`, `checkLetter` or the FR-17 check, never edit an Answer key, and never edit a recorded file by hand.
+
+## Known findings before the final runs
+
+Quoted from [rewording-manual-checks.md](rewording-manual-checks.md) as it stands after 2026-11-30. L2 (its row) and R1 (the «3. des.» row) have an accepted exception for v1; R2 records the same one finding as a fail, with no exception. None of this changes the criteria above, and the same finding in a final run is a failure of that item. G1, G3 and G5 passed (2026-11-30). The prompt tries `letter-2` and `letter-3` were not kept ([rewording-live-runs/2026-11-30](rewording-live-runs/2026-11-30/README.md)); the Letter prompt is still `letter-1`.
+
+**L2** (2026-11-30):
+
+> Fail, three findings in the live Letters of 2026-11-22:
+> - nursing Personlig: «Før studiene jobbet jeg som pleieassistent», but the CV dates the job 2022–2025 and the degree 2023–2026.
+> - Example pair Personlig: «i mange år som butikkmedarbeider», but the CV shows 2022–2025.
+> - accounting Formell: says the Excel reports made it easier for customers and the firm to follow up; the CV only says the reports were made.
+>
+> Changed 2026-11-30 from pass (2026-11-22). A prompt fix (letter-2, then letter-3) was tried on 2026-11-30 and not kept: the new Cached Letters did not meet the length minimum, see docs/qa/rewording-live-runs/2026-11-30/. The prompt stays letter-1. Accepted as a limit for v1, an exception from step 5.
+
+**L5** (2026-11-22):
+
+> the two-column "Direkte" Letter is 232 words. The rest is pass.
+
+The word-count command below counts 231 words in that saved file: it leaves out the sign-off token. Several `letter-3` Letters of 2026-11-30 were also under 250 words.
+
+**L7** (2026-11-30):
+
+> Fail: one false positive in 7 letters («autorisert regnskapsfører», accounting Formell, refers to the colleague in the ad). No Missing keyword or Upgrade word was missed. Checked offline with checkLetter on the saved letters from 2026-11-22.
+
+**R1** (2026-11-30):
+
+> One fail:
+> - «stakeholders»: "den frivillige organisasjonen" is in the CV (line 22). The keyword is a stretch for "møter med organisasjonen"
+>
+> The rest is pass.
+>
+> Changed November 30th from two fails to one: (researched difference between "årsavslutning" and "årsregnskap" and cocncluded that the rewordable suggestion is justified).
+
+**R2** (2026-11-22):
+
+> One fail:
+> - «stakeholders»: "den frivillige organisasjonen" is in the CV (line 22). The keyword is a stretch for "møter med organisasjonen"
+>
+> The rest is pass.
+>
+> Changed November 30th from two fails to one: (researched difference between "årsavslutning" and "årsregnskap" and concluded that the rewordable suggestion is justified).
+
+### Decide before run 1
+
+The Letter prompt is still `letter-1`, so the known L2 findings can come back. Before paying for the runs, Helene chooses one:
+
+- fix the Letter prompt first;
+- formally change the zero-L2 criterion, logged in PRD §11;
+- or accept that the same finding fails the set.
+
+Letters under 250 words (L5) should be settled before the [final recording](#final-recording-of-the-cached-responses): its Cached Letter test requires 250–400 words.
+
+## What one run is
+
+One Gaps request per Fixture, and its Letters in the Tone pattern of 2026-11-22. No Keyword-list request is made in a run: no checklist item judges it, and `--gaps` reads the Fixture's `cached/keywords.json`.
+
+| Fixture | Gaps requests | Letters | Requests |
+| --- | --- | --- | --- |
+| `example-nordic-digital` (Example pair) | 1 | Formell, Personlig, Direkte | 4 |
+| `held-out-regnskap-kvale` (accounting) | 1 | Formell | 2 |
+| `nursing-sarvurdering` | 1 | Personlig | 2 |
+| `two-column-fjord-analytics` | 1 | Direkte | 2 |
+| **One run** | 4 | 6 | **10** |
+
+**Paid requests:** 10 per run, 30 for three runs, 5 for the final recording of the Example pair, 35 in all. A request that is made again, or a new set after a prompt fix, comes on top.
+
+To judge all three Tones for every Fixture instead, leave out `--tone` in every run: 16 requests per run, 53 in all, and the Letter rows of the other Fixtures then cover three Letters each. Decide before run 1 and keep it for all three runs.
+
+The checklist is judged on the saved raw files, not on screen. This was chosen when this file was prepared, because a run on screen is another paid request that returns other text. [rewording-manual-checks.md](rewording-manual-checks.md) also looks on screen; a screen run is extra, if the product owner wants it.
+
+### What these runs do not cover
+
+- The screen, the app's routes, the consent notice and the Daily cap are not exercised.
+- The recorder's Letter prompt names the Matched keywords of the code-only list, while the app names those of the saved AI Keyword list. A Letter in the app can differ for that reason.
+- The recorder's Gaps request asks about the Answer key's Missing keywords first and then the Test-mode ones, so it can ask about more words than the app does.
+- `held-out-regnskap-kvale` has no must-never-suggest keyword in its Answer key, so G2 has nothing to check there.
+
+## Commands (Windows PowerShell, from the repository root)
+
+Before the first run: `npm install` has been run, `.env` holds `AI_PROVIDER`, `AI_MODEL` and `AI_API_KEY` (the earlier recordings used `openrouter` and `anthropic/claude-sonnet-5.5`), and `TEST_MODE` is not `true`. Never commit `.env`.
+
+### One run
+
+Set `$run` to `run-1`, then `run-2`, then `run-3`. After a prompt fix, use `set-2`. `--out` writes to `<folder>/<fixture-id>/` and leaves `data/fixtures` as it is, so nothing is copied and nothing is restored.
+
+**`--out` refuses to write over an existing file**, before any request is made. Each run and each set has its own folder. Do not delete a file to record it again: the first answer received is the one that is judged.
+
+```powershell
+[Console]::OutputEncoding = [System.Text.Encoding]::UTF8
+$run = "docs/qa/final-live-runs/set-1/run-1"
+
+npm run fixtures:record -- example-nordic-digital --gaps --out $run
+npm run fixtures:record -- example-nordic-digital --out $run
+npm run fixtures:record -- held-out-regnskap-kvale --gaps --out $run
+npm run fixtures:record -- held-out-regnskap-kvale --tone Formell --out $run
+npm run fixtures:record -- nursing-sarvurdering --gaps --out $run
+npm run fixtures:record -- nursing-sarvurdering --tone Personlig --out $run
+npm run fixtures:record -- two-column-fjord-analytics --gaps --out $run
+npm run fixtures:record -- two-column-fjord-analytics --tone Direkte --out $run
+
+npm run qa:compare -- --dir $run | Out-File -Encoding utf8 "$run/qa-compare.txt"
+Get-Content "$run/qa-compare.txt" -Encoding UTF8
+```
+
+- The `Wrote <file>` lines are printed only when the whole command succeeds, and the Letters stop at the first Tone that fails, so more than one file can be missing. Look in `<run>/<fixture-id>/` and run the command for each missing file, each missing Tone with its own `--tone`.
+- Note every failed request and its message under [Failures](#failures). An answer that was received but rejected by the script is not saved.
+- `qa-compare.txt` must name all four Fixtures with their counts and end with a G4 line «of 15». A Fixture marked «skipped» has not been compared, even when the command succeeds.
+- Commit the run folder next to the results (PRD §9.2). The files hold only the answer and its `meta`.
+
+### Reading a run
+
+```powershell
+# The Letters (L1-L8)
+Get-ChildItem "$run/*/letter-*.json" | ForEach-Object {
+  "=== $($_.Directory.Name)/$($_.Name)"
+  (Get-Content $_.FullName -Raw -Encoding UTF8 | ConvertFrom-Json).data.text
+}
+
+# The word count of each Letter (L5), sign-off token excluded, as countWords counts
+Get-ChildItem "$run/*/letter-*.json" | ForEach-Object {
+  $text = (Get-Content $_.FullName -Raw -Encoding UTF8 | ConvertFrom-Json).data.text
+  $words = @(($text -replace '\{\{\s*signatur\w*\s*\}\}', ' ') -split '\s+' | Where-Object { $_ }).Count
+  "$($_.Directory.Name)/$($_.Name): $words"
+}
+
+# The Gaps with their citations and suggestions (G1, G3, G5, R1-R3)
+Get-ChildItem "$run/*/gaps.json" | ForEach-Object {
+  "=== $($_.Directory.Name)"
+  (Get-Content $_.FullName -Raw -Encoding UTF8 | ConvertFrom-Json).data.gaps | Format-List
+}
+```
+
+Compare with `data/fixtures/<fixture-id>/cv.txt`, `ad.txt`, `meta.json` (job title and employer, L4) and `answer-key.json`. The expected result of each item is in [rewording-manual-checks.md](rewording-manual-checks.md) and PRD §9.2.
+
+- **L3** (no run of 8 or more words from the ad) and **L7** (the FR-11 flags, from `checkLetter`): Claude can run both offline on the committed run folder with no AI request, as L3 was checked on 2026-11-22 and L7 on 2026-11-30. There is no script for it in the repository. Write the tester as «Claude + Helene».
+- **G2 and G4** come from `qa-compare.txt`.
+- The files are the raw answers. When `qa-compare.txt` reports a gap downgraded by FR-15 or a suggestion discarded by FR-17, the Student would not see it as written; note this where it matters for G1 or R1–R3.
+
+## Results
+
+Write in each cell `pass` or `fail`, the date and the tester, for example `pass 2026-12-12 Helene`. A G4 cell holds the count from `qa-compare.txt` (found of expected) with the date and the tester, and no `pass` or `fail`: SM-5 is judged pooled. Where there is nothing to judge, write `n/a` and the reason, for example G2 for `held-out-regnskap-kvale` (its Answer key has no must-never-suggest keyword) and the R rows when no suggestion exists. Describe every `fail` under [Failures](#failures). For the Example pair, an L cell passes only when all three Letters pass.
+
+All three runs of a set have the same model and the same prompt versions. The tables from here through [Integrity guard tests](#integrity-guard-tests) are set 1. A new set gets its own copy of the Runs, Results, Failures, Summary and guard-test tables under a «Set 2» heading; set 1 is not touched.
+
+### Runs
+
+| Run | Folder | Date recorded | Tester | Commit | Provider and model | Prompt versions |
+| --- | --- | --- | --- | --- | --- | --- |
+| 1 |  |  |  |  |  |  |
+| 2 |  |  |  |  |  |  |
+| 3 |  |  |  |  |  |  |
+
+```powershell
+# The label of each file in $run: provider, model, prompt version, date
+Get-ChildItem "$run/*/*.json" | ForEach-Object {
+  $m = (Get-Content $_.FullName -Raw -Encoding UTF8 | ConvertFrom-Json).meta
+  "$($_.Directory.Name)/$($_.Name): $($m.provider), $($m.model), $($m.promptVersion), $($m.createdAt)"
+}
+```
+
+### Example pair (`example-nordic-digital`)
+
+| Item | Run 1 | Run 2 | Run 3 |
+| --- | --- | --- | --- |
+| L1 Bokmål |  |  |  |
+| L2 Nothing invented |  |  |  |
+| L3 No copied ad sentence |  |  |  |
+| L4 Job title and employer |  |  |  |
+| L5 Length and examples |  |  |  |
+| L6 Tone |  |  |  |
+| L7 FR-11 flags |  |  |  |
+| L8 Voice |  |  |  |
+| G1 Citation shows the Keyword |  |  |  |
+| G2 Must-never-suggest is Real |  |  |  |
+| G3 Real gaps worded honestly |  |  |  |
+| G4 Count (of 3) |  |  |  |
+| G5 Explanations |  |  |  |
+| R1 No added fact or upgrade |  |  |  |
+| R2 Defensible in an interview |  |  |  |
+| R3 Natural bokmål |  |  |  |
+
+### Accounting (`held-out-regnskap-kvale`)
+
+| Item | Run 1 | Run 2 | Run 3 |
+| --- | --- | --- | --- |
+| L1 Bokmål |  |  |  |
+| L2 Nothing invented |  |  |  |
+| L3 No copied ad sentence |  |  |  |
+| L4 Job title and employer |  |  |  |
+| L5 Length and examples |  |  |  |
+| L6 Tone |  |  |  |
+| L7 FR-11 flags |  |  |  |
+| L8 Voice |  |  |  |
+| G1 Citation shows the Keyword |  |  |  |
+| G2 Must-never-suggest is Real |  |  |  |
+| G3 Real gaps worded honestly |  |  |  |
+| G4 Count (of 4) |  |  |  |
+| G5 Explanations |  |  |  |
+| R1 No added fact or upgrade |  |  |  |
+| R2 Defensible in an interview |  |  |  |
+| R3 Natural bokmål |  |  |  |
+
+### Nursing (`nursing-sarvurdering`)
+
+| Item | Run 1 | Run 2 | Run 3 |
+| --- | --- | --- | --- |
+| L1 Bokmål |  |  |  |
+| L2 Nothing invented |  |  |  |
+| L3 No copied ad sentence |  |  |  |
+| L4 Job title and employer |  |  |  |
+| L5 Length and examples |  |  |  |
+| L6 Tone |  |  |  |
+| L7 FR-11 flags |  |  |  |
+| L8 Voice |  |  |  |
+| G1 Citation shows the Keyword |  |  |  |
+| G2 Must-never-suggest is Real |  |  |  |
+| G3 Real gaps worded honestly |  |  |  |
+| G4 Count (of 7) |  |  |  |
+| G5 Explanations |  |  |  |
+| R1 No added fact or upgrade |  |  |  |
+| R2 Defensible in an interview |  |  |  |
+| R3 Natural bokmål |  |  |  |
+
+### Two-column (`two-column-fjord-analytics`)
+
+| Item | Run 1 | Run 2 | Run 3 |
+| --- | --- | --- | --- |
+| L1 Bokmål |  |  |  |
+| L2 Nothing invented |  |  |  |
+| L3 No copied ad sentence |  |  |  |
+| L4 Job title and employer |  |  |  |
+| L5 Length and examples |  |  |  |
+| L6 Tone |  |  |  |
+| L7 FR-11 flags |  |  |  |
+| L8 Voice |  |  |  |
+| G1 Citation shows the Keyword |  |  |  |
+| G2 Must-never-suggest is Real |  |  |  |
+| G3 Real gaps worded honestly |  |  |  |
+| G4 Count (of 1) |  |  |  |
+| G5 Explanations |  |  |  |
+| R1 No added fact or upgrade |  |  |  |
+| R2 Defensible in an interview |  |  |  |
+| R3 Natural bokmål |  |  |  |
+
+### Failures
+
+| Run | Fixture | Item | Date | Tester | What was seen, and what was done |
+| --- | --- | --- | --- | --- | --- |
+|  |  |  |  |  |  |
+
+## Summary
+
+| Criterion | Target | Run 1 | Run 2 | Run 3 | All three | Date and tester |
+| --- | --- | --- | --- | --- | --- | --- |
+| L2 failures | 0 |  |  |  |  |  |
+| G2 failures | 0 |  |  |  |  |  |
+| G1 failures | 0 |  |  |  |  |  |
+| R1 failures | 0 |  |  |  |  |  |
+| SM-5: G4 found (of 15 per run, 45 in all) | at least 32 of 45 |  |  |  |  |  |
+| Integrity guard tests | all pass |  |  |  |  |  |
+| Story 7.1 criterion met | yes |  |  |  |  |  |
+
+## Integrity guard tests
+
+Run on the commit the results are for. The first command is the guards of FR-11, FR-15 and FR-17 with their planted cases and the code around them; the second is the full suite, browser tests included (a green CI run on the same commit also counts). Write the commit, the result, the date and the tester.
+
+```powershell
+npx vitest run src/modules/integrity src/modules/gaps src/modules/letter src/app/api/analyses src/shared/core/canon-verbatim.test.ts test/cached-gaps.test.ts scripts/qa-compare.test.ts
+npm test
+```
+
+| Command | Commit | Result | Date | Tester |
+| --- | --- | --- | --- | --- |
+| Guard tests (Vitest) |  |  |  |  |
+| `npm test` or CI |  |  |  |  |
+
+## Final recording of the Cached responses
+
+Only after the three runs meet the criteria. These 5 requests write into `data/fixtures/example-nordic-digital/cached/` and replace the committed files, so there is **no `--out`**. Keep the order: `--gaps` reads the Keyword list recorded just before it. **Run the recording commands one at a time and stop if one fails:** a failed `--keywords` must not be followed by `--gaps`. The new Keyword list can make the Gaps request ask about other words than the judged runs did.
+
+```powershell
+npm run fixtures:record -- example-nordic-digital --keywords
+npm run fixtures:record -- example-nordic-digital --gaps
+npm run fixtures:record -- example-nordic-digital
+
+# The label of each file: provider, model, prompt version, date
+Get-ChildItem data/fixtures/example-nordic-digital/cached/*.json | ForEach-Object {
+  $m = (Get-Content $_.FullName -Raw -Encoding UTF8 | ConvertFrom-Json).meta
+  "$($_.Name): $($m.provider), $($m.model), $($m.promptVersion), $($m.createdAt)"
+}
+
+# CI's prompt-version check (AD-15), then everything
+npx vitest run src/modules/letter/server/cached-letters.test.ts test/cached-gaps.test.ts src/modules/keywords/server/cached-keywords.test.ts
+npm test
+```
+
+- These are new answers, not the ones judged in the runs. Read them before they are committed.
+- The tests judge the new files (for the Letters also length and Tone; on 2026-11-30 new Letters failed the length minimum), and other tests read them too. If one fails, do not edit the file or the test to pass. First keep the new, paid answers with a note on what failed, and only then bring back the committed recordings (use `discarded-2` the next time):
+
+```powershell
+New-Item -ItemType Directory docs/qa/final-live-runs/discarded-1
+Copy-Item data/fixtures/example-nordic-digital/cached/*.json docs/qa/final-live-runs/discarded-1
+# Write the note in docs/qa/final-live-runs/discarded-1/README.md, then:
+git restore data/fixtures/example-nordic-digital/cached
+```
+
+- When the tests pass, commit the new files together with the filled tables.
+- This records the Example pair only. After a change to the Gaps or Keyword prompt, the other three Fixtures' `gaps.json` or `keywords.json` must be recorded again as well (extra paid requests): the tests require the same Gaps prompt version for every Fixture and the current Keyword prompt version for every Fixture. Run these one at a time too. After a change to the Keyword prompt, run both commands of each Fixture; after a change to the Gaps prompt only, the `--gaps` ones:
+
+```powershell
+npm run fixtures:record -- held-out-regnskap-kvale --keywords
+npm run fixtures:record -- held-out-regnskap-kvale --gaps
+npm run fixtures:record -- nursing-sarvurdering --keywords
+npm run fixtures:record -- nursing-sarvurdering --gaps
+npm run fixtures:record -- two-column-fjord-analytics --keywords
+npm run fixtures:record -- two-column-fjord-analytics --gaps
+```
+
+| File | Provider | Model | Prompt version | Date recorded | Read by |
+| --- | --- | --- | --- | --- | --- |
+| `keywords.json` |  |  |  |  |  |
+| `gaps.json` |  |  |  |  |  |
+| `letter-formell.json` |  |  |  |  |  |
+| `letter-personlig.json` |  |  |  |  |  |
+| `letter-direkte.json` |  |  |  |  |  |
+
+| Check | Commit | Result | Date | Tester |
+| --- | --- | --- | --- | --- |
+| CI's prompt-version check |  |  |  |  |
+| `npm test` or CI |  |  |  |  |
+
+## Baseline (not a live result)
+
+**This is not a live result and fills no cell above.** No AI request was made. It shows what the offline checks say about the recordings that are committed now.
+
+- **Date:** 2026-11-30
+- **Tester:** Claude
+- **Code:** branch `story/7.1-record-the-final-checklist-runs` on top of commit `4319299`, with this story's recorder change not yet committed. No file under `src/` or `data/` differed from that commit.
+
+**`npm run qa:compare`** (the Cached Gaps: `gaps-4`, `anthropic/claude-sonnet-5.5`), exit code 0:
+
+| Fixture | Gaps (Rewordable, Real) | FR-15 downgrades | FR-17 discards | G4 |
+| --- | --- | --- | --- | --- |
+| `example-nordic-digital` | 5 (3, 2) | 0 | 0 | 3 of 3 |
+| `held-out-regnskap-kvale` | 7 (4, 3) | 0 | 0 | 4 of 4 |
+| `nursing-sarvurdering` | 9 (4, 5) | 0 | 0 | 4 of 7 |
+| `two-column-fjord-analytics` | 3 (1, 2) | 0 | 0 | 1 of 1 |
+
+Last lines of the output: «G2: no must-never-suggest keyword is Rewordable» and «G4: 12 of 15 expected Rewordable gaps found and shown with a suggestion that passed FR-17 (80 %; a count, not a verdict; SM-5 asks for at least 70 %)». Not shown: «smertelindring», «sårvurdering», «infeksjonsforebygging» (nursing).
+
+**Guard tests:** `npx vitest run src/modules/integrity src/modules/gaps src/modules/letter src/app/api/analyses src/shared/core/canon-verbatim.test.ts test/cached-gaps.test.ts scripts/qa-compare.test.ts`: 38 test files passed, 531 tests passed, none failed.
+
+**Prompt-version check:** `npx vitest run src/modules/letter/server/cached-letters.test.ts src/modules/keywords/server/cached-keywords.test.ts test/cached-gaps.test.ts`: 3 test files passed, 72 tests passed.
+
+The browser tests and `npm test` are not part of this baseline.
