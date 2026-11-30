@@ -55,6 +55,18 @@ docker run --rm -v "${PWD}\.git:/repo/.git:ro" $img git --redact --verbose --log
 
 Seen on 2026-11-30: after the fetch (it added 113 refs under `refs/pr/`), `--is-shallow-repository` printed `false` and `git rev-list --all --count` 471, the number A scanned; no `ERR` line in A, B or C. The counts are of the history before this story's own commits. All 113 pull request heads and all 59 branches on GitHub (`git ls-remote`) were among the 471 commits; there are no tags and no stashes. No `gitleaks:allow` comment and no `.gitleaksignore` exists. The only environment file ever added to the history is `.env.example`.
 
+### With the story's own commit
+
+Run again on 2026-11-30 on commit `cf54850` (the story's work, with the branch pushed nowhere yet), after the fetch; `--is-shallow-repository` printed `false` and `git rev-list --all --count` 472.
+
+| Run | Scanned | With `.gitleaks.toml` | Without it |
+|---|---|---|---|
+| A | 472 commits | no leaks found | 63 |
+| B | 356 commits | no leaks found | 32 |
+| C | 164 KB of text | no leaks found | not needed |
+
+No `ERR` line. The counts without exemptions are the same as before the commit, so the story added no finding. The commit that adds this table, and the merge commit, are later than it.
+
 ### Exemptions
 
 Every finding is from the one rule `generic-api-key`. Each exemption needs the rule, the exact file **and** the exact literal. The literals are not repeated here. Lines are those of the commit where gitleaks found them. Run B reports each line once; run A reports it twice, except the manifest line.
@@ -112,7 +124,7 @@ Run on 2026-11-30: `leaks found: 5`, one in each of the five files marked "repor
 - Files that are not committed, among them `.env` and `.data/`, which were deliberately not read.
 - GitHub outside git: pull request texts and comments, issues, Actions logs, repository variables and secrets. Vercel and Supabase settings.
 - Commits that no ref reaches, and commits that exist only on another machine.
-- This story's own commits and every later one: see the open row in section 6.
+- Commits later than `cf54850`: see the open row in section 6.
 
 ## 2. NFR-11: structure, dead code, duplicates, remains
 
