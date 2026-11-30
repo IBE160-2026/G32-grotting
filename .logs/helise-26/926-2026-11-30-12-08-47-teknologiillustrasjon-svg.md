@@ -1,0 +1,20 @@
+# Teknologiillustrasjon i SVG
+
+## 2026-11-30 kl. 12:08 — Helise-26
+
+### Oppgave
+Lage en illustrasjon i SVG-format av teknologien som brukes i applikasjonen.
+
+### Plan
+- Hente teknologivalgene fra `package.json`, konfigfilene, kildekoden og `docs/architecture.md`.
+- Tegne en lagdelt oversikt (nettleser, server, KI, data, kjøring og kvalitet) med fargene fra `DESIGN.md`.
+- Rendre med Chromium og se over resultatet.
+
+### Resultat
+- Ny fil `docs/technology.svg` (1200×1000, engelsk tekst, `title` og `desc` for skjermleser). Ukommittert.
+- Vercel-boksen sier «Frozen skeleton, no AI», i tråd med README og D23.
+- Kontrollert ved rendring i Chromium. Ingen kode er endret, og ingen tester er kjørt.
+- Fontene er ikke bygd inn i SVG-en; uten Schibsted Grotesk og Archivo installert brukes reservefonter.
+
+### Åpne punkter
+- `docs/architecture.md` §7 sier fortsatt at Vercel bygger og deployer `main`, men `main` har vært frosset siden 2026-11-19 (D23); rett før innlevering.
