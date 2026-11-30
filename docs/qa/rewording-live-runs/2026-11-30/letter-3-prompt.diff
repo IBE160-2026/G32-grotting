@@ -1,0 +1,35 @@
+diff --git a/src/modules/letter/server/prompts/letter.ts b/src/modules/letter/server/prompts/letter.ts
+index 03976cd..fc673b1 100644
+--- a/src/modules/letter/server/prompts/letter.ts
++++ b/src/modules/letter/server/prompts/letter.ts
+@@ -2,7 +2,7 @@ import { SIGNATURE_TOKEN, type Tone } from "../../contracts";
+ 
+ // Bumped whenever the wording below changes: Cached responses are recorded for
+ // one version. Story 3.5 adds the CI check that fails when it differs (AD-15).
+-export const PROMPT_VERSION = "letter-1";
++export const PROMPT_VERSION = "letter-3";
+ 
+ export const MAX_LISTED_KEYWORDS = 8;
+ 
+@@ -64,8 +64,8 @@ export function letterPromptBuilder(
+       : "";
+   const lengthRule =
+     input.tone === "Direkte"
+-      ? "Length: 250-300 words."
+-      : "Length: 250-400 words.";
++      ? "Length: 250-300 words. Aim for about 275 words, never fewer than 250."
++      : "Length: 250-400 words. Aim for about 300 words, never fewer than 250.";
+ 
+   return (
+     sentCvText,
+@@ -81,6 +81,10 @@ ${keywordSection}Rules:
+ - ${lengthRule}
+ - Build the letter on 2-3 concrete examples from the CV that best match the ad. Do not repeat the CV and do not copy sentences from the ad.
+ - Use ONLY qualifications the CV text shows. Never invent or upgrade a qualification, tool, employer, date, number or role. Do not mention anything the student lacks.
++- Keep the CV's timing. Do not say that a job, course or project was before, during or after another unless the years in the CV show it. Years that overlap mean at the same time. When the CV gives a job both a start and an end year, write about it in the past tense with both years, never with «siden».
++- Do not make a length of time or an amount sound bigger than the CV shows. Never write «mange år», «lang erfaring» or «lang praksis» for a few years: give the number the CV supports, or leave the length out.
++- Do not add a result, effect or benefit of the student's work that the CV does not state. Say what the student did. Do not describe what a job required or involved beyond what the CV states.
++- Say a tool or skill was used only where the CV places it: in that course, job or project. Do not gather several into one claim that covers all of them.
+ - Plain, direct language. No emoji and no exclamation marks. Prefer common Norwegian words to English loanwords.
+ - End with the token ${SIGNATURE_TOKEN} on its own line, after a closing phrase. Do not write a name.
+ - Return the whole letter, including the greeting, as the "text" field.
