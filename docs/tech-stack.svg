@@ -1,0 +1,84 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="620" viewBox="0 0 1200 620" role="img" aria-labelledby="t d">
+<title id="t">JobAssistant tech stack</title>
+<desc id="d">Frontend: Next.js 16, React 19, TypeScript 5.9, Tailwind CSS v4, TanStack Query 5, docx. Backend: Next.js 16, Node.js 26, Zod 4, unpdf, @orama/stemmers, node:crypto. Database: Postgres 17, Drizzle ORM, postgres, Supabase, Docker container, PGlite. AI: Claude Sonnet 5.5, OpenRouter, Vercel AI SDK, Recorded answers.</desc>
+<rect x="0" y="0" width="1200" height="620" fill="#1c140f" stroke="none"/>
+<text x="40" y="56" font-family="'Schibsted Grotesk', 'Segoe UI', Helvetica, Arial, sans-serif" font-size="32" fill="#f2e8d5" font-weight="600">JobAssistant: tech stack</text>
+<rect x="40" y="88" width="268" height="500" fill="#2a1e16" stroke="#4a372a"/>
+<rect x="40" y="88" width="268" height="4" fill="#d8c29b" stroke="none"/>
+<text x="56" y="122" font-family="Archivo, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="14" font-weight="700" letter-spacing="0.12em" fill="#d8c29b">FRONTEND</text>
+<rect x="52" y="140" width="244" height="63" fill="#33251b" stroke="#4a372a"/>
+<text x="64" y="166" font-family="'Schibsted Grotesk', 'Segoe UI', Helvetica, Arial, sans-serif" font-size="16" fill="#f2e8d5" font-weight="600">Next.js 16</text>
+<text x="64" y="187" font-family="'Schibsted Grotesk', 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" fill="#c4ae91">Pages (App Router)</text>
+<rect x="52" y="213" width="244" height="63" fill="#33251b" stroke="#4a372a"/>
+<text x="64" y="239" font-family="'Schibsted Grotesk', 'Segoe UI', Helvetica, Arial, sans-serif" font-size="16" fill="#f2e8d5" font-weight="600">React 19</text>
+<text x="64" y="260" font-family="'Schibsted Grotesk', 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" fill="#c4ae91">Components and screens</text>
+<rect x="52" y="286" width="244" height="63" fill="#33251b" stroke="#4a372a"/>
+<text x="64" y="312" font-family="'Schibsted Grotesk', 'Segoe UI', Helvetica, Arial, sans-serif" font-size="16" fill="#f2e8d5" font-weight="600">TypeScript 5.9</text>
+<text x="64" y="333" font-family="'Schibsted Grotesk', 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" fill="#c4ae91">One language, both ends</text>
+<rect x="52" y="359" width="244" height="63" fill="#33251b" stroke="#4a372a"/>
+<text x="64" y="385" font-family="'Schibsted Grotesk', 'Segoe UI', Helvetica, Arial, sans-serif" font-size="16" fill="#f2e8d5" font-weight="600">Tailwind CSS v4</text>
+<text x="64" y="406" font-family="'Schibsted Grotesk', 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" fill="#c4ae91">Own design tokens</text>
+<rect x="52" y="432" width="244" height="63" fill="#33251b" stroke="#4a372a"/>
+<text x="64" y="458" font-family="'Schibsted Grotesk', 'Segoe UI', Helvetica, Arial, sans-serif" font-size="16" fill="#f2e8d5" font-weight="600">TanStack Query 5</text>
+<text x="64" y="479" font-family="'Schibsted Grotesk', 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" fill="#c4ae91">API calls and client state</text>
+<rect x="52" y="505" width="244" height="63" fill="#33251b" stroke="#4a372a"/>
+<text x="64" y="531" font-family="'Schibsted Grotesk', 'Segoe UI', Helvetica, Arial, sans-serif" font-size="16" fill="#f2e8d5" font-weight="600">docx</text>
+<text x="64" y="552" font-family="'Schibsted Grotesk', 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" fill="#c4ae91">Word download of the Letter</text>
+<rect x="324" y="88" width="268" height="500" fill="#2a1e16" stroke="#4a372a"/>
+<rect x="324" y="88" width="268" height="4" fill="#ecab3f" stroke="none"/>
+<text x="340" y="122" font-family="Archivo, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="14" font-weight="700" letter-spacing="0.12em" fill="#ecab3f">BACKEND</text>
+<rect x="336" y="140" width="244" height="63" fill="#33251b" stroke="#4a372a"/>
+<text x="348" y="166" font-family="'Schibsted Grotesk', 'Segoe UI', Helvetica, Arial, sans-serif" font-size="16" fill="#f2e8d5" font-weight="600">Next.js 16</text>
+<text x="348" y="187" font-family="'Schibsted Grotesk', 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" fill="#c4ae91">API route handlers</text>
+<rect x="336" y="213" width="244" height="63" fill="#33251b" stroke="#4a372a"/>
+<text x="348" y="239" font-family="'Schibsted Grotesk', 'Segoe UI', Helvetica, Arial, sans-serif" font-size="16" fill="#f2e8d5" font-weight="600">Node.js 26</text>
+<text x="348" y="260" font-family="'Schibsted Grotesk', 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" fill="#c4ae91">Server runtime</text>
+<rect x="336" y="286" width="244" height="63" fill="#33251b" stroke="#4a372a"/>
+<text x="348" y="312" font-family="'Schibsted Grotesk', 'Segoe UI', Helvetica, Arial, sans-serif" font-size="16" fill="#f2e8d5" font-weight="600">Zod 4</text>
+<text x="348" y="333" font-family="'Schibsted Grotesk', 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" fill="#c4ae91">Validates data contracts</text>
+<rect x="336" y="359" width="244" height="63" fill="#33251b" stroke="#4a372a"/>
+<text x="348" y="385" font-family="'Schibsted Grotesk', 'Segoe UI', Helvetica, Arial, sans-serif" font-size="16" fill="#f2e8d5" font-weight="600">unpdf</text>
+<text x="348" y="406" font-family="'Schibsted Grotesk', 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" fill="#c4ae91">Reads text from PDF CVs</text>
+<rect x="336" y="432" width="244" height="63" fill="#33251b" stroke="#4a372a"/>
+<text x="348" y="458" font-family="'Schibsted Grotesk', 'Segoe UI', Helvetica, Arial, sans-serif" font-size="16" fill="#f2e8d5" font-weight="600">@orama/stemmers</text>
+<text x="348" y="479" font-family="'Schibsted Grotesk', 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" fill="#c4ae91">Norwegian word stemming</text>
+<rect x="336" y="505" width="244" height="63" fill="#33251b" stroke="#4a372a"/>
+<text x="348" y="531" font-family="'Schibsted Grotesk', 'Segoe UI', Helvetica, Arial, sans-serif" font-size="16" fill="#f2e8d5" font-weight="600">node:crypto</text>
+<text x="348" y="552" font-family="'Schibsted Grotesk', 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" fill="#c4ae91">AES-256-GCM and scrypt</text>
+<rect x="608" y="88" width="268" height="500" fill="#2a1e16" stroke="#4a372a"/>
+<rect x="608" y="88" width="268" height="4" fill="#a3bd6a" stroke="none"/>
+<text x="624" y="122" font-family="Archivo, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="14" font-weight="700" letter-spacing="0.12em" fill="#a3bd6a">DATABASE</text>
+<rect x="620" y="140" width="244" height="63" fill="#33251b" stroke="#4a372a"/>
+<text x="632" y="166" font-family="'Schibsted Grotesk', 'Segoe UI', Helvetica, Arial, sans-serif" font-size="16" fill="#f2e8d5" font-weight="600">Postgres 17</text>
+<text x="632" y="187" font-family="'Schibsted Grotesk', 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" fill="#c4ae91">One schema everywhere</text>
+<rect x="620" y="213" width="244" height="63" fill="#33251b" stroke="#4a372a"/>
+<text x="632" y="239" font-family="'Schibsted Grotesk', 'Segoe UI', Helvetica, Arial, sans-serif" font-size="16" fill="#f2e8d5" font-weight="600">Drizzle ORM</text>
+<text x="632" y="260" font-family="'Schibsted Grotesk', 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" fill="#c4ae91">Schema, queries, migrations</text>
+<rect x="620" y="286" width="244" height="63" fill="#33251b" stroke="#4a372a"/>
+<text x="632" y="312" font-family="'Schibsted Grotesk', 'Segoe UI', Helvetica, Arial, sans-serif" font-size="16" fill="#f2e8d5" font-weight="600">postgres</text>
+<text x="632" y="333" font-family="'Schibsted Grotesk', 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" fill="#c4ae91">Database driver</text>
+<rect x="620" y="359" width="244" height="63" fill="#33251b" stroke="#4a372a"/>
+<text x="632" y="385" font-family="'Schibsted Grotesk', 'Segoe UI', Helvetica, Arial, sans-serif" font-size="16" fill="#f2e8d5" font-weight="600">Supabase</text>
+<text x="632" y="406" font-family="'Schibsted Grotesk', 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" fill="#c4ae91">Hosted database, Frankfurt</text>
+<rect x="620" y="432" width="244" height="63" fill="#33251b" stroke="#4a372a"/>
+<text x="632" y="458" font-family="'Schibsted Grotesk', 'Segoe UI', Helvetica, Arial, sans-serif" font-size="16" fill="#f2e8d5" font-weight="600">Docker container</text>
+<text x="632" y="479" font-family="'Schibsted Grotesk', 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" fill="#c4ae91">Local database</text>
+<rect x="620" y="505" width="244" height="63" fill="#33251b" stroke="#4a372a"/>
+<text x="632" y="531" font-family="'Schibsted Grotesk', 'Segoe UI', Helvetica, Arial, sans-serif" font-size="16" fill="#f2e8d5" font-weight="600">PGlite</text>
+<text x="632" y="552" font-family="'Schibsted Grotesk', 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" fill="#c4ae91">In-process, for tests</text>
+<rect x="892" y="88" width="268" height="500" fill="#2a1e16" stroke="#4a372a"/>
+<rect x="892" y="88" width="268" height="4" fill="#e0784f" stroke="none"/>
+<text x="908" y="122" font-family="Archivo, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="14" font-weight="700" letter-spacing="0.12em" fill="#e0784f">AI</text>
+<rect x="904" y="140" width="244" height="63" fill="#33251b" stroke="#4a372a"/>
+<text x="916" y="166" font-family="'Schibsted Grotesk', 'Segoe UI', Helvetica, Arial, sans-serif" font-size="16" fill="#f2e8d5" font-weight="600">Claude Sonnet 5.5</text>
+<text x="916" y="187" font-family="'Schibsted Grotesk', 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" fill="#c4ae91">The language model</text>
+<rect x="904" y="213" width="244" height="63" fill="#33251b" stroke="#4a372a"/>
+<text x="916" y="239" font-family="'Schibsted Grotesk', 'Segoe UI', Helvetica, Arial, sans-serif" font-size="16" fill="#f2e8d5" font-weight="600">OpenRouter</text>
+<text x="916" y="260" font-family="'Schibsted Grotesk', 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" fill="#c4ae91">The only live provider</text>
+<rect x="904" y="286" width="244" height="63" fill="#33251b" stroke="#4a372a"/>
+<text x="916" y="312" font-family="'Schibsted Grotesk', 'Segoe UI', Helvetica, Arial, sans-serif" font-size="16" fill="#f2e8d5" font-weight="600">Vercel AI SDK</text>
+<text x="916" y="333" font-family="'Schibsted Grotesk', 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" fill="#c4ae91">Calls the model</text>
+<rect x="904" y="359" width="244" height="63" fill="#33251b" stroke="#4a372a"/>
+<text x="916" y="385" font-family="'Schibsted Grotesk', 'Segoe UI', Helvetica, Arial, sans-serif" font-size="16" fill="#f2e8d5" font-weight="600">Recorded answers</text>
+<text x="916" y="406" font-family="'Schibsted Grotesk', 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" fill="#c4ae91">Test mode, no key needed</text>
+</svg>
