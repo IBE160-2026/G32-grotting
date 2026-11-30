@@ -288,3 +288,104 @@ test.describe("NFR-2 axe", () => {
     expect(await seriousFindings(page)).toEqual([]);
   });
 });
+
+// Story 7.2: after a client-side navigation focus starts at the top of the
+// document, so the next Tab reaches the skip link (EXPERIENCE.md, Focus order).
+test.describe("UX-DR20 focus after client navigation", () => {
+  const skip = (page: Page) =>
+    page.getByRole("link", { name: "Hopp til hovedinnholdet" });
+
+  // Proves the navigation was a client one: a full load would drop the mark.
+  async function mark(page: Page) {
+    await page.waitForLoadState("networkidle");
+    await page.evaluate(() => {
+      (window as unknown as { stays: boolean }).stays = true;
+    });
+  }
+
+  async function expectSkipNext(page: Page) {
+    expect(
+      await page.evaluate(
+        () => (window as unknown as { stays?: boolean }).stays,
+      ),
+    ).toBe(true);
+    await expect(page.locator("body")).toBeFocused();
+    // The document is not a control: it keeps no tab stop.
+    await expect(page.locator("body")).not.toHaveAttribute("tabindex", /.*/);
+    await page.keyboard.press("Tab");
+    await expect(skip(page)).toBeFocused();
+  }
+
+  for (const [what, from, name, to] of [
+    ["a nav link", "/", "Søknad", "/soknad"],
+    ["the Hjem button link", "/", "Lag skreddersydd søknad", "/soknad"],
+    ["an in-page route link", "/finnes-ikke", "Til Hjem", "/"],
+  ] as const) {
+    test(`Enter on ${what}, then Tab, reaches the skip link`, async ({
+      page,
+    }) => {
+      await page.setViewportSize(WIDE);
+      await page.goto(from);
+      await mark(page);
+      await page.getByRole("link", { name, exact: true }).focus();
+      await page.keyboard.press("Enter");
+      await expect(page).toHaveURL((url) => url.pathname === to);
+      await expectSkipNext(page);
+    });
+  }
+
+  test("leaves the first page alone: focus set before it is live stays", async ({
+    page,
+  }) => {
+    let release = () => {};
+    const held = new Promise<void>((resolve) => {
+      release = resolve;
+    });
+    await page.route(/\/_next\/.*\.js(\?.*)?$/, async (route) => {
+      await held;
+      await route.continue();
+    });
+    // Logg inn exists only with accounts on.
+    await page.goto("http://localhost:3107/logg-inn", { waitUntil: "commit" });
+    const email = page.getByLabel("E-post", { exact: true });
+    await email.focus();
+    await expect(email).toBeFocused();
+    release();
+    await page.waitForLoadState("networkidle");
+    // React has taken the field over, and the effects have had two frames.
+    await expect
+      .poll(() =>
+        email.evaluate((element) =>
+          Object.keys(element).some((key) => key.startsWith("__reactProps")),
+        ),
+      )
+      .toBe(true);
+    await page.evaluate(
+      () =>
+        new Promise((resolve) =>
+          requestAnimationFrame(() => requestAnimationFrame(resolve)),
+        ),
+    );
+    await expect(email).toBeFocused();
+  });
+
+  test("a link in the open menu at 360 px, and a history step", async ({
+    page,
+  }) => {
+    await page.setViewportSize(PHONE);
+    await page.goto("/");
+    await mark(page);
+    await page.getByRole("button", { name: "Meny" }).click();
+    await page
+      .getByRole("navigation", { name: "Hovedmeny" })
+      .getByRole("link", { name: "Søknad" })
+      .focus();
+    await page.keyboard.press("Enter");
+    await expect(page).toHaveURL(/\/soknad$/);
+    await expectSkipNext(page);
+
+    await page.goBack();
+    await expect(page).toHaveURL((url) => url.pathname === "/");
+    await expectSkipNext(page);
+  });
+});

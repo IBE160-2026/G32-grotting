@@ -27,10 +27,10 @@
   evidence: Review findings EC and BH. No caller exists yet. The first story that announces (copy, «Lagret.») clears the region and sets the text in the next frame, with a test.
 - source_spec: `_bmad-output/implementation-artifacts/spec-1-5-show-every-page-in-the-jobassistant-look-with-an-accessible.md`
   summary: The app has no `error.tsx` or `global-error.tsx`, so a render or config error shows Next's unstyled default page without the shell.
-  evidence: Review finding BH. Only 404 is branded (FR-19). Add branded error pages when a story owns a failure surface (Story 3.9 or 7.2).
+  evidence: Review finding BH. Only 404 is branded (FR-19). Add branded error pages when a story owns a failure surface (Story 3.9 or 7.2). Story 7.2: done, `src/app/error.tsx` and `global-error.tsx`, checked with failures made in the browser (`e2e/error-pages.spec.ts`), not with an error thrown on the server.
 - source_spec: `_bmad-output/implementation-artifacts/spec-1-5-show-every-page-in-the-jobassistant-look-with-an-accessible.md`
   summary: Focus does not move to the top of the document and no polite line is spoken after a client-side navigation.
-  evidence: Review finding BH. UX-DR20 asks for it; Next moves focus on navigation, and the acceptance criteria of Story 1.5 do not cover it. Check it in the keyboard walk of Story 7.2.
+  evidence: Review finding BH. UX-DR20 asks for it; Next moves focus on navigation, and the acceptance criteria of Story 1.5 do not cover it. Check it in the keyboard walk of Story 7.2. Story 7.2: focus is done (`focus-top.tsx`); no polite line of the app's own was added, and in Chromium Next's route announcer (`role="alert"`, assertive) held the new page title after a client navigation, which no screen reader has been used to check.
 - source_spec: `_bmad-output/implementation-artifacts/spec-1-6-close-the-hosted-version-with-an-access-code.md`
   summary: Wrong Access codes are not throttled or locked out; the spine memlog mentions a per-IP limit.
   evidence: Review finding BH. The Story 1.6 acceptance criteria and spec rule out throttling, and the code is 16+ random characters. Decide in Epic 6 or 7 whether a limit is needed, and add the «For mange forsøk» string to the UX with it.
@@ -42,7 +42,7 @@
   evidence: Review findings BH and EC. Trim in one place (`parseConfig` for `ACCESS_CODE`, the request schema for the submitted code) when Story 1.7 sets the Vercel variable, and test it.
 - source_spec: `_bmad-output/implementation-artifacts/spec-1-6-close-the-hosted-version-with-an-access-code.md`
   summary: The «Vis»/«Skjul» toggle changes its label and also sets `aria-pressed`, which some screen readers read twice.
-  evidence: Review finding BH. UX-DR10 fixes both. Listen with a screen reader in Story 7.2; if it reads badly, keep a fixed label with `aria-pressed`.
+  evidence: Review finding BH. UX-DR10 fixes both. Listen with a screen reader in Story 7.2; if it reads badly, keep a fixed label with `aria-pressed`. Story 7.2: kept as it is; the listening is an open row in `docs/qa/timing-accessibility-language.md`, section 7.
 - source_spec: `_bmad-output/implementation-artifacts/spec-1-6-close-the-hosted-version-with-an-access-code.md`
   summary: `callApi` does not send the Student to `/tilgang` when a later call returns `ACCESS_REQUIRED` (the cookie is gone mid-session).
   evidence: Review finding EC. No other caller exists yet; the first story that calls an API after the gate (Story 1.10 or 1.11) decides where this lives.
@@ -91,7 +91,7 @@
 
 - source_spec: `_bmad-output/implementation-artifacts/spec-2-9-see-the-job-ad-drawn-as-a-pulse-plot.md`
   summary: The pulse plot's first render is the full variant on server and client; on a phone it swaps to compact after mount, and the container width (not the viewport) picks the mode, so a layout jump and a mode that differs from the CSS breakpoint near 640–670 px are possible.
-  evidence: Edge Case and Blind Hunter, low. The spec prescribes first-render-full. Look at it in the keyboard and phone walk of Story 7.2; if the jump shows, reserve the height or render after measuring.
+  evidence: Edge Case and Blind Hunter, low. The spec prescribes first-render-full. Look at it in the keyboard and phone walk of Story 7.2; if the jump shows, reserve the height or render after measuring. Story 7.2: kept as it is; watching for the jump is an open phone row in `docs/qa/timing-accessibility-language.md`, section 6.
 
 - source_spec: `_bmad-output/implementation-artifacts/spec-3-1-send-every-ai-request-through-one-pipeline.md`
   summary: `config.ai.adapter` only ever resolves to `cached` or `live`, so `mock` (AD-3: "tests may run adapter = mock with testMode = false") is reachable only through `runAi`'s test seam; Story 3.2 needs a way to select it for the notice and cap tests.
