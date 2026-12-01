@@ -92,9 +92,10 @@ The runs of [`ci.yml`](../../.github/workflows/ci.yml) recorded for this story:
 
 | Date | Run | Commit | Runner | Steps and times | Result | Why it is not the dry run |
 | --- | --- | --- | --- | --- | --- | --- |
-| 2026-12-01 | 46632546598 | `7917b8a` (`main`) | `ubuntu-latest` | Build of both images 2 min 44 s; `docker compose run --rm test` 8 min 58 s; start until healthy 13 s | success | No person follows the README; Docker preinstalled; cached build; Linux only |
+| 2026-12-01 | 46632546598 | `7917b8a` (`main`) | `ubuntu-latest` | Build of both images 2 min 44 s; `docker compose run --rm test` 8 min 58 s; start until healthy 13 s | success | No person follows the README; Docker preinstalled; cached build; Linux only. Commit from before this story |
+| 2026-12-01 | 46649078017 | `4bd12d0` (pull request #116) | `ubuntu-latest` | Build of both images 2 min 51 s; `docker compose run --rm test` 9 min 1 s (166 Vitest files, 412 of 412 browser tests); migration history 4 s; start until healthy 13 s; smoke run; `down -v` | success | The same. This commit holds the README and the test changes of this story |
 
-It is not the dry run: nobody follows the README; Docker is already installed on the runner; the build uses the BuildKit cache, so it is not a cold build; no browser is opened on the started app by a person; the commands differ as listed above; it runs on Linux only; and that commit is older than the README of this story.
+It is not the dry run: nobody follows the README; Docker is already installed on the runner; the build uses the BuildKit cache, so it is not a cold build; no browser is opened on the started app by a person; the commands differ as listed above; and it runs on Linux only.
 
 ## Known limitation before the first run
 
