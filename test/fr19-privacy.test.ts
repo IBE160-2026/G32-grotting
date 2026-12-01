@@ -100,12 +100,15 @@ async function answer(response: Response) {
   };
 }
 
+// Each secret is searched as it is (an HTML answer) and as a JSON body writes
+// it, with a line break or a quote escaped.
 function expectNothingOfA(text: string) {
   const haystack = norm(text).toLowerCase();
   for (const secret of secretsOfA()) {
-    expect(haystack, `answer holds «${secret}»`).not.toContain(
-      norm(secret).toLowerCase(),
-    );
+    const raw = norm(secret).toLowerCase();
+    for (const needle of [raw, JSON.stringify(raw).slice(1, -1)]) {
+      expect(haystack, `answer holds «${secret}»`).not.toContain(needle);
+    }
   }
 }
 

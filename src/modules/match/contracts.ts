@@ -22,8 +22,6 @@ export const explanationSchema = z.discriminatedUnion("key", [
   }),
 ]);
 
-export type Explanation = z.infer<typeof explanationSchema>;
-
 // The CV line behind a Matched keyword.
 export const evidenceSchema = z.object({
   stage: keywordStageSchema,
@@ -32,8 +30,6 @@ export const evidenceSchema = z.object({
   start: z.number().int().nonnegative(),
   end: z.number().int().nonnegative(),
 });
-
-export type Evidence = z.infer<typeof evidenceSchema>;
 
 const adSide = {
   term: z.string(),

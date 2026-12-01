@@ -92,5 +92,3 @@ export const fixtureMetaSchema = z.strictObject({
   jobTitle: word,
   employer: word,
 });
-
-export type FixtureMeta = z.infer<typeof fixtureMetaSchema>;

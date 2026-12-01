@@ -11,10 +11,5 @@ export {
   type LetterJob,
   requestLetter,
 } from "./request-letter";
-export {
-  browserLetterCheckIo,
-  type LetterCheckJob,
-  type LetterCheckOutcome,
-  requestLetterCheck,
-} from "./request-letter-check";
+export { requestLetterCheck } from "./request-letter-check";
 export { ToneChoice } from "./tone-choice";

@@ -43,6 +43,43 @@ beforeEach(async () => {
   await (await getDb()).delete(sessions);
 });
 
+// The database as one request sees it when another request acts right after
+// the first has read the session row, before its next statement.
+function interleaved(db: Executor, other: () => Promise<unknown>): Executor {
+  type Read = {
+    from: (table: typeof sessions) => {
+      where: (condition: unknown) => {
+        limit: (count: number) => Promise<unknown[]>;
+      };
+    };
+  };
+  const read = (fields: unknown) =>
+    db.select(fields as never) as unknown as Read;
+  let pending = true;
+  return {
+    select: (fields: unknown) => {
+      if (!pending) return read(fields);
+      pending = false;
+      return {
+        from: (table: typeof sessions) => ({
+          where: (condition: unknown) => ({
+            limit: async (count: number) => {
+              const rows = await read(fields)
+                .from(table)
+                .where(condition)
+                .limit(count);
+              await other();
+              return rows;
+            },
+          }),
+        }),
+      };
+    },
+    update: db.update.bind(db),
+    delete: db.delete.bind(db),
+  } as unknown as Executor;
+}
+
 describe("AD-12 sessions", () => {
   it("names the two times once", () => {
     expect(SESSION_TTL_MS).toBe(30 * MINUTE);
@@ -178,6 +215,50 @@ describe("AD-12 sessions", () => {
     expect(await rowOf(oldA.token)).toBeUndefined();
     expect(await rowOf(freshA.token)).toBeDefined();
     expect(await rowOf(oldB.token)).toBeDefined();
+  });
+
+  it("keeps the time of another request that extends between its read and its update", async () => {
+    const db = await getDb();
+    const studentId = await newStudent();
+    const { token } = await createSession(studentId, T0, db);
+    const found = await lookupSession(
+      interleaved(db, () => lookupSession(db, token, at(9))),
+      token,
+      at(10),
+    );
+    expect(found?.studentId).toBe(studentId);
+    expect(found?.expiresAt).toEqual(at(39));
+    expect((await rowOf(token))?.lastActiveAt).toEqual(at(9));
+  });
+
+  it("finds nothing when a logout lands between its read and its update", async () => {
+    const db = await getDb();
+    const studentId = await newStudent();
+    const { token } = await createSession(studentId, T0, db);
+    const found = await lookupSession(
+      interleaved(db, () => deleteSessionByToken(db, token)),
+      token,
+      at(10),
+    );
+    expect(found).toBeNull();
+    expect(await rowOf(token)).toBeUndefined();
+  });
+
+  it("keeps a row renewed between an expired read and the delete", async () => {
+    const db = await getDb();
+    const studentId = await newStudent();
+    const { token } = await createSession(studentId, T0, db);
+    const sessionId = (await rowOf(token))?.id ?? "";
+    // This request read the row at 30 minutes; the renewal was timed just
+    // before. This request is still refused, the next one finds the session.
+    const found = await lookupSession(
+      interleaved(db, () => renewSession(studentId, sessionId, at(29), db)),
+      token,
+      at(30),
+    );
+    expect(found).toBeNull();
+    expect((await rowOf(token))?.lastActiveAt).toEqual(at(29));
+    expect((await lookupSession(db, token, at(31)))?.expiresAt).toEqual(at(59));
   });
 
   it("deleting a Student deletes their sessions", async () => {

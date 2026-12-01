@@ -75,8 +75,6 @@ export type AnalyseRequest = z.infer<typeof analyseRequestSchema>;
 // id is not the Student's), and absent with accounts off.
 export const savedSchema = z.object({ seq: z.number().int().positive() });
 
-export type Saved = z.infer<typeof savedSchema>;
-
 export const analyseResponseSchema = z.object({
   result: analysisResultSchema,
   fingerprint: z.string(),
@@ -106,8 +104,6 @@ export function inputErrors(
 export const nextApplicationSchema = z.object({
   seq: z.number().int().positive(),
 });
-
-export type NextApplication = z.infer<typeof nextApplicationSchema>;
 
 // Story 6.8: `GET /api/applications` is the register of Historikk, newest first,
 // 20 per page. A row carries only what the register shows (UX-DR21): the
@@ -154,5 +150,3 @@ export const applicationListQuerySchema = z.object({
 // the sign-off token still in it (the browser puts the Profile name in, as on
 // Søknad).
 export const applicationLetterSchema = z.object({ text: z.string() });
-
-export type ApplicationLetter = z.infer<typeof applicationLetterSchema>;

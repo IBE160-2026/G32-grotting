@@ -5,7 +5,6 @@ import { analysisInputsSchema } from "@/modules/application/contracts";
 // The two kinds of Gap (FR-13): the CV already shows the keyword in other
 // words (rewordable), or it does not (real).
 export const GAP_KINDS = ["rewordable", "real"] as const;
-export type GapKind = (typeof GAP_KINDS)[number];
 
 // The key of the fixed Real-gap text. The server sends a key and its
 // parameters, never prose; the UI maps the key to a text in messages.nb.ts
@@ -21,8 +20,6 @@ export const gapExplanationSchema = z.union([
     params: z.object({ keyword: z.string() }),
   }),
 ]);
-
-export type GapExplanation = z.infer<typeof gapExplanationSchema>;
 
 // The fixed Gap shape (AD-7). `citation` is set only on a rewordable Gap.
 // `suggestion` is a string only on a rewordable Gap with `features.rewording`
