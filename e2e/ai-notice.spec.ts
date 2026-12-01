@@ -352,6 +352,16 @@ async function stubGaps(page: Page, answers: object[]) {
   return calls;
 }
 
+// «Godta og fortsett», then phase 1's answer. That one comes from the real
+// server: on a cold one (its PGlite starts with the first request) it can take
+// longer than the 5 s an assertion waits, which failed these tests when they
+// ran first (Docker, 2026-12-01).
+async function acceptAndAwaitScore(page: Page) {
+  const analysed = page.waitForResponse("**/api/analyses");
+  await dialog(page).getByRole("button", { name: "Godta og fortsett" }).click();
+  await analysed;
+}
+
 test.describe("FR-24, AD-13 the Gaps request and the AI notice, Test mode off", () => {
   test.use({ baseURL: LIVE_GAPS });
 
@@ -363,9 +373,7 @@ test.describe("FR-24, AD-13 the Gaps request and the AI notice, Test mode off", 
     const gaps = await stubGaps(page, [gapsAnswer("TypeScript")]);
     await fillExample(page);
     await submit(page).click();
-    await dialog(page)
-      .getByRole("button", { name: "Godta og fortsett" })
-      .click();
+    await acceptAndAwaitScore(page);
     await expect(page.locator("article")).toBeVisible();
     await expect(page.locator(GAPS_HEADING).locator("li")).toHaveCount(1);
     const accepted = (await session(page))?.noticeVersion;
@@ -387,9 +395,7 @@ test.describe("FR-24, AD-13 the Gaps request and the AI notice, Test mode off", 
       gapsAnswer("TypeScript"),
     ]);
     await openNotice(page);
-    await dialog(page)
-      .getByRole("button", { name: "Godta og fortsett" })
-      .click();
+    await acceptAndAwaitScore(page);
     // The server refused the Gaps request: the notice comes back, and the
     // score, the Missing list and the Letter stand as they were.
     await expect(dialog(page)).toBeVisible();

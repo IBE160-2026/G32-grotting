@@ -1,3 +1,4 @@
+import { availableParallelism } from "node:os";
 import { fileURLToPath } from "node:url";
 import { defineConfig } from "vitest/config";
 
@@ -17,6 +18,10 @@ export default defineConfig({
     // saved Keyword lists need the database in phase 1) started more of them.
     testTimeout: 40_000,
     hookTimeout: 60_000,
+    // At most four workers (NFR-9): each holds its own PGlite, and one per CPU
+    // ran the README's test command out of memory in Docker (16 CPUs, 6.7 GiB).
+    // On five CPUs or fewer this is Vitest's own number.
+    maxWorkers: Math.max(1, Math.min(4, availableParallelism() - 1)),
     include: ["src/**/*.test.ts", "scripts/**/*.test.ts", "test/**/*.test.ts"],
     env: {
       APP_ENV: "local",
