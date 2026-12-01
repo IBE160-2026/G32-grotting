@@ -6,7 +6,7 @@ How to run: `docker compose up --build`, then open <http://localhost:3000> once 
 
 ## 1. UJ-1 with an account: a new Student, from registration to a saved Letter
 
-Run once on a laptop and once on a real phone on the same network (plain http at the laptop's address; the phone needs no key).
+Run once on a laptop and once on a real phone (the phone needs no key). The Docker app is published on `127.0.0.1` only, so a phone on the same network cannot reach it: use one of the two routes in [timing-accessibility-language.md](timing-accessibility-language.md), section 6 (Claude has not tried either). The USB route is Android only; without it (an iPhone, for example), leave «Kopier brev» (row 8) on the phone «ikke kjørt». The other route runs the app on the host (it needs Node), not the Docker app of «How to run», and over plain http the phone has no clipboard.
 
 | # | Date | Tester | Steps | Expected result | Result |
 | - | ---- | ------ | ----- | --------------- | ------ |
