@@ -44,7 +44,7 @@ NFR-4 and SM-7: per Fixture, the score within 2 s in **every** one of 5 runs, an
 
 Steps:
 
-1. Put `AI_PROVIDER`, `AI_MODEL` and `AI_API_KEY` in `.env` (README, «Live AI»), run `docker compose up --build` and open <http://localhost:3000>. The «Testmodus» banner must be gone.
+1. Put `AI_PROVIDER`, `AI_MODEL` and `AI_API_KEY` in `.env` (README, «Environment variables and live AI»), run `docker compose up --build` and open <http://localhost:3000>. The «Testmodus» banner must be gone.
 2. **Daily cap:** an account has 30 AI requests a day. One Fixture takes up to 13 (3 for the first submission, then 2 per counted run), so use one account for at most two Fixtures: the test user for two, and a new account for the other two.
 3. For a Fixture in `data/fixtures/`: save the text of `cv.txt` on Profil. On Søknad, fill in the title and employer from `meta.json` and paste `ad.txt`. Submit once and accept the AI notice if it is shown. This submission saves the Keyword list and is **not counted**.
 4. For each of 5 counted runs, open a **new tab** on Søknad, fill in the same three fields and press «Analyser og skriv utkast».
@@ -225,7 +225,7 @@ Exempt or decorative, so not held to a floor:
 
 ## 6. Real phone (Helene)
 
-**Getting the phone to the app.** `compose.yaml` publishes the app on `127.0.0.1` only, so a phone on the same network cannot reach the Docker app (section 1 of [accounts-manual-checks.md](accounts-manual-checks.md) assumes it can). Claude has not tried either of these:
+**Getting the phone to the app.** `compose.yaml` publishes the app on `127.0.0.1` only, so a phone on the same network cannot reach the Docker app. Claude has not tried either of these:
 
 - **Android, over USB:** with `docker compose up --build` running, turn on USB debugging, open `chrome://inspect` in Chrome on the laptop, and under «Port forwarding» forward port 3000 to `localhost:3000`. Open <http://localhost:3000> on the phone. The clipboard works as on https.
 - **iPhone, or no cable:** first stop the Docker app (`docker compose stop`), which uses the same port. Then, on a trusted home network, in a PowerShell window of its own, run the app on the host in Test mode, and open `http://<the laptop's address>:3000` on the phone:
