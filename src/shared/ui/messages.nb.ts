@@ -50,7 +50,10 @@ export const messages = {
         `${provider} og ${hostShort} trener ikke på teksten og sletter den ${when}.`,
       sensitive:
         "Ta ikke med sensitive opplysninger som helse eller fødselsnummer.",
+      // Without accounts the consent lasts for the browser session; with
+      // accounts it is saved on the Profile and asked once per account (AD-13).
       once: "Du blir bare spurt denne ene gangen i denne nettleserøkten.",
+      onceAccount: "Du blir bare spurt denne ene gangen for denne kontoen.",
       // Only while the Keyword fallback is on (FR-5b, FR-26): the ad is also
       // sent, alone, to pick out its keywords.
       keywords:

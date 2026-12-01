@@ -196,7 +196,7 @@ Exempt or decorative, so not held to a floor:
 
 **Noticed, not changed** (each needs a decision, in Story 7.5 or by Helene):
 
-- The AI notice says «Du blir bare spurt denne ene gangen i denne nettleserøkten.». That is untrue with accounts on: the Student is asked once per account, not once per browser session. Changing the notice text also changes its version, so every earlier consent would be asked again.
+- The AI notice says «Du blir bare spurt denne ene gangen i denne nettleserøkten.». That is untrue with accounts on: the Student is asked once per account, not once per browser session. Changing the notice text also changes its version, so every earlier consent would be asked again. **Changed 2026-12-01 (Helene's decision):** with accounts on the line now says «for denne kontoen», and the version prefix is `notice-4`.
 - The Real-gap template and the names of the Historikk row buttons («Kopier brev for JA-001», «Last ned (.docx) for JA-001») are worded differently from EXPERIENCE.md's Key strings.
 - The «Feil» and «Sjekk» strips are outlined rust text, where DESIGN.md describes filled code strips. The contrast passes either way.
 - The new error-page strings («Noe gikk galt», «Siden kunne ikke vises. Prøv igjen, eller gå til Hjem.», «Prøv igjen», «Til Hjem») and the singular plot caption («Viser det ene …») are not in EXPERIENCE.md's Key strings.

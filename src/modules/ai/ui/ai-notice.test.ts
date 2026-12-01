@@ -8,11 +8,12 @@ import { AiNotice } from "./ai-notice";
 const runMode = (
   retentionDays: number | null,
   keywordFallback = false,
+  accounts = false,
 ): RunMode => ({
   testMode: false,
   hosted: false,
   features: {
-    accounts: false,
+    accounts,
     gaps: false,
     rewording: false,
     keywordFallback,
@@ -20,10 +21,14 @@ const runMode = (
   aiNotice: { version: "v", providerName: "openrouter", retentionDays },
 });
 
-const render = (retentionDays: number | null = null, keywordFallback = false) =>
+const render = (
+  retentionDays: number | null = null,
+  keywordFallback = false,
+  accounts = false,
+) =>
   renderToStaticMarkup(
     RunModeProvider({
-      value: runMode(retentionDays, keywordFallback),
+      value: runMode(retentionDays, keywordFallback, accounts),
       children: createElement(AiNotice, {
         open: false,
         onAccept: () => {},
@@ -63,6 +68,23 @@ describe("FR-24 AI notice content (UX-DR17)", () => {
     );
     expect(html).toContain("Du blir bare spurt denne ene gangen");
     expect(html.match(/<li /g)).toHaveLength(5);
+  });
+
+  it("says once per account with accounts on, once per browser session without", () => {
+    const withAccounts = render(null, false, true);
+    expect(withAccounts).toContain(
+      "Du blir bare spurt denne ene gangen for denne kontoen.",
+    );
+    expect(withAccounts).not.toContain("nettleserøkten");
+    expect(withAccounts.match(/<li /g)).toHaveLength(5);
+    const without = render();
+    expect(without).toContain(
+      "Du blir bare spurt denne ene gangen i denne nettleserøkten.",
+    );
+    expect(without).not.toContain("for denne kontoen");
+    expect(messages.aiNotice.points.onceAccount).not.toBe(
+      messages.aiNotice.points.once,
+    );
   });
 
   it("FR-5b, FR-26 says that the Job ad, never the CV, is sent for Keywords, only while the fallback is on", () => {

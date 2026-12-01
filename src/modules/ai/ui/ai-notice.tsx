@@ -56,7 +56,7 @@ export function AiNotice({
               // The Job ad, never the CV, is sent for Keywords (FR-5b).
               ...(features.keywordFallback ? [points.keywords] : []),
               points.sensitive,
-              points.once,
+              features.accounts ? points.onceAccount : points.once,
             ].map((point) => (
               <li
                 key={point}
