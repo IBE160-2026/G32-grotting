@@ -119,7 +119,7 @@ test.describe("FR-5b the Keyword fallback is on, outside Test mode", () => {
     await expect(progress).toHaveCount(0);
     expect(bodies).toHaveLength(1);
     expect(bodies[0]?.consent?.noticeVersion).toMatch(
-      /^notice-3:openrouter:unknown:fallback$/,
+      /^notice-4:openrouter:unknown:fallback$/,
     );
   });
 

@@ -182,9 +182,9 @@ describe("FR-27 mode detection", () => {
     ).toBe(false);
   });
 
-  it("FR-24 starts the notice version with notice-3, which the keyword sentence needs", () => {
+  it("FR-24 starts the notice version with notice-4, which the account sentence needs", () => {
     expect(parseConfig({}).aiNotice.version).toMatch(
-      /^notice-3:none:unknown:fallback$/,
+      /^notice-4:none:unknown:fallback$/,
     );
   });
 
