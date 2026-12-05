@@ -159,7 +159,7 @@ Known faults that are accepted for this version. The first three are recorded in
 - UX: [EXPERIENCE.md](_bmad-output/planning-artifacts/ux-designs/ux-JobAssistant-2026-11-09/EXPERIENCE.md) and [DESIGN.md](_bmad-output/planning-artifacts/ux-designs/ux-JobAssistant-2026-11-09/DESIGN.md).
 - Architecture: [explained](docs/architecture.md), and the binding [architecture spine](_bmad-output/planning-artifacts/architecture/architecture-JobAssistant-2026-11-13/ARCHITECTURE-SPINE.md).
 - [Epics and stories](_bmad-output/planning-artifacts/epics.md).
-- [QA records](docs/qa/). Among them: the [clean-machine dry run](docs/qa/clean-machine-dry-run.md) and the [manual checks of the journeys with accounts](docs/qa/accounts-manual-checks.md); a row there counts as done only when it has a date, a tester and a result.
+- [QA records](docs/qa/). Among them: the [clean-machine dry run](docs/qa/clean-machine-dry-run.md) and the [manual checks of the journeys with accounts](docs/qa/accounts-manual-checks.md); a row there counts as done only when it has a date, a tester and a result. The index of [examples of steering the AI](docs/qa/ai-steering-examples.md) and the list of [bugs found in AI-generated code](docs/qa/bugs-in-ai-generated-code.md) are there too.
 - [Session logs](.logs/helise-26/), and the decision logs of the [brief](_bmad-output/planning-artifacts/briefs/brief-JobAssistant-2026-09-11/.memlog.md), [PRD](_bmad-output/planning-artifacts/prds/prd-JobAssistant-2026-10-31/.memlog.md), [UX](_bmad-output/planning-artifacts/ux-designs/ux-JobAssistant-2026-11-09/.memlog.md) and [architecture](_bmad-output/planning-artifacts/architecture/architecture-JobAssistant-2026-11-13/.memlog.md).
 
 ## Developer loop (optional)
