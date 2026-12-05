@@ -4,10 +4,10 @@ type: architecture-spine
 purpose: build-substrate
 altitude: feature
 paradigm: 'modular monolith of vertical slices, each with a functional core and an imperative shell, in one Next.js app'
-scope: 'JobAssistant v1, S1–S7 (FR-1–FR-31, FR-5b, NFR-1–NFR-11): the local Test-mode run and the Vercel Hosted version'
+scope: 'JobAssistant v1, S1–S7 (FR-1–FR-31, FR-5b, NFR-1–NFR-11): the local Test-mode run and the Vercel Hosted version (a frozen skeleton since 2026-11-19, D23)'
 status: final
 created: '2026-11-13'
-updated: '2026-11-30'
+updated: '2026-12-05'
 binds: [FR-1, FR-2, FR-3, FR-4, FR-5, FR-5b, FR-6, FR-7, FR-8, FR-9, FR-10, FR-11, FR-12, FR-13, FR-14, FR-15, FR-16, FR-17, FR-18, FR-19, FR-20, FR-21, FR-22, FR-23, FR-24, FR-25, FR-26, FR-27, FR-28, FR-29, FR-30, FR-31, NFR-1, NFR-2, NFR-3, NFR-4, NFR-5, NFR-6, NFR-7, NFR-8, NFR-9, NFR-10, NFR-11]
 sources:
   - ../../prds/prd-JobAssistant-2026-10-31/prd.md
@@ -27,7 +27,7 @@ companions: []
 - `server/`: the shell, with I/O, persistence and adapters.
 - `ui/`: client components.
 
-A layer exists only once it has code. `integrity` is core only, and `ai` has no UI.
+A layer exists only once it has code. `integrity` is core only. `ai` has a small `ui/` as built (the AI notice dialog).
 
 Slices: `cv`, `keywords`, `match`, `letter`, `gaps`, `integrity`, `ai`, `application`, `identity`, `profile`. Shared kernel: `src/shared/{core,server,ui}`.
 
@@ -36,27 +36,31 @@ Slices: `cv`, `keywords`, `match`, `letter`, `gaps`, `integrity`, `ai`, `applica
 | Entry | Contains | Imported by |
 |---|---|---|
 | `index.ts` | the server API (`import 'server-only'`) | routes and other slices' `server/` |
-| `contracts.ts` | zod schemas and types, isomorphic | anyone |
+| `contracts.ts` | zod schemas and types, isomorphic; `application` also has `saved-contracts.ts` (AD-7) | anyone |
 | `ui/index.ts` | client components and hooks | routes (pages) and other slices' `ui/` |
 | `core/index.ts` | pure functions, only for `keywords` and `integrity` | other slices' `core/`, `server/` and `ui/` (the form splits the ad into paragraphs as it is typed, with the same function as the server) |
 
-**Allowed server imports between slices** (A → B means A may import B's `index.ts`):
+**Allowed server imports between slices** (A → B means A may import B's `index.ts`). As built, the routes compose the slices; `application` owns phase 1, the write model and the Letter check, and it imports `letter` and `gaps` only through their `contracts.ts`, never their servers:
 
 ```mermaid
 flowchart LR
-  application --> letter
-  application --> gaps
+  routes["src/app routes"] --> application
+  routes --> letter
+  routes --> gaps
+  routes --> identity
+  routes --> profile
+  routes --> cv
   application --> match
-  application --> profile
-  application --> identity
+  application --> keywords
   letter --> ai
   gaps --> ai
   keywords --> ai
+  identity --> ai
+  identity --> profile
   match --> keywords
-  application --> keywords
-  application --> cv
-  profile --> identity
 ```
+
+`contracts.ts` files may import each other (`letter` and `gaps` import `application`'s, and `cv` and `ai` are imported by several); only `index.ts` edges are drawn. `profile --> identity` in earlier drafts was only the `studentIdRef` schema reference (AD-9).
 
 **Layer dependencies**
 
@@ -93,9 +97,9 @@ flowchart TD
     - `core/` never touches I/O, `process.env`, `Date.now()`, `Math.random()` or `crypto.randomUUID()`. A time or an id comes in as a parameter.
     - This is a review rule, backed by the NFR-6 test that runs every Fixture twice.
   - **`server-only`:**
-    - Every `index.ts` and every file in `server/` starts with `import 'server-only'`, except files that drizzle-kit loads: `server/schema.ts` and `shared/server/crypto.ts`, which reads its key lazily, never at import.
+    - Every `index.ts` and every file in `server/` starts with `import 'server-only'`, with these exceptions, as built: the `server/schema.ts` files, which drizzle-kit loads; `match/index.ts`, which is pure and which the client may import; and the files that scripts load without the `react-server` condition: `ai/server/adapters/{live,mock}.ts`, the three `server/prompts/` files and `shared/server/content-hash.ts`. Some other `server/` files also lack the line (for example `ai/server/{run-ai,daily-cap}.ts`, `application/server/{analyse,check-letter}.ts`, `gaps/server/analyse.ts`, `letter/server/generate.ts`); they are reached only through an `index.ts` that has it, and no `ui/` file imports them. `shared/server/crypto.ts` does have the line, so `npm run db:generate`, which loads the schemas, needs `NODE_OPTIONS=--conditions=react-server`.
     - Vitest aliases `server-only` to an empty module.
-    - Scripts run with `tsx --conditions=react-server`.
+    - Scripts that import server files run with `tsx --conditions=react-server`; `fixtures:extract`, `fixtures:record` and the bake-off tool run without it, which is why the files above lack the line.
 
 ### AD-2 — One app, one deployable, one way in for data
 
@@ -105,7 +109,7 @@ flowchart TD
   - One Next.js app on Node. Its only companion service is Postgres: the local container (AD-17) or Supabase (AD-9).
   - Client components read and write data only through the JSON route handlers in the Route inventory, called through `src/shared/ui/api-client.ts`.
   - There are no Server Actions.
-  - Pages are server components that render shells and pass static data as props (the Example pair, AD-15). Søknad, Profil and Historikk are client components.
+  - Pages are server components that render shells and pass static data as props (the Example pair, AD-15). Søknad, Profil, Historikk, Saved Application, Registrer deg, Logg inn and Tilgangskode have client components.
 
 ### AD-3 — Adapters chosen by config (mock fallback)
 
@@ -116,7 +120,7 @@ flowchart TD
     - `config.ai.adapter` is `live` | `cached` | `mock`.
     - `config.testMode` controls the banner, skips the notice and skips the cap.
     - `config.db` comes from the scheme of `DATABASE_URL`: `postgres://` or `postgresql://` gives `postgres`, and `pglite://memory` gives `pglite`, which only tests use. TLS settings come only from the URL (`?sslmode=require` on Supabase).
-  - With no AI key, or with `TEST_MODE=true`, the app runs with `testMode = true` and `adapter = cached`.
+  - With no AI key, or with `TEST_MODE=true`, the app runs with `testMode = true` and `adapter = cached`. (`testMode` is the derived flag in `config`; `TEST_MODE=true` is the environment variable, which Hosted refuses. Hosted still ends up with `testMode = true` because it has no AI key.)
   - Tests may run `adapter = mock` with `testMode = false` to exercise the notice and the cap.
   - **Test runs:** `config.isTestRun` is true under Vitest, and under Playwright through its fixed `webServer.env`. When it is true:
     - config ignores `SECRETS_FILE`;
@@ -126,9 +130,10 @@ flowchart TD
   - **Hosted detection:** `VERCEL=1` without `APP_ENV=hosted` is a startup error. `/api/health` returns `{ hosted }`.
   - On Hosted (`APP_ENV=hosted`), startup fails when a required setting is missing:
     - always: `ACCESS_CODE` (16 characters or more) and `DATABASE_URL`;
-    - once `AI_PROVIDER` is set: the AI key;
-    - once `features.accounts` is on: `ENCRYPTION_KEY`.
-  - Before S3, Hosted runs with the AI sections unavailable. `TEST_MODE=true` with `APP_ENV=hosted` is a startup error.
+    - once `AI_PROVIDER` is set: `AI_API_KEY` and `AI_MODEL`; and `AI_API_KEY` or `AI_MODEL` without `AI_PROVIDER` is an error too;
+    - once `features.accounts` is on: `ENCRYPTION_KEY` (checked by `assertEncryptionKey` at startup, not in `parseConfig`).
+  - Hosted is the frozen skeleton with no AI (D23): with no `AI_*` setting it runs in Test mode on Cached responses and the AI sections are unavailable. `TEST_MODE=true` with `APP_ENV=hosted` is a startup error.
+  - Live AI means `AI_PROVIDER=openrouter` (the only accepted value), an `AI_MODEL` (an OpenRouter model id such as `anthropic/claude-sonnet-5.5`) and an `AI_API_KEY`; `AI_RETENTION_DAYS` is optional. `parseConfig` never gives `adapter = mock`; tests reach it through `createAdapter("mock")`.
   - **Local fallbacks:** a missing setting falls back and is never fatal, with one exception.
     - A missing AI key gives Test mode.
     - Config never invents `ENCRYPTION_KEY`. Setup creates it in `SECRETS_FILE` (AD-17). With accounts on and no key, the local run stops and says to run setup.
@@ -152,11 +157,12 @@ flowchart TD
     - `FEATURE_REWORDING` gates S5.
     - `FEATURE_KEYWORD_FALLBACK` gates FR-5b.
   - **Flag defaults** live only in `config.ts` (`FEATURE_DEFAULTS`).
-    - A flag is off until the last story of its epic switches its default on.
+    - A flag was off until the last story of its epic switched its default on; all four are on as built (Epics 3 to 6).
+    - **On Hosted:** `gaps`, `rewording` and `keywordFallback` are off whatever the environment says, because Hosted has no AI (D23). `accounts` defaults to off on Hosted, and only an explicit `FEATURE_ACCOUNTS=true` turns it on there, and then `ENCRYPTION_KEY` is required. A redeploy therefore never switches accounts on by itself.
     - `compose.yaml`, `.env.example` and the README never set `FEATURE_*`. The environment only overrides a default, on Vercel or for a cut.
     - A cut means the flag stays off.
   - Code checks flags only through `config.features` (server) or `RunMode.features` (client).
-  - `aiNotice.version` changes whenever the provider, the retention period or `keywordFallback` changes.
+  - `aiNotice.version` is `notice-<n>:<provider>:<retentionDays or unknown>:<fallback or no-fallback>`. It changes whenever the provider, the retention period or `keywordFallback` changes, and whenever the notice text changes, because the `notice-<n>` prefix is raised by hand (it is `notice-4` now: «for denne kontoen» with accounts on).
 
 ### AD-5 — The Keyword engine is the only judge of "the same word"
 
@@ -232,7 +238,7 @@ sequenceDiagram
   - the sign-off being built in three places.
 - **Rule:**
   - **Contracts:**
-    - Each slice's zod schemas in `contracts.ts` are the only wire and storage shapes.
+    - Each slice's zod schemas in `contracts.ts` are the only wire and storage shapes. A slice may keep a second contracts file when its schemas would form an import cycle with another slice's `contracts.ts`: `application/saved-contracts.ts` holds the stored-Application shapes, which need the `letter` and `gaps` contracts, and those import `application/contracts`. Keep it there; moving it back would recreate the cycle (Story 6.9).
     - `AiResultMeta { source, provider, model, promptVersion, createdAt }` and `AiOutput<T> = { data: T, meta }` live in `ai/contracts.ts` only.
   - **Fixed shapes:**
     - `Gap = { keyword, kind: 'rewordable' | 'real', explanation: { text } | { key, params }, citation: string | null, suggestion: string | null }`
@@ -240,7 +246,7 @@ sequenceDiagram
     - `LetterCheck = { flags, letterRev, gapsRev }`
   - **Envelope:**
     - Every response is `{ ok: true, data }` or `{ ok: false, error: { code: MessageKey, field?, retryable } }`.
-    - HTTP status per code: validation 400, `SESSION_EXPIRED` and `ACCESS_REQUIRED` 401, `NOT_FOUND` 404, `ANALYSIS_STALE` 409, `DAILY_CAP_REACHED` 429, AI failures 502, `UNEXPECTED` 500.
+    - HTTP status per code: validation (`INVALID_INPUT`, which carries `field`) 400, `SESSION_EXPIRED` and `ACCESS_REQUIRED` 401, `AI_NOTICE_REQUIRED` 403, `NOT_FOUND` 404, `ANALYSIS_STALE` 409, `DAILY_CAP_REACHED` 429, AI failures 502, `UNEXPECTED` 500.
   - **Codes the UI branches on:**
     - `AI_TIMEOUT`, `AI_PROVIDER_ERROR`, `DAILY_CAP_REACHED`, `TEST_MODE_UNAVAILABLE` (not retryable; the score stays), `AI_NOTICE_REQUIRED`, `ANALYSIS_STALE`, `SESSION_EXPIRED`, `ACCESS_REQUIRED`, `NOT_FOUND`;
     - `NETWORK_ERROR`, set by `api-client` when the fetch fails or the body isn't JSON.
@@ -259,12 +265,13 @@ sequenceDiagram
 - **Prevents:** duplicate Applications on a double submit, a stale rerun looping, a late check storing Letter 1's flags on Letter 2, and two sources for a number or a score.
 - **Rule:**
   - **Identity:**
-    - The client creates `applicationId` with `crypto.randomUUID()` when the inputs are confirmed. It keeps the id in `ja.session.v1` and reuses it until the inputs change.
+    - The client creates `applicationId` with `newId()` (`src/shared/ui/new-id.ts`: `crypto.randomUUID()`, with a fallback where that function does not exist, such as a page served over plain http to a phone) when the inputs are confirmed. It keeps the id in `ja.session.v1` and reuses it until the inputs change.
     - Submit is disabled while a request is in flight, and each section allows one mutation in flight.
   - **Storage (after accounts):** one `applications` row with:
     - `job`: Job ad, job title, employer;
     - `analysis`, `gaps`, `letter`, `letter_check`;
     - plain columns: `fingerprint`, `seq`, `match_score`, `letter_rev`, `gaps_rev`, timestamps.
+  - A failed phase-1 save gives a result without a `JA-NNN` and starts no phase 2. Phase-2 writes are best effort: if the Letter, Gaps or check write fails, the server logs it and the Student still sees the section, so a failed save of an AI section shows only when the Application is reopened («Ikke laget.»). This is an accepted limit and is stated in the README.
   - The CV text is never stored on an Application.
   - **Phase 1** runs `INSERT … ON CONFLICT (id) DO UPDATE` with new `job`, `analysis` and `fingerprint` and cleared AI columns, `WHERE applications.fingerprint <> excluded.fingerprint AND applications.student_id = $student`. A true double submit is therefore a no-op.
   - **Who writes what:**
@@ -298,11 +305,11 @@ sequenceDiagram
     - `shared/server/db.ts` applies the migrations when it first opens PGlite. Under `E2E=1` it also runs the same `seedTestUser` as setup.
     - `@electric-sql/pglite` is listed in `serverExternalPackages`.
   - **Driver differences:** database code uses Drizzle's query builder, with `.returning()`. Raw `sql` runs only through `db.ts` helpers that normalise results, and every aggregate is cast (`count(*)::int`). This keeps postgres-js and PGlite results the same shape.
-  - **Hosted:** Supabase Postgres Free in Frankfurt (`eu-central-1`), through `postgres` (postgres-js).
+  - **Hosted:** Supabase Postgres Free in Ireland (`eu-west-1`; the set-up named Frankfurt, `eu-central-1`, and the project was made in Ireland on 2026-11-15, a deviation recorded in `docs/qa/hosted-deployment.md`; Vercel's functions run in Frankfurt, `fra1`), through `postgres` (postgres-js).
     - `DATABASE_URL` points at the session pooler (port 5432), opened with `{ max: 1, idle_timeout: 20 }`. The transaction pooler is never used, because postgres-js pipelining there can return mismatched rows.
     - The Vercel build step runs the migrations over the same URL.
     - `DATABASE_URL` is set only for Vercel's Production environment.
-  - **Supabase settings:** a plain database. The Data API is off, RLS is on with no policies, and `supabase-js` is not used.
+  - **Supabase settings:** a plain database. The Data API is off, `supabase-js` is not used, and the project's automatic RLS for new tables is on with no policies (a dashboard setting; no migration enables RLS itself, and nothing in the repository can show the dashboard setting).
 
 ### AD-10 — Data ownership and isolation
 
@@ -314,15 +321,16 @@ sequenceDiagram
     | Slice | Tables |
     |---|---|
     | `identity` | `students` (email, password hash), `sessions` |
-    | `profile` | `profiles` (name, CV text, `ai_notice_version`) |
+    | `profile` | `profiles` (name, CV text, `ai_notice_version`, `cv_saved_at`) |
     | `application` | `applications` |
     | `ai` | `ai_usage` |
     | `keywords` | `keyword_lists` |
+    | shared kernel (`scripts/setup.ts`) | `local_meta` (one row: the hash of the local encryption key) |
 
   - **The name** lives only in `profiles.name`.
   - **Registration** runs `identity.createStudent(tx)` and `profile.createProfile(tx, name)` in one transaction. Repository functions accept an optional `tx`.
   - **Isolation:**
-    - Every Student-owned row has `student_id`. The exceptions are `ai_usage` (scope text, no foreign key) and `keyword_lists` (no Student data).
+    - Every Student-owned row has `student_id`. The exceptions are `ai_usage` (scope text, no foreign key), `keyword_lists` (no Student data) and `local_meta`.
     - A repository function takes `studentId` from the session as its first parameter, never from the body or the URL.
     - It looks rows up by `(id, studentId)`. A miss returns `NOT_FOUND`, the same as an id that doesn't exist.
 
@@ -338,7 +346,7 @@ sequenceDiagram
     - Personal fields go through `encryptedText` and `encryptedJson` in `src/shared/server/crypto.ts`, and nothing else.
     - `encryptedJson` decodes to `{ contractVersion, data: unknown }`, with the version inside the ciphertext only.
     - The owning repository parses `data` per version. A section that fails to parse becomes unavailable and never fails the query.
-  - **Plain-text columns:** ids, email (lower-cased), timestamps, `match_score`, `seq`, revs, `fingerprint`, counters, `ai_notice_version`, and `keyword_lists`. The last has no Student data; FR-22's "keyword lists" means the `analysis` column.
+  - **Plain-text columns:** ids, email (lower-cased), timestamps, `match_score`, `seq`, revs, `fingerprint`, counters, `ai_notice_version`, `cv_saved_at`, the session token hash, and `keyword_lists`. The last has no Student data; FR-22's "keyword lists" means the `analysis` column.
   - **Key wiring:** `crypto.ts` never imports config. `db.ts` calls `initCrypto(config.encryptionKey)` when it first opens, and `encryptedText` throws if it is used before that.
   - **Local key check:** setup stores `sha256(ENCRYPTION_KEY)` in the one-row `local_meta` table. On every later start, a different hash stops setup with "the key doesn't match this database: run `docker compose down -v` and delete `.data/`".
   - **Passwords:** `node:crypto` scrypt with a random 16-byte salt per Student, stored as `scrypt$N$r$p$salt$hash`.
@@ -357,7 +365,8 @@ sequenceDiagram
   - **The Access code before accounts:** `src/proxy.ts` requires the cookie `ja_access` = HMAC-SHA256(`ACCESS_CODE`, `"ja_access.v1"`). It is a session cookie (no Max-Age), httpOnly, SameSite=Lax, Secure.
     - Exempt: `/tilgang`, `/api/access`, `/api/health` and static assets.
     - Pages redirect to `/tilgang`, and `/api` gets 401 `ACCESS_REQUIRED`.
-  - **The Access code after accounts:** checked at registration only, and only when hosted.
+  - **The Access code after accounts:** checked at registration only, and only when hosted. As built, Hosted keeps accounts off (AD-4), so this path is covered by unit tests (`gate.test.ts`, `register.test.ts` with `hosted: true`) and has never run against the real Hosted version.
+  - **Session check in the proxy:** with accounts on, `proxy.ts` also answers 401 `SESSION_EXPIRED` to an API call that has no `ja_sid` cookie (`sessionDecision` in `identity/core`), except `/api/auth/register`, `/api/auth/login`, `/api/auth/logout`, `/api/health` and `/api/access`. The route itself checks that the session is alive.
   - **Testing the gate:** the gate decision is a pure `gateDecision({ hosted, accountsOn, path, cookieValid })` in `identity/core`, unit-tested in Vitest. `proxy.ts` only wires it up.
   - **Test user:** `seedTestUser` (owned by `identity` and `profile`) creates it (FR-29). Setup runs it only under three conditions:
     - `features.accounts` is on;
@@ -412,7 +421,7 @@ flowchart LR
 - **Rule:**
   - **What `integrity/core` holds:**
     - the checks: `checkLetter` (FR-11), `checkCitation` (FR-15), `checkSuggestion` (FR-17) and `checkTone` (FR-10);
-    - `cvEntries(text)`;
+    - `cvEntries(text)`, which splits only on blank lines (a CV without blank lines is one entry: an accepted limit, PRD §11 D29);
     - the code lists: Upgrade words, anecdote markers and motivation phrases.
   - It takes its own structural inputs, such as `CheckableGap { keyword, kind, citation }`, and imports neither `letter` nor `gaps`.
   - **Word comparison:**
@@ -425,7 +434,7 @@ flowchart LR
     3. FR-17 runs. A suggestion that fails it becomes `null`, and the citation and explanation stay.
     4. When `features.rewording` is off, every `suggestion` is set to `null` and FR-17 is skipped.
   - Downgrades and discards are logged as counts only.
-  - **Tone rules:** `checkTone` runs only in the automated tests (the Cached Letter for each Tone) and in `scripts/qa-compare.ts`. It is never shown to the Student and never triggers a retry.
+  - **Tone rules:** `checkTone` runs only in the automated tests (the Cached Letter for each Tone, `letter/server/cached-letters.test.ts`). As built it has no caller in `scripts/qa-compare.ts` or in any route: a live Letter's Tone is judged by the manual checklist item L6, and its length (250–400 words) is asked for by the prompt and not checked at run time. It is never shown to the Student and never triggers a retry.
 
 ### AD-15 — Fixtures, Cached responses and prompt versions
 
@@ -434,7 +443,7 @@ flowchart LR
 - **Rule:**
   - **Fixture folders:** `data/fixtures/<id>/`, holding:
     - `cv.txt`, `cv.pdf` where it exists, `ad.txt`, `meta.json` (job title, employer) and `answer-key.json`;
-    - `cached/`: `letter-formell.json`, `letter-personlig.json`, `letter-direkte.json` and `gaps.json`, plus `keywords.json` (FR-5b applies).
+    - `cached/`: `gaps.json` and `keywords.json` (FR-5b applies) for every Fixture, and `letter-formell.json`, `letter-personlig.json` and `letter-direkte.json` for the Example pair only. A Letter request for another Fixture in Test mode is a miss (`TEST_MODE_UNAVAILABLE`).
   - **Cached file contents:** exactly the `AiOutput<T>` shape (raw adapter output, before any guard), written only by `scripts/record-cached.ts`.
   - **Planted responses:** bad outputs live in `data/fixtures/_planted/`, and only tests read them.
   - **Reading `data/` at runtime:** only through `shared/server/data-files.ts`, which also loads the vocabulary for AD-5. `next.config.ts` sets `outputFileTracingIncludes` for `./data/vocabulary/**` and the Example pair's folder, so Vercel's functions get the files. `_planted/` is never traced.
@@ -480,7 +489,7 @@ flowchart LR
     | `app` | `Dockerfile`, target `app` | Waits for a healthy `db`. Sets `APP_ENV=local`, `DATABASE_URL=postgres://jobassistant:jobassistant@db:5432/jobassistant` and `SECRETS_FILE=/data/secrets.env` (volume `appdata`). Reads an optional `.env` (`env_file` with `required: false`) for a live AI key. Healthcheck: `node -e "fetch('http://127.0.0.1:3000/api/health')…"`. Published on `127.0.0.1:3000`. |
     | `test` | `Dockerfile`, target `test` | Has `profiles: ["test"]`, so `up` never builds or starts it. Runs `npm test`. It uses PGlite in memory (AD-9), so it needs no `db`. |
 
-  - **Start command:** `app` runs `scripts/setup.ts` and then `next start -H 0.0.0.0 -p 3000`.
+  - **Start command:** `app` runs `npm run serve`, that is `tsx --conditions=react-server scripts/setup.ts` and then `next start -H 0.0.0.0 -p 3000`.
   - **Setup steps,** in order:
     1. Write any missing local secret to `SECRETS_FILE`. The file is opened with flag `wx`, and setup re-reads it on `EEXIST`. Nothing is ever overwritten.
     2. Under `pg_advisory_lock`: migrate (`scripts/migrate.ts`), check the key against `local_meta` (AD-11), then seed (AD-12) with `INSERT … ON CONFLICT DO NOTHING`.
@@ -502,10 +511,11 @@ flowchart LR
     - Locally, config defaults `DATABASE_URL` to `postgres://jobassistant:jobassistant@127.0.0.1:54320/jobassistant`, defined once in `config.ts`, and `SECRETS_FILE` to `.data/secrets.env`.
   - **Vercel:** builds the Next.js app from source. `vercel.json` sets `"framework": "nextjs"`, so Vercel's container runtime never builds the root `Dockerfile`. Never add a `Dockerfile.vercel`.
   - **CI** runs the README commands plus a smoke run:
-    1. `docker compose --profile test build app test` once, with a BuildKit `type=gha` cache;
+    0. first, a check that `git ls-files .data .env` prints nothing; the workflow runs on pull requests and on pushes to `main`;
+    1. `docker/bake-action` builds `app` and `test` from `compose.yaml` once, with a BuildKit `type=gha` cache, and the images are checked to carry the names Compose expects;
     2. `docker compose run --rm test`;
     3. `docker compose run --rm test npm run db:check`;
-    4. `docker compose up -d --wait app`, then `docker compose exec app node scripts/smoke.mjs`: `/api/health`, plus login as the seeded user once S6 lands;
+    4. `docker compose up -d --wait --no-build app`, then `docker compose exec app node scripts/smoke.mjs`: `/api/health`, and login as the seeded user;
     5. `docker compose down -v`.
 
 ## Consistency Conventions
@@ -513,14 +523,14 @@ flowchart LR
 | Concern | Convention |
 |---|---|
 | Naming in code | English identifiers from the PRD Glossary: `Keyword`, `MatchedKeyword`, `Gap`, `Letter`, `Tone = 'formell' \| 'personlig' \| 'direkte'`, `Application`, `Profile`, `Student`. Files in kebab-case. UI text is Norwegian, only in `messages.nb.ts`. |
-| Ids, hashes, text | UUID v4 ids. `timestamptz` in UTC; the Oslo day comes from `shared/core/time`. SHA-256 hex hashes. JSON in camelCase, columns in snake_case (Drizzle `casing: 'snake_case'`). Text is normalised from CRLF to LF where it enters (`cv`, `canon`). `.gitattributes` is `* text=auto eol=lf` plus `*.pdf binary`, and it is committed before the first source file, because `core.autocrlf=true` is set on Helene's machine. |
+| Ids, hashes, text | UUID v4 ids. `timestamptz` in UTC; the Oslo day comes from `shared/core/time`. SHA-256 hex hashes. JSON in camelCase, columns in snake_case (named explicitly in each `schema.ts`; no Drizzle `casing` option is set). Text is normalised from CRLF to LF where it enters (`cv`, `canon`). `.gitattributes` is `* text=auto eol=lf` plus `*.pdf binary`, and it is committed before the first source file, because `core.autocrlf=true` is set on Helene's machine. |
 | Errors | `Result<T, E>` in core; the AD-7 envelope on the wire; `MessageKey` codes in SCREAMING_SNAKE. Field errors carry `field`. |
 | Validation | Every route handler parses its body with the slice's zod schema inside `handle()` before calling the service (NFR-7). The client uses the same schemas for inline errors. |
 | Config and setup | Only `config.ts` reads the environment (AD-4). `.env.example` lists every variable without values, and says `.env` holds only `AI_*` and `TEST_MODE`. `.gitignore` covers `.env*` (except `.env.example`) and `.data/`, and CI fails if `git ls-files .data .env` prints anything. Setup (`scripts/setup.ts`, run by the `app` container, AD-17) writes missing local secrets to `SECRETS_FILE`, migrates and seeds. `ACCESS_CODE` is needed only on Hosted. |
 | Design tokens | DESIGN.md tokens become Tailwind v4 `@theme` variables in `src/app/globals.css`. One theme, no toggle, no component library; dialogs use native `<dialog>`. Fonts through `next/font/google`: Schibsted Grotesk, DM Mono, and Archivo with the `wdth` axis. A custom `max-640` variant serves the ≤ 640 px layout. |
 | Accessibility hooks | Two polite live regions in the root layout (phase announcements; action outcomes), exposed through one `announce()` in `shared/ui`. |
-| Tests | **Vitest** for core and server (`*.test.ts` next to the file). `vitest.config.ts` `test.env` fixes `APP_ENV=local`, `DATABASE_URL=pglite://memory` and a constant test `ENCRYPTION_KEY`, and one setup file gives each run a freshly migrated database. **Playwright** and `@axe-core/playwright` in `e2e/`: its `webServer` runs `next build && next start -p 3100` with `reuseExistingServer: false`, `baseURL` comes from the same constant, and `webServer.env` is fixed (`TEST_MODE=true`, `APP_ENV=local`, `DATABASE_URL=pglite://memory`, `E2E=1`). **`npm test`** runs Biome, `next typegen`, `tsc --noEmit`, Vitest and Playwright, in that order. **The one command** for the Examiner and CI is `docker compose run --rm --build test` (NFR-9, AD-17). Test names start with the requirement ID: `describe('FR-7 Match score', …)`. |
-| Traceability | One branch per story, `story/<epic>.<story>-<slug>`, merged into a protected `main` by pull request once CI is green. Commits and pull requests cite story and FR IDs (NFR-10). |
+| Tests | **Vitest** for core and server (`*.test.ts` next to the file). `vitest.config.ts` `test.env` fixes `APP_ENV=local`, `DATABASE_URL=pglite://memory` and a constant test `ENCRYPTION_KEY`; there is no setup file, because `shared/server/db.ts` migrates each worker's in-memory PGlite when it first opens it. It runs at most four workers (`maxWorkers`, Story 7.3, confirmed by Helene 2026-12-05: one worker per CPU ran the Docker test out of memory) with timeouts of 40 s per test and 60 s per hook. **Playwright** and `@axe-core/playwright` in `e2e/`: `playwright.config.ts` starts ten web servers on ports 3100–3109, only the first building the app (`next build && next start -p 3100`, `reuseExistingServer: false`); all use `DATABASE_URL=pglite://memory`, and four run in Test mode, four with `TEST_MODE=false` and a made-up AI key that set no `E2E` and answer every AI request in the browser, and two as Hosted; `baseURL` comes from the same constant. **`npm test`** runs Biome, `next typegen`, `tsc --noEmit`, Vitest and Playwright, in that order. **The one command** for the Examiner and CI is `docker compose run --rm --build test` (NFR-9, AD-17). Test names start with the requirement ID: `describe('FR-7 Match score', …)`. |
+| Traceability | One branch per story, `story/<epic>.<story>-<slug>`, merged into `main` by pull request once CI is green (a convention, not enforced by GitHub: the account has no admin rights, `docs/qa/branch-protection.md`). Commits and pull requests cite story and FR IDs (NFR-10); the session-log commits (`Logg: …`) are the exception. |
 | Dependencies | Exact versions in `package.json` (no `^`), and `package-lock.json` committed (NFR-6). |
 
 ## Stack
@@ -542,22 +552,22 @@ flowchart LR
 | @tanstack/react-query | 5.107.1 |
 | drizzle-orm | 0.45.4 |
 | drizzle-kit | 0.31.11 |
-| @electric-sql/pglite (tests only; 0.4.x is the last Postgres 17 line, 0.5 moved to 18) | 0.4.6 |
+| @electric-sql/pglite (tests, `db:check` and the Playwright servers; 0.4.x is the last Postgres 17 line, 0.5 moved to 18) | 0.4.6 |
 | postgres (postgres-js) | 3.4.9 |
-| ai (Vercel AI SDK) | 7.0.172 |
-| @ai-sdk/anthropic (bake-off contender) | 4.0.104 |
-| @ai-sdk/openai (bake-off contender) | 4.0.117 |
+| ai (Vercel AI SDK) | 7.0.176 |
+| @openrouter/ai-sdk-provider (the only live provider; the two bake-off contender packages were removed) | 3.1.0 |
 | unpdf | 2.1.0 |
-| docx | 9.15.3 |
+| docx | 9.16.0 |
 | @orama/stemmers | 3.1.18 |
 | tsx | 4.23.15 |
 | @biomejs/biome | 2.6.7 |
 | vitest | 5.1.0 |
 | @playwright/test | 1.65.0 |
 | @axe-core/playwright | 4.14.0 |
+| fflate (development, for tests) | 0.8.3 |
 | @types/node | 26.6.6 |
 | Vercel (Hobby, Fluid compute, region `fra1`) | platform |
-| Supabase Postgres (Free, `eu-central-1`) | Postgres 17 |
+| Supabase Postgres (Free, `eu-west-1`, Ireland; see AD-9) | Postgres 17 |
 
 ## Structural Seed
 
@@ -577,11 +587,11 @@ Then pin the versions above exactly. The starter writes `^` ranges, including `^
 | `POST /api/access` | identity | step 1 |
 | `POST /api/cv/extract` (multipart, .pdf/.txt ≤ 2 MB, extracted in memory with unpdf, returns `{ text, noText }`, writes nothing) | cv | step 1 |
 | `POST /api/analyses` | application | step 2 |
-| `POST /api/analyses/[id]/letter`, `/letter-check` | application → letter, integrity | step 3 |
+| `POST /api/analyses/[id]/letter`, `/letter-check` | routes → application, letter, identity; integrity | step 3 |
 | `POST /api/analyses/[id]/gaps` | application → gaps | step 4 |
 | `POST /api/auth/register`, `/login`, `/logout`; `GET /api/session`; `POST /api/session/renew` | identity, profile | step 6 |
 | `GET/PUT /api/profile`; `POST /api/profile/ai-notice` | profile | step 6 |
-| `GET /api/applications?page=n` (20 per page, newest first, with `total`); `GET /api/applications/[id]` | application | step 6 |
+| `GET /api/applications?page=n` (20 per page, newest first, with `total`); `GET /api/applications/[id]`; `GET /api/applications/[id]/letter`; `GET /api/applications/next`; `GET /api/applications/count` | application | step 6 |
 
 **Source tree**
 
@@ -589,7 +599,7 @@ Then pin the versions above exactly. The starter writes `^` ranges, including `^
 JobAssistant/
   src/
     app/                    # pages and api/** (see Route inventory)
-    proxy.ts                # Access-code gate (AD-12)
+    proxy.ts                # Access-code gate and, with accounts on, the session check (AD-12)
     instrumentation.ts      # start-up check of the Hosted settings (AD-3)
     instrumentation-node.ts # under E2E=1, registers the test-user seed (AD-9)
     modules/
@@ -611,7 +621,7 @@ JobAssistant/
     vocabulary/             # versioned keyword vocabulary (AD-5)
     fixtures/               # Fixtures, Answer keys, Cached responses (AD-15)
   drizzle/                  # generated SQL migrations
-  scripts/                  # setup.ts, migrate.ts, db-check.ts, smoke.mjs, record-cached.ts, extract-fixture-cv.ts, qa-compare.ts
+  scripts/                  # setup.ts, migrate.ts, db-check.ts, smoke.mjs, record-cached.ts (with `--out`), extract-fixture-cv.ts, qa-compare.ts
                             # developer tools: bake-off.ts and bake-off/, qa-stub-proxy.ts, time-score.ts
   e2e/                      # Playwright + axe
   test/                     # Vitest tests that cross slices or read repository files, and their helpers
@@ -636,12 +646,11 @@ flowchart LR
     test["test container: npm test, PGlite in memory"]
   end
   subgraph Hosted["Hosted version"]
-    vercel["Vercel Hobby, functions in fra1, Node 26"] --> supa[("Supabase Postgres Free, Frankfurt")]
-    vercel --> provider["AI provider (bake-off winner)"]
+    vercel["Vercel Hobby, functions in fra1, Node 26; frozen skeleton, no AI (D23)"] --> supa[("Supabase Postgres Free, Ireland")]
   end
   pr["Pull request"] --> ci["GitHub Actions CI: docker compose run test, db check, build app"]
-  ci -- "green, merge" --> main["main (protected)"]
-  main -- "Production deploy only" --> vercel
+  ci -- "green, merge" --> main["main (convention, not enforced)"]
+  main -. "frozen: no automatic deploy (cut 0)" .-> vercel
   cron["GitHub Actions keep-alive, twice daily"] --> health["/api/health"] --> supa
 ```
 
@@ -651,12 +660,12 @@ flowchart LR
 | Local, live | `db` container | `live` | plus optional `.env` with `AI_PROVIDER`, `AI_MODEL`, `AI_API_KEY` | README section |
 | Developer loop | `db` container on `127.0.0.1:54320` | either | `.data/secrets.env`, optional `.env` | `docker compose up db` + `npm run dev` |
 | Tests and CI | PGlite 0.4.6 (Postgres 17) in memory; CI smoke run on the `db` container | `cached` or `mock`, never `live` (AD-3) | fixed test values in `vitest.config.ts` and `webServer.env` | `docker compose run --rm --build test` runs everything |
-| Hosted (`APP_ENV=hosted`) | Supabase | `live` | Vercel environment variables (Production scope) | Production from `main` only, with `vercel.json` `{ "framework": "nextjs", "git": { "deploymentEnabled": { "**": false, "main": true } } }`; the build runs `db:migrate`, then `next build` |
+| Hosted (`APP_ENV=hosted`) | Supabase | `cached`, `testMode`: no AI variable is set (D23) | Vercel environment variables (Production scope) | Frozen since 2026-11-19: `vercel.json` has `"framework": "nextjs"`, `"regions": ["fra1"]`, `"buildCommand": "npm run db:migrate && npm run build"` and `"git": { "deploymentEnabled": { "**": false, "main": false } }`, so a merge deploys nothing; a deploy is started by hand in Vercel (Redeploy), and its build runs `db:migrate`, then `next build` |
 
-**Environment variables:** `APP_ENV` (`local` \| `hosted`), `TEST_MODE`, `AI_PROVIDER`, `AI_MODEL`, `AI_API_KEY`, `DATABASE_URL`, `SECRETS_FILE`, `ENCRYPTION_KEY`, `ACCESS_CODE`, `FEATURE_ACCOUNTS`, `FEATURE_GAPS`, `FEATURE_REWORDING`, `FEATURE_KEYWORD_FALLBACK`.
+**Environment variables:** `APP_ENV` (`local` \| `hosted`), `TEST_MODE`, `AI_PROVIDER`, `AI_MODEL`, `AI_API_KEY`, `AI_RETENTION_DAYS`, `DATABASE_URL`, `SECRETS_FILE`, `ENCRYPTION_KEY`, `ACCESS_CODE`, `FEATURE_ACCOUNTS`, `FEATURE_GAPS`, `FEATURE_REWORDING`, `FEATURE_KEYWORD_FALLBACK`.
 
 **Operations**
-- **Cut 0** (PRD §5.1): set `main` to `false` in `git.deploymentEnabled`. The Hosted version stays at its last deploy.
+- **Cut 0** (PRD §5.1) **taken 2026-11-19** (D23): `main` is `false` in `git.deploymentEnabled`. The Hosted version stays at its last deploy, a skeleton with no AI and accounts off. A merge to `main` deploys nothing; to deploy again, set it back to `true` (and change `scripts/hosted-config.test.ts`).
 - **Keep-alive:** a cron calls `/api/health` twice a day, so the Free Supabase project doesn't pause; it pauses after 7 days without activity. GitHub disables scheduled workflows after 60 days without repository activity, so check that `keep-alive.yml` is still enabled when grading starts.
 - **Spending limit:** set a monthly limit with the AI provider when the key is created (NFR-8).
 - **Course end:** after grading, delete the Vercel project and the Supabase project (FR-23).
@@ -671,7 +680,7 @@ erDiagram
   STUDENT ||--o{ APPLICATION : owns
 ```
 
-`ai_usage` (by scope and day) and `keyword_lists` (by `contentHash`) stand alone, with no foreign keys.
+`ai_usage` (by scope and day), `keyword_lists` (by `contentHash`) and `local_meta` stand alone, with no foreign keys.
 
 ## Capability → Architecture Map
 
@@ -702,11 +711,11 @@ erDiagram
 
 ## As built
 
-Recorded 2026-11-30 (Story 7.4), where the delivered tree differs from the text of this spine beyond the source tree above. The rules are not rewritten; these are the deliberate or accepted differences.
+Recorded 2026-11-30 (Story 7.4), where the delivered tree differed from the text of this spine. On 2026-12-05 (Story 7.5) the rules above were rewritten to say what was built (AD-1, AD-3, AD-4, AD-7 to AD-12, AD-14, AD-15, AD-17, the diagrams, the route inventory, the stack and the deployment section), because the documents follow the code. This list stays as the record of the deliberate or accepted differences; where it and a rule above disagree, the rule is the one rewritten and wins.
 
 **Slices, layers and imports**
 - `ai` has a UI, `ai/ui` (the AI notice and its consent), although the Design Paradigm says it has none.
-- Edges missing from the first diagram: `identity` imports `profile`'s `index.ts` (registration, seed, session view, AI caller), and a type from `ai`'s. The diagram's `profile --> identity` is only the schema reference below.
+- The allowed-imports diagram was redrawn on 2026-12-05: `identity` imports `profile`'s `index.ts` (registration, seed, session view, AI caller) and a type from `ai`'s, and the routes, not `application`, compose `letter`, `gaps`, `identity`, `profile` and `cv`. `profile --> identity` in the old diagram was only the schema reference below.
 - `application/server/schema.ts` and `profile/server/schema.ts` take `studentIdRef` from `identity/server/schema` by a relative path (AD-9). These are the only imports into another slice's internals from inside `src/modules`; the Biome rule does not catch a two-level relative path.
 - `match/index.ts` is pure and has no `server-only`: `application/ui/catalogue-register.tsx` takes `verdictOf` from it, and `scripts/record-cached.ts` loads it without the `react-server` condition. `match/core/index.ts` also exists: a barrel for the slice itself, which `e2e/support` reads too.
 - Other files that AD-1 says start with `server-only` and do not:
@@ -732,10 +741,10 @@ Recorded 2026-11-30 (Story 7.4), where the delivered tree differs from the text 
 
 | Decision | Why it can wait | Owner, when |
 |---|---|---|
-| AI provider and model | The bake-off at the start of S3 picks between the two contender packages, and `AiClient` hides the choice. The losing package is removed afterwards. Both are first checked against the DPF list (PRD §8.1, OQ3). The Gap prompt doesn't exist until S4, so the bake-off uses a rough Gap prompt written for it; S4 replaces that prompt. | Helene, 18 Nov |
-| FR-5b on or off | **Decided 2026-11-17: FR-5b applies.** Code-only extraction failed SM-2 on the held-out Fixture (`docs/qa/fr-5b-decision.md`). AD-5, AD-6, AD-13 and `FEATURE_KEYWORD_FALLBACK` carry the path; the flag stays off until Story 3.11 switches it on. | Helene, 17 Nov (OQ2) |
-| Vocabulary contents and size | Tuned against the Answer keys in Epic 2. Its location and versioning are fixed (AD-5). | Epic 2 |
-| Prompt wording | Owned by the `letter` and `gaps` slices and versioned by AD-15. | Epics 3–5 |
-| Login rate limiting | Two users, and a random Access code of 16 or more characters. Add it in Epic 6 if a story needs it. | Epic 6 |
-| DPA records | Confirm that Vercel's DPA covers Hobby and Supabase's covers Free, and record both in `docs/qa/`. If either fails, the README run becomes the delivery (PRD §5.1). | Helene, setup story, week 46 |
+| AI provider and model | **Decided 2026-11-18:** OpenRouter with `anthropic/claude-sonnet-5.5` (`docs/architecture.md` section 4). The two bake-off packages are removed; only `@openrouter/ai-sdk-provider` stays. The data handling of the hosts is not verified (PRD §13, OQ3). | Helene, 18 Nov |
+| FR-5b on or off | **Decided 2026-11-17: FR-5b applies.** Code-only extraction failed SM-2 on the held-out Fixture (`docs/qa/fr-5b-decision.md`). AD-5, AD-6, AD-13 and `FEATURE_KEYWORD_FALLBACK` carry the path; the flag is on since Story 3.11, and off on Hosted (D23). | Helene, 17 Nov (OQ2) |
+| Vocabulary contents and size | Done in Epic 2 (`data/vocabulary/nb.json`, versioned). The Norwegian ESCO backup list was not built; the vocabulary is the curated list only. | Epic 2 |
+| Prompt wording | Done: `gaps-4`, `keywords-1`, `letter-1` (versioned by AD-15; locked until the final runs of Story 7.1 are recorded). | Epics 3–5 |
+| Login rate limiting | **Not built:** no story needed it (two users, and a random Access code of 16 or more characters). It, AAD for the ciphertext and a tab-synchronised session would be needed before accounts are ever switched on on Hosted. | Epic 6 |
+| DPA records | Recorded 2026-11-15 in `docs/qa/hosted-deployment.md` §1: Vercel's names Enterprise and Pro, not Hobby, so the README run is the delivery and Hosted is a frozen skeleton (D23); Supabase's makes no difference between plans. Helene's confirmation in the dashboards is open. | Helene |
 | Key rotation, backups, uptime monitoring | Out of scope: fictional data, deleted at course end (addendum §2.6). | after v1 |
