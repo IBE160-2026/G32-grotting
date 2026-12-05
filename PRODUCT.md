@@ -8,12 +8,12 @@ web
 
 ## Stack
 
-Next.js 16 with TypeScript on Node.js 26 LTS, hosted on Vercel (Hobby, Frankfurt functions) with Supabase Postgres 17. The local run and the tests run in Docker Compose (app + Postgres 17 container), and Docker is the one prerequisite for the Examiner. Biome for lint and format; Vitest and Playwright with axe for tests. Decided in the architecture spine of 2026-11-13 (explained in `docs/architecture.md`), not by this design round. No UI code exists yet (as of 2026-11-13).
+Next.js 16 with TypeScript on Node.js 26 LTS, a frozen Hosted skeleton on Vercel (Hobby, Frankfurt functions, no AI) with Supabase Postgres 17 in Ireland. The local run and the tests run in Docker Compose (app + Postgres 17 container), and Docker is the one prerequisite for the Examiner. Biome for lint and format; Vitest and Playwright with axe for tests. Decided in the architecture spine of 2026-11-13 (explained in `docs/architecture.md`), not by this design round. The UI is built (matched to the delivered app 2026-12-05).
 
 ## Users
 
 - **Primary: the Student.** A Norwegian student or recent graduate applying for their first full-time job. Their CV is built from courses, group projects, part-time jobs and volunteering, described in academic language. They have just found an ad they want to apply for, usually on a laptop, sometimes on a phone. They want to know quickly how well the CV matches and why, describe experience they already have in the employer's words without lying, and get a letter draft that is about them, not generic. They must be able to defend every claim in a job interview.
-- **Secondary: the Examiner (IBE160 *sensor*).** Grades the course project. Runs the app from the README on a clean machine with no API key (Test mode, the «Bruk eksempelet» Example pair), optionally tries the Hosted version with an Access code, and traces features back to PRD requirement IDs. Has about 15–20 minutes per project.
+- **Secondary: the Examiner (IBE160 *sensor*).** Grades the course project. Runs the app from the README on a clean machine with no API key (Test mode, the «Bruk eksempelet» Example pair), can open the Hosted version (a frozen skeleton with no AI) with an Access code, and traces features back to PRD requirement IDs. Has about 15–20 minutes per project.
 - **Not users in v1:** experienced professionals and career changers, recruiters, employers, career centres, and anyone needing an English or nynorsk interface. Only the developer and the Examiner can reach the Hosted version.
 
 ## Product Purpose
@@ -35,7 +35,7 @@ JobAssistant differs in its stance, not its technology: it shows its work and ne
 
 ## Operating Context
 
-- **Core flow (Søknad):** confirm the CV text (an upload is extracted and always shown for correction, because PDF extraction scrambles columns) → paste the ad and type the job title and employer → pick a Tone (Formell, Personlig, Direkte) → accept a one-time notice that text goes to an AI provider → results arrive in two phases. The Match score and keyword lists come first, within about 2 seconds; then a progress line while the Gap analysis, Rewording suggestions and Letter are written (under 60 seconds).
+- **Core flow (Søknad):** confirm the CV text (an upload is extracted and always shown for correction, because PDF extraction scrambles columns) → paste the ad and type the job title and employer → pick a Tone (Formell, Personlig, Direkte) → accept a one-time notice that text goes to an AI provider → results arrive in two phases. The Match score and keyword lists come first, within about 2 seconds for a saved keyword list (a new ad waits for the keyword request); then a progress line while the Gap analysis, Rewording suggestions and Letter are written (under 60 seconds).
 - **Results (Refleksjonsnotat):** «71 % samsvar – 5 av 7 nøkkelord», a Verdict (Sterkt samsvar ≥ 70, otherwise Bør forbedres), Evidence for each matched keyword, each missing keyword with the ad line that asks for it, Gaps marked rewordable or real, and Rewording suggestions with «Kopier». The Letter is shown read-only with «Kopier», «Last ned (.docx)» and «Lag nytt utkast». The Student edits the letter in their own tools; there is no editor in the app.
 - **Pages:** Hjem, Søknad, Profil, Historikk, Konto, plus «Registrer deg», «Logg inn» and the Access-code screen. Before accounts exist (build steps 1–5, or permanently if accounts are cut), only Hjem and Søknad exist, the CV text lives in the browser session, and nothing about the Student is stored.
 - **Returning use:** the saved CV text pre-fills Søknad. Historikk lists past Applications to reopen, copy and download; they can't be edited.
@@ -44,14 +44,14 @@ JobAssistant differs in its stance, not its technology: it shows its work and ne
 ## Capabilities and Constraints
 
 - CV input: PDF or TXT up to 2 MB, or pasted text of 200–20,000 characters. A scanned PDF gets a message asking the Student to paste the text instead. Job ad: pasted, 200–15,000 characters; job title and employer required. Fewer than 3 keywords means no score and an "ad too short or unclear" message.
-- At most two AI requests per Application, plus any new letters the Student asks for. There is a daily cap per Student. AI requests time out after 90 seconds and can be retried.
-- Build order and cut line: S1–S3 (input, Match score, Letter) must be stable by 22 Nov 2026. Next come S4–S5 (Gap analysis, Rewording suggestions), and last S6 + S7 (accounts, encrypted storage), which are cut first. Designs must work with and without accounts.
+- At most three AI requests per Application (the keyword list of a new ad, the Gap analysis and the Letter), plus any new letters the Student asks for. There is a daily cap per Student. AI requests time out after 90 seconds and can be retried.
+- Build order and cut line: S1–S3 (input, Match score, Letter) must be stable by 24 Nov 2026 (passed 2026-11-20). Next come S4–S5 (Gap analysis, Rewording suggestions), and last S6 + S7 (accounts, encrypted storage), which are cut first. Designs must work with and without accounts.
 - Deadline: 15 Dec 2026, last commit on `main`. One developer with limited, variable weekly time.
 - Terminology is fixed by PRD §3 and used exactly: Match score («ATS-samsvar»), Verdict, Matched keyword, Evidence, Rewordable gap, Real gap, Rewording suggestion, Letter, Tone, Reflection Note («Refleksjonsnotat»), History («Historikk»).
 - The score is labelled as an estimate of keyword coverage, never as a real ATS result or a prediction of interview chances. AI-written text is always labelled: the Letter as «Utkast skrevet med KI – les gjennom og tilpass før du sender.», and Gap explanations and suggestions as written by AI.
 - No one-click "add keyword", no auto-send, no generated CV file. The Student copies only what they choose.
 - Deferred past v1: «Vurder CV» / «Vurder søknad», a generated CV, search, delete and rename in History, password reset, English or nynorsk.
-- Open: whether keywords come from code alone or from the AI fallback (decided end of week 46). The fallback makes the score wait for an AI request, so it no longer appears within 2 seconds.
+- Decided 2026-11-17: for a new ad the keyword list is proposed by the AI (FR-5b, D24), and code alone is the fallback when that is off or fails. A new ad therefore waits for the AI request, so its score does not appear within 2 seconds; a saved list does.
 
 ## Brand Commitments
 
@@ -64,7 +64,7 @@ JobAssistant differs in its stance, not its technology: it shows its work and ne
 - PRD with stable IDs (FR-1–31, NFR-1–11, UJ-1–3, P1–P6): `_bmad-output/planning-artifacts/prds/prd-JobAssistant-2026-10-31/prd.md`.
 - Architecture: `docs/architecture.md` (the explainer for the examiner) and `_bmad-output/planning-artifacts/architecture/architecture-JobAssistant-2026-11-13/ARCHITECTURE-SPINE.md` (binding). The 2026-11-08 versions are archived under `_bmad-output/planning-artifacts/_archive/`.
 - UX (binding, 2026-11-10): `DESIGN.md` (look), `EXPERIENCE.md` (behaviour) and the mock `mockups/signal-varm.html`, all in `_bmad-output/planning-artifacts/ux-designs/ux-JobAssistant-2026-11-09/`. The UX of 2026-09-11 is history only.
-- Fictional example content in the PRD: Violet, a junior frontend applicant; «Junior produktanalytiker» at Fjord Analytics; the nursing «sårvurdering» example; the «Kubernetes» real gap. Fixtures and the Example pair are not written yet (week 46).
+- Fictional example content in the PRD: Violet, a junior frontend applicant; «Junior produktanalytiker» at Fjord Analytics; the nursing «sårvurdering» example; the «Kubernetes» real gap. The Fixtures and the Example pair are written (`data/fixtures`).
 - Absent, and must not be fabricated: real users, testimonials, usage numbers, partner institutions, pricing. Real CVs are not used, only fictional ones.
 
 ## Product Principles

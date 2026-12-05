@@ -2,7 +2,7 @@
 title: JobAssistant PRD
 status: final
 created: 2026-10-31
-updated: 2026-11-18
+updated: 2026-12-05
 ---
 
 # PRD: JobAssistant
@@ -14,7 +14,7 @@ This PRD defines what JobAssistant v1 must do by the IBE160 portfolio deadline o
 - The IBE160 examiner (*sensor*), who grades the app, the repository and its history against the plan.
 - The next BMad steps (architecture, epics and stories), which must reuse its IDs.
 
-**In short:** v1 follows the brief's build order. S1–S3 (input, Match score and Letter) form the core flow and must be stable by 24 November. S4–S5 (Gap analysis and Rewording suggestions) come next. S6 + S7 (accounts and encrypted storage) come last. The app runs locally from the README and is also hosted on Vercel (FR-30). If time runs short, the Hosted version is frozen first and S6 + S7 are cut next (§5.1).
+**In short:** v1 follows the brief's build order. S1–S3 (input, Match score and Letter) form the core flow and must be stable by 24 November. S4–S5 (Gap analysis and Rewording suggestions) come next. S6 + S7 (accounts and encrypted storage) come last. The app runs locally from the README; a Hosted version on Vercel exists only as a frozen skeleton with no AI (FR-30, D23). The Hosted version was frozen first (cut 0, 2026-11-19); no other cut was taken, and S1–S7 are delivered (§5.1, §11).
 
 It builds on these documents and does not repeat them:
 
@@ -34,8 +34,8 @@ It builds on these documents and does not repeat them:
   - the brief's scope items S1 to S7 and success criteria SC1 to SC9.
 - Each FR and NFR ends with a **Verify** line: *Auto* (automated test), *Manual* (a manual check), or both. The Verify lines are authoritative; §9 says how the checks run and where the results are recorded.
 - Decisions A1a to A4a are the product owner's answers of 2026-10-31. Each is stated in one sentence at the start of §11.
-- `[ASSUMPTION]` marks something inferred but not yet confirmed. §14 lists every assumption; as of 2026-11-08, none is open.
-- **Planned decisions.** The PRD is final with Open questions 5 and 8 (§13) still open, and one open item under Open question 3 (the data-handling condition for OpenRouter and Anthropic). Each is a planned decision with an owner and a date. Requirements are written in one form only. Open question 3 was resolved on 18 November 2026 (model and route chosen; data handling still to be verified). Open question 2 was decided on 17 November 2026: code-only extraction failed SM-2 on the held-out Fixture, so FR-5b applies and its values are written into the requirements it named (D24).
+- `[ASSUMPTION]` marks something inferred but not yet confirmed. §14 lists every assumption; as of 2026-11-08, none is open, and none was added later.
+- **Planned decisions.** Matched to the delivered app on 2026-12-05 (Story 7.5): Open questions 5 and 8 (§13) were never put to the lecturer and are closed as delivered. One open item remains, under Open question 3: the data handling of OpenRouter and the model's host is not verified, and §8.1 is not claimed met. Requirements are written in one form only. Open question 3 was resolved on 18 November 2026 (model and route chosen; data handling still to be verified). Open question 2 was decided on 17 November 2026: code-only extraction failed SM-2 on the held-out Fixture, so FR-5b applies and its values are written into the requirements it named (D24).
 
 ## 1. Vision
 
@@ -61,7 +61,7 @@ The student gets an application letter that captures their skills and strengths 
 - When the ad asks for something my CV doesn't mention, I want to know whether I already have that experience under another name, so I can describe it in the employer's words without lying.
 - When I write the letter, I want a tailored draft built on my real experience, so I neither start from a blank page nor send a generic letter.
 - When an interviewer asks about my application, I want to be able to back up every claim in it.
-- *Examiner:* when I grade the project, I want to run the core flow from the README without an API key, try it live on the Hosted version, and trace each feature back to a requirement.
+- *Examiner:* when I grade the project, I want to run the core flow from the README without an API key, see that the Hosted version answers (a frozen skeleton with no AI, D23), and trace each feature back to a requirement.
 
 ### 2.2 Non-users (v1)
 
@@ -103,20 +103,20 @@ The student gets an application letter that captures their skills and strengths 
 - **Entry state:** a clean machine, a fresh clone, no API keys.
 - **Path:**
   1. She follows the README: one Docker Compose command builds and starts the app and its database. Setup creates the local secrets, and the app starts in Test mode.
-  2. If accounts exist, she logs in as the local test user named in the README (FR-29). Otherwise she goes straight to Søknad.
+  2. She logs in as the local test user named in the README (FR-29); accounts are on by default on the local run.
   3. On Søknad she clicks «Bruk eksempelet», which fills in the Example pair, and submits it. Uploading the example CV file from the repository works too.
   4. She runs the test suite with one command.
 - **Climax:** she sees the whole core flow with no key and no cost: the Match score from code, and the Gaps, Rewording suggestions and Letter from Cached responses.
-- **Resolution:** she moves on to the planning documents and the code, which cite FR IDs. With the Access code handed in with the submission, she can also try the Hosted version with live AI (FR-30, FR-31).
+- **Resolution:** she moves on to the planning documents and the code, which cite FR IDs. With the Access code handed in with the submission, she can also open the Hosted version, a frozen skeleton with no AI (D23, FR-30, FR-31); the core flow runs only locally.
 - **Edge case:** she pastes her own Job ad in Test mode. The Match score still works, because it is calculated locally, with code-only Keywords marked as less precise (FR-5b). The AI sections say they are not available in Test mode.
 
 ## 3. Glossary
 
 - **Student**: a person using JobAssistant to apply for a job. It is the only role (FR-19).
-- **Examiner**: the IBE160 *sensor* who runs and grades the app, locally in Test mode and optionally on the Hosted version.
+- **Examiner**: the IBE160 *sensor* who runs and grades the app, locally in Test mode; the Hosted version is a frozen skeleton she can open with the Access code.
 - **Profile**: a Student's name and current CV text. Each Student has one Profile.
 - **CV text**: the plain text of the Student's CV, which all analysis uses. It comes from an upload (with text extraction) or from pasting, and the Student confirms it. Each Profile holds one CV text.
-- **CV entry**: one item in the CV text, such as a course, project, job, volunteer role or skills line. In code, the entry around an Evidence citation is the block of lines, bounded by blank lines, that contains it.
+- **CV entry**: one item in the CV text, such as a course, project, job, volunteer role or skills line. In code, the entry around an Evidence citation is the block of lines, bounded by blank lines, that contains it. A CV text without blank lines is therefore one entry (D29).
 - **Job ad**: the pasted text of a job advertisement, together with the job title and employer that the Student types in.
 - **Application**: one analysis of one Job ad against the CV text. It holds the resulting Match score, Gaps, Rewording suggestions and Letter. Once accounts exist (S6), it is saved in History.
 - **Keyword**: a skill, tool, method, qualification or domain term named in the Job ad, as extracted by the Keyword engine, or, for a Job ad whose list isn't saved yet, proposed by AI and kept only if the Keyword engine finds it in the ad (FR-5b).
@@ -191,7 +191,7 @@ S6 and S7 ship together, because nothing about a Student is written to disk unti
 Hosting is set up in step 1, so problems show up early. If the Hosted version can't be made to work, the README run (NFR-9) is the delivery, and the change is logged in §11.
 
 **Cut order and what each cut means**
-0. **The Hosted version is frozen first.** This cut applies if the core-flow checkpoint on 24 November (§5.2) is not passed. The Hosted version stays at the step-1 skeleton: it is not redeployed, and no more time goes to hosting problems. FR-30 and FR-31 are reduced to a README note that explains why. The README run (NFR-9) is the delivery, and the Examiner can try the live AI only by running locally with a key of their own. UJ-3 loses its last step, and D23 is reported in §11 as not delivered.
+0. **The Hosted version is frozen first.** This cut applies if the core-flow checkpoint on 24 November (§5.2) is not passed. The Hosted version stays at the step-1 skeleton: it is not redeployed, and no more time goes to hosting problems. FR-30 and FR-31 are reduced to a README note that explains why. The README run (NFR-9) is the delivery, and the Examiner can try the live AI only by running locally with a key of their own. UJ-3 loses its last step, and D23 is reported in §11 as not delivered. **As built:** cut 0 was applied on 2026-11-19, not because the checkpoint failed but because Vercel's data processing agreement does not name the Hobby plan (D23); it was a decision made on 2026-11-15 and carried out by switching off the automatic deploys of `main`.
 1. **S6 + S7 go next.** The app stays as described under "Before accounts exist": the Student uploads or pastes the CV on every visit, nothing is saved in Historikk, and UJ-2 starts with a new upload. In UJ-3 the Examiner skips the login, and the seeded test user (FR-29) is dropped. Gap analysis and Rewording suggestions matter more to what the app does than saving data, so they are protected longer. Note that the delivered scope then falls short of the proposal, while the examiner guide's top grades for criterion 2 require scope that matches it.
 2. **S5 goes after that.** Gaps still cite the supporting CV entry, but without a suggested new phrasing. Brief criterion SC6 is then not delivered.
 3. **S4 goes last.** The Reflection Note shows only the Matched keywords with their Evidence, the Missing keywords and the code-written explanations (FR-8). SC3 and the gap half of SC4 are then not delivered.
@@ -218,17 +218,17 @@ Planned against the submission deadline of 15 December 2026, with one developer.
 | 47–48 | 18–24 Nov | S3: Letter, Test mode, AI safeguards (provider bake-off first). **Core-flow checkpoint** |
 | 48–49 | 25 Nov–3 Dec | S4 and S5, with their Integrity guards |
 | 49–50 | 4–11 Dec | S6 + S7: accounts, Profile, History, encryption |
-| 50–51 | 12–15 Dec | README, checklist runs (§9.2), clean-machine dry run, final deploy, check of every planning document against the delivered app, repository clean-up (including the UX `.working/` folder), buffer |
+| 50–51 | 12–15 Dec | README, checklist runs (§9.2), clean-machine dry run, check that the frozen Hosted version still answers (no final deploy, D23), check of every planning document against the delivered app, repository clean-up (including the UX `.working/` folder), buffer |
 
 Some weeks will have less working time than others, so the plan relies on two decision points instead of long working weeks:
 - **24 November, core-flow checkpoint.** S1–S3 count as stable when:
   - the automated tests for FR-1 to FR-12 and FR-24 to FR-28 pass;
-  - SM-1 passes for the Example pair in Test mode and for at least one live Fixture;
+  - SM-1 passes for the Example pair in Test mode and for at least one live Fixture (the score is judged against the Answer key for the code-only list only, D25; as built, the live walk-through was made at API level for one Fixture);
   - SM-2 passes (code-only lists, as worded in SM-2);
   - the wrong-input tour (§9.3) passes (NFR-5).
 
-  If not, freeze the Hosted version (cut 0 in §5.1), finish S1–S3 before anything else, and apply the rest of the cut order as needed.
-- **3 December.** S4 and S5 count as stable when the automated tests for FR-13 to FR-17 pass, and one live Fixture run has no G2 or R1 failures. If not, use 4–11 December to finish them, and drop S6 + S7.
+  If not, freeze the Hosted version (cut 0 in §5.1), finish S1–S3 before anything else, and apply the rest of the cut order as needed. *As built:* the checkpoint was recorded on 2026-11-20 (`docs/qa/core-flow-checkpoint-2026-11-20.md`).
+- **3 December.** S4 and S5 count as stable when the automated tests for FR-13 to FR-17 pass, and one live Fixture run has no G2 or R1 failures. If not, use 4–11 December to finish them, and drop S6 + S7. *As built:* taken on 2026-11-30 with no G2 failure and one accepted R1 failure; no cut, because S6 and S7 were already built (D27).
 
 The final period (12–15 December) is never compressed. In it, every planning document (PRD, UX, architecture, epics) is checked against the delivered app: each assumption and open question is closed or resolved, any cut or use of FR-5b is logged in §11, and the documents are committed.
 
@@ -289,7 +289,7 @@ The Student pastes the Job ad text and types the job title and employer.
 
 #### FR-5: Extract Keywords from the Job ad
 The system extracts a list of Keywords from the Job ad text.
-- Keywords are the skills, tools, technologies, methods, qualifications and domain terms named in the ad. Ads can come from any field, not only IT (brief): «sårvurdering» in a nursing ad is a Keyword just as «React» is in a developer ad. Keywords include English terms common in Norwegian ads, such as «Agile» and «stakeholder».
+- Keywords are the skills, tools, technologies, methods, qualifications and domain terms named in the ad. Ads can come from any field, not only IT (brief): «sårvurdering» in a nursing ad is a Keyword just as «React» is in a developer ad. Keywords include English terms common in Norwegian ads, such as «Agile». A term the vocabulary lacks, for example «stakeholder» (removed from it when it was tuned against the Answer keys), is a Keyword only when the AI proposes it (FR-5b).
 - Stop words and generic boilerplate (company description, benefits) are not Keywords.
 - Duplicates and inflected forms of one Keyword count once.
 - For a new Job ad, AI proposes the list and code checks it against the ad (FR-5b). The code-only extraction stays as the fallback and as the check. A saved list is reused, so the same Job ad text always gives the same list (SC2).
@@ -340,7 +340,7 @@ The Reflection Note shows how the score was reached.
 
 #### FR-9: Generate a Letter
 - The Letter is in bokmål and addressed to the employer for the named job. It is about one page (250–400 words). It is built on 2–3 concrete examples from the CV text, chosen to show the Student's skills and strengths that best match the ad, rather than repeating the CV or copying the ad.
-- It uses only qualifications that can be traced to the CV text (SC5). The prompt asks the AI not to mention qualifications the Student lacks. FR-11 flags breaches, and §9.2 checks the result.
+- It uses only qualifications that can be traced to the CV text (SC5). The prompt asks the AI not to mention qualifications the Student lacks. FR-11 flags breaches, and §9.2 checks the result. As built, the length (250–400 words) is asked for by the prompt and checked on the Cached Letters in the automated tests and on live Letters by checklist item L5; the app does not check it at run time (AD-14).
 - It is labelled «Utkast skrevet med KI – les gjennom og tilpass før du sender.»
 - The sign-off uses the name in the Profile. Without a Profile, it uses a visible placeholder.
 
@@ -356,6 +356,7 @@ The Reflection Note shows how the score was reached.
   - The «Personlig» Letter contains at least one motivation phrase from a short list kept in code (such as «motiverer meg» or «ser fram til»).
   - The «Direkte» Letter is at most 300 words (within FR-9's 250–400), and its first sentence contains a Matched keyword.
   - The Tone shown with the Letter equals the Tone stored in the Application, including after «Lag nytt utkast» and when the Application is reopened from History.
+  - As built, `checkTone` checks the first three consequences on the Cached Letters in the automated tests; on live Letters they are judged by checklist item L6, and the app does not enforce them at run time (AD-14).
 - A live Letter that breaks its Tone's rule counts as a failure on checklist item L6 (§9.2).
 
 **Verify:** Auto (the rules, on the Cached Letters for each Tone; the stored Tone) + Manual (checklist L6 on the live Fixture runs).
@@ -397,7 +398,7 @@ The Reflection Note shows how the score was reached.
 
 #### FR-15: Check Evidence citations (Integrity guard)
 - If a Rewordable gap's Evidence citation can't be found word for word in the CV text (ignoring case and whitespace), the Gap is shown as a Real gap instead. Its AI-written explanation and suggestion are dropped and replaced by a fixed Real-gap template, and the downgrade is logged without any content.
-- Each Answer key lists Missing keywords that must never become Rewordable gaps (negative cases, as the lecturer's feedback asked). None may become one in the live Fixture runs (SC3, SC4; checklist G2).
+- Each Answer key lists Missing keywords that must never become Rewordable gaps (negative cases, as the lecturer's feedback asked); the held-out accounting Fixture's list is empty, so G2 has nothing to check there. None may become one in the live Fixture runs (SC3, SC4; checklist G2).
 
 **Verify:** Auto (the downgrade, with planted Cached responses) + Manual (live runs, checklist G2).
 
@@ -462,8 +463,9 @@ The Reflection Note shows how the score was reached.
 **Description:** Everything personal that JobAssistant stores is encrypted, apart from the few fields FR-22 names, and it stores as little as it can.
 
 #### FR-22: Encrypt personal content at rest
-- These fields are encrypted in the database: name, CV text, Job ad text, job title, employer, keyword lists, Evidence, Gaps, Rewording suggestions and Letter.
-- Only these stay in plain text: the email address, which is needed to look up the account at login, and the dates and Match scores that sort and label History.
+- These fields are encrypted in the database: name, CV text, Job ad text, job title, employer, the keyword list of each Application, Evidence, Gaps, Rewording suggestions and Letter. The keyword list of an Application is part of its stored analysis (the `analysis` column), which also holds the Evidence.
+- The shared list of AI-proposed Keywords for a Job ad (FR-5b, the `keyword_lists` table) is plain text by design. It is saved under the hash of the Job ad, holds no Student id and no CV text, and every word in it stands in the Job ad. It is not a Student's keyword list in the sense of this requirement (product owner, 2026-11-30; `test/fr22-raw-rows.test.ts` checks it).
+- Only these stay in plain text: the email address, which is needed to look up the account at login, the dates and Match scores that sort and label History, the shared Keyword lists just described, and technical values such as ids, counters and the fingerprint of an Application's inputs.
 - The key is a secret, stored as NFR-7 requires.
 - Opening the database directly shows none of the encrypted fields in plain text.
 - Passwords are stored only as salted, deliberately slow hashes. They are never encrypted or stored in plain text.
@@ -484,9 +486,9 @@ The Reflection Note shows how the score was reached.
 
 #### FR-24: Tell the Student before text leaves the app
 - Before a Student's first AI request, a notice in plain Norwegian says:
-  - that the CV text and the Job ad are sent to the named AI provider to write the Letter, the Gaps and the suggestions, and that the Job ad, never the CV, is also sent to extract the Keywords;
+  - that the CV text and the Job ad are sent to the named companies (as built, OpenRouter and the model's host, Google or Amazon) to write the Letter, the Gaps and the suggestions, and that the Job ad, never the CV, is also sent to extract the Keywords;
   - that the Match score is calculated locally, from a Keyword list that AI proposes from the Job ad (never from the CV) for a new Job ad (FR-5b);
-  - that the provider does not train on the text, and how long the provider keeps it (from the provider's terms);
+  - that the companies do not train on the text, and how long they keep it (from their terms; unset, the app says the text is deleted as soon as the answer is written);
   - that the Student should leave out sensitive information such as health details or *fødselsnummer*.
 - The Student must accept the notice to continue. It is shown once per account, or once per browser session before S6. It is not shown in Test mode, where no text leaves the app.
 - **Consequences (testable):** no AI request is sent before the notice is accepted; once it is accepted, it isn't shown again for that account (or browser session); in Test mode it is never shown.
@@ -494,7 +496,7 @@ The Reflection Note shows how the score was reached.
 **Verify:** Auto (the consequences above) + Manual (the wording matches the chosen provider's terms).
 
 #### FR-25: Limit AI use per Student (Daily cap)
-- A Student can make at most 30 AI requests per day. Before accounts exist, and after the first cut, the cap counts for the whole installation. It resets at local midnight.
+- A Student can make at most 30 AI requests per day. Before accounts exist, and after the first cut, the cap counts for the whole installation. It resets at midnight in Oslo time.
 - When the cap is reached, the Match score still works: a Job ad with a saved list is scored as before, and a new Job ad is scored with code-only Keywords, marked as less precise (FR-5b). The AI sections say that the daily limit is reached and when it resets.
 - A monthly spending limit set with the AI provider backs up the cap (NFR-8).
 
@@ -541,19 +543,19 @@ The Reflection Note shows how the score was reached.
 
 ### 6.10 Hosted version (cross-cutting, set up in step 1)
 
-**Description:** v1 is also deployed to a host, so the Examiner can try it with live AI without a key of their own. The README run (NFR-9) remains what the examiner guide grades for runnability. Realises UJ-3.
+**Description:** v1 was meant to be deployed to a host too, so the Examiner could try it with live AI without a key of their own. As delivered (D23), the Hosted version is a frozen skeleton: the Access code gate and the app shell, with no AI and accounts off. It does not show what is delivered. The README run (NFR-9) is the delivery and what the examiner guide grades for runnability. Realises the first steps of UJ-3.
 
 #### FR-30: Deploy a Hosted version
-- The app is deployed to Vercel (product owner, 2026-10-31) and served over HTTPS only, at a stable URL named in the README and the submission.
-- The Hosted version uses the live AI, with the Daily cap (FR-25) and the provider's monthly spending limit (NFR-8).
-- The Hosted version meets the same data rules as the AI provider (§8.1): its functions and its database run in an EU region, and Vercel's data processing agreement and transfer basis cover the data. It fits Vercel's free Hobby plan and a free database tier.
+- The app was deployed to Vercel once (product owner, 2026-10-31), is served over HTTPS only, and answers at the stable URL named in the README and the submission.
+- The Hosted version is a skeleton (D23): the Access code gate and the app shell. No AI variable is set there, so it runs in Test mode with the AI sections unavailable; accounts are off, so it stores no Student data. The Daily cap (FR-25) and the provider's monthly spending limit (NFR-8) therefore have nothing to limit there.
+- Its functions run in Frankfurt (`fra1`) and its database, Supabase, in Ireland (`eu-west-1`): both in an EU region. Vercel's data processing agreement names the Enterprise and Pro plans, not Hobby, which is why the Hosted version is not used with live AI (D23). It fits Vercel's free Hobby plan and a free database tier.
 - Its secrets are stored as NFR-7 requires.
-- It is first deployed in week 45 and redeployed as stories are merged.
+- It was first deployed in week 45 (2026-11-15). Since 2026-11-19 a merge to `main` deploys nothing (`vercel.json`: `main` is `false`), so the Hosted version stays at its last deploy and is not the delivered commit. The `keep-alive` workflow calls `/api/health` twice a day so that the database is not paused during grading.
 
-**Verify:** Manual (UJ-1 on the Hosted version, on a laptop and on a phone).
+**Verify:** Manual (the Hosted version answers at its URL: `/` sends a visitor without the code to `/tilgang`, and `/api/health` answers `ok`; `docs/qa/hosted-deployment.md` section 3). UJ-1 on a laptop and a phone is walked through against the local app (`docs/qa/core-flow-checkpoint-2026-11-20.md`).
 
 #### FR-31: Keep the Hosted version closed to outsiders
-- Only people with the Access code can use the Hosted version. Before S6, the code is requested once per browser session; after S6, registration requires it.
+- Only people with the Access code can use the Hosted version. The code is requested once per browser session. If accounts were switched on there, registration would require it too; that path is built and covered by unit tests only (`gate.test.ts`, `register.test.ts` with `hosted: true`), because accounts stay off on Hosted (FR-30) and it has never run against the real Hosted version.
 - The Access code is long and random, at least 16 characters.
 - The Access code and any login details for the Hosted version are handed to the Examiner with the submission, never committed.
 
@@ -664,7 +666,7 @@ The Reflection Note shows how the score was reached.
 - Every automated test is named after, or tagged with, the FR or NFR it verifies.
 - When a requirement, assumption or decision changes, the affected planning documents (PRD, UX, architecture, epics) are updated in a commit whose message names the changed IDs.
 
-How session logs, review notes and AI-steering examples are kept as process evidence is described in addendum §6.3.
+How session logs, review notes and AI-steering examples are kept as process evidence is described in addendum §6.3. The evidence is in `docs/qa/ai-steering-examples.md` and `docs/qa/bugs-in-ai-generated-code.md`. Two bullets above are not met as written; see «Open at delivery» in §11.
 
 **Verify:** Manual (checked during the final period, §5.2).
 
@@ -687,7 +689,7 @@ How session logs, review notes and AI-steering examples are kept as process evid
   - A data processing agreement must be available.
   - Processing inside the EEA is preferred. Otherwise, the transfer to the US needs a legal basis: either the provider is listed under the EU–US Data Privacy Framework, or its data processing agreement contains the EU Standard Contractual Clauses. This holds for every company that receives the text, such as a router and the model's host. (Amended 2026-11-18: Anthropic and OpenAI are not on the Data Privacy Framework list, so Standard Contractual Clauses are accepted; see Open question 3.)
   - Free tiers that train on input or forbid personal data are excluded. Google Gemini's unpaid tier, for example, forbids personal data. Details are in the addendum.
-- **Requirements for the host:** the host is Vercel. Its functions and the database run in an EU region, and Vercel's data processing agreement and transfer basis must cover the data. The architecture checks this (FR-30).
+- **Requirements for the host:** the host is Vercel. Its functions and the database run in an EU region, and Vercel's data processing agreement and transfer basis must cover the data. The architecture checks this (FR-30). Vercel's agreement names the Enterprise and Pro plans, not Hobby, so the requirements for the host are met only by the skeleton, which stores no Student data and sends nothing to an AI (D23).
 
 ### 8.2 Cost
 - The AI budget is about 200 NOK per month (NFR-8). A bake-off on 18 November chose the provider and model (Open question 3, resolved 2026-11-18); it measured about 0.048 USD per Application on average for the chosen model (`docs/architecture.md` section 4).
@@ -764,7 +766,7 @@ The lecturer's feedback asks the PRD to describe this checklist.
 
   The tour also double-clicks submit and refreshes the page during the AI phase (NFR-5).
 - A language check of all interface text, run with the Fixture that uses English terms (NFR-1).
-- UJ-1 on the Hosted version (FR-30).
+- The Hosted version answers at its URL: `/` sends a visitor without the code to `/tilgang`, and `/api/health` answers `ok` (FR-30; UJ-1 is walked through on the local app, D23).
 
 ### 9.4 Where the results are kept
 - Every FR or NFR with a Manual Verify line gets a row in `docs/qa/` with the procedure, when it runs, and a dated pass or fail. The row is written with the story that implements the requirement. If time is short, the minimum record in §5.1 applies.
@@ -784,7 +786,7 @@ The lecturer's feedback asks the PRD to describe this checklist.
 
 ## 11. Changes from the brief and the UX specification
 
-The Examiner judges scope against the approved proposal (the brief), and changed or dropped items must be described and justified. By source: the brief, D6–D9, D12, D17, D18, D21 and D22; the UX only, D1–D5, D10, D11, D14–D16, D19 and D20; new, D13, D23, D24 and D25.
+The Examiner judges scope against the approved proposal (the brief), and changed or dropped items must be described and justified. By source: the brief, D6–D9, D12, D17, D18, D21 and D22; the UX only, D1–D5, D10, D11, D14–D16, D19 and D20; new, D13, D23, D24, D25 and D26–D29 (decisions of 2026-11-30, in the final period).
 
 **Product-owner decisions** of 2026-10-31, cited by the rows below:
 - **A1a.** Help with the CV comes only as Rewording suggestions; v1 produces no generated or rewritten CV file (D1, §5.3).
@@ -814,11 +816,29 @@ The Examiner judges scope against the approved proposal (the brief), and changed
 | D18 | The Match score is framed as keyword coverage for recruiters who search and skim CVs, not as a way past automatic ATS filters. "Clear the filter more often" is not a v1 claim | Brief Executive summary and Solution | Research found no evidence of automatic keyword filtering in Norway and no official ATS score (addendum §1.2); principle P4 |
 | D19 | Results arrive in two phases: the score first, the AI sections later. A partial result keeps the score | UX: one Generating state and one Result state | The score comes instantly from code (FR-8, NFR-4); the Student shouldn't wait for it, or lose it when the AI fails (NFR-5) |
 | D20 | A version without accounts comes first, and stays if S6 + S7 are cut | UX: the main button routes to signup; no use without an account | The build order puts accounts last, and the core flow must work first (brief, lecturer; §5.1) |
-| D21 | How SC4, SC5 and SC7 are judged: SC4 by SM-2, G2 and SM-5; SC5 by zero L2 failures in 3 live runs per Fixture (SM-3), with FR-11 as the safety net; SC7's "without manual intervention" as no action outside the app's interface | Brief SC4 ("match the expected keywords and suggestions"), SC5 and SC7 | AI output varies between runs, so "match" needs a measurable reading (§12) |
+| D21 | How SC4, SC5 and SC7 are judged: SC4 by SM-2, G2 and SM-5; SC5 by zero L2 failures in 3 live runs per Fixture (SM-3), apart from the three findings named in D26, with FR-11 as the safety net; SC7's "without manual intervention" as no action outside the app's interface | Brief SC4 ("match the expected keywords and suggestions"), SC5 and SC7 | AI output varies between runs, so "match" needs a measurable reading (§12) |
 | D22 | S6 and S7 are cut together, not S7 first | Brief cut line (cut from the bottom) | Nothing about a Student is stored before encryption exists (§5.1) |
-| D24 | For a new Job ad, AI proposes the Keyword list and the Keyword engine keeps only what it finds in the ad (FR-5b). The list is saved by a hash of the Job ad. Code-only extraction is the fallback | Brief («does not require sending data out»; D7 keeps the explanation in code) | The held-out test of 17 November: code-only extraction passed SM-2 on the three Fixtures it was tuned on and failed on a held-out accounting Fixture (`docs/qa/fr-5b-decision.md`). The Job ad, never the CV, is sent; the score, the matching and the explanation stay in code (P2). The affected requirements are FR-8, NFR-4, SM-7, P6, NFR-8, FR-24, FR-25, FR-27, UJ-3 and NFR-6 |
-| D23 | v1 was to be deployed on Vercel as a Hosted version with live AI, closed with an Access code. **Not delivered as planned (2026-11-15):** the Hosted version stays a skeleton (Access code gate and app shell, no AI), and the README run (NFR-9) is the delivery | New; the brief doesn't mention hosting | The product owner's decision: the Examiner can try the live AI without a key, and the README run stays (FR-30, FR-31). Vercel's data processing agreement states that it covers the Enterprise and Pro plans, not Hobby (`docs/qa/hosted-deployment.md` §1; Vercel support was not asked), so §5.1 applies: the README run is the delivery. FR-30, FR-31, the last step of UJ-3 and the Examiner's live-AI trial are reduced to a README note and are to be matched in Story 7.5 |
+| D24 | For a new Job ad, AI proposes the Keyword list and the Keyword engine keeps only what it finds in the ad (FR-5b). The list is saved by a hash of the Job ad. Code-only extraction is the fallback | Brief («does not require sending data out»; D7 keeps the explanation in code) | The held-out test of 17 November: code-only extraction passed SM-2 on the three Fixtures it was tuned on and failed on a held-out accounting Fixture (`docs/qa/fr-5b-decision.md`). The Job ad, never the CV, is sent; the score, the matching and the explanation stay in code (P2). The affected requirements are FR-8, NFR-4, SM-7, P6, NFR-8, FR-24, FR-25, FR-27, UJ-3 and NFR-6. Delivered in Story 3.11: the AI keyword fallback is on by default (`FEATURE_DEFAULTS.keywordFallback`), and off on Hosted, which has no AI (D23) |
+| D23 | v1 was to be deployed on Vercel as a Hosted version with live AI, closed with an Access code. **Not delivered as planned (2026-11-15):** the Hosted version stays a skeleton (Access code gate and app shell, no AI), and the README run (NFR-9) is the delivery | New; the brief doesn't mention hosting | The product owner's decision: the Examiner can try the live AI without a key, and the README run stays (FR-30, FR-31). Vercel's data processing agreement states that it covers the Enterprise and Pro plans, not Hobby (`docs/qa/hosted-deployment.md` §1; Vercel support was not asked), so §5.1 applies: the README run is the delivery. FR-30, FR-31, the last step of UJ-3 and the Examiner's live-AI trial are reduced to a README note. **Matched in Story 7.5 (2026-12-05):** FR-30, FR-31, UJ-3 and §5.1 now describe the skeleton. Frozen on 2026-11-19 (`git.deploymentEnabled.main` is `false` in `vercel.json`), so a merge to `main` deploys nothing and the Hosted version is not the delivered commit. Accounts stay off there (`parseConfig` turns them off on Hosted unless `FEATURE_ACCOUNTS` is set, and then the app needs `ENCRYPTION_KEY`), so registration with the Access code, UJ-1 and UJ-2 and History exist only on the local run |
 | D25 | The Answer key is the oracle for the code-only Keyword engine only. A stored AI Keyword list (FR-5b) has no Answer key; it is guarded by the check that every term is found in the Job ad. SM-1 and SM-2 are worded for the code-only list | SM-1 and SM-2 as written on 2026-10-31 (the score equals the Answer key) | Decision by the product owner, 2026-11-20. The recorded AI lists differ from every Answer key (Example 63 % against 64 %, held-out 40 % against 50 %; `docs/qa/fr-5b-decision.md`), because the keys were written against what the vocabulary can find. A second key for the AI lists would be written to fit the AI's output |
+| D26 | The zero-L2 criterion (SM-3, SC5, D21) is relaxed for three named findings in the `letter-1` Letters of 2026-11-22: (1) nursing, Personlig: «Før studiene jobbet jeg som pleieassistent», but the CV dates the job 2022–2025 and the degree 2023–2026; (2) Example pair, Personlig: «i mange år som butikkmedarbeider», but the CV shows 2022–2025; (3) accounting, Formell: says the Excel reports made it easier for customers and the firm to follow up, but the CV only says the reports were made. Read narrowly: only these findings are excepted, and any new L2 finding in a final run still fails | SM-3, SC5 and D21 as written on 2026-10-31; the acceptance criterion of Story 7.1 | Decision by the product owner, 2026-11-30. A prompt fix (`letter-2`, then `letter-3`) was tried on 2026-11-30 and not kept, because the new Cached Letters did not meet the 250-word minimum (`docs/qa/rewording-live-runs/2026-11-30/`); the prompt stays `letter-1`. The criterion is **not met as originally written**: «0 failures on L2» holds only with this exception. FR-11 stays the safety net, and the README tells the Student to read a Letter against the CV |
+| D27 | The R1 finding «stakeholders» is accepted: for the CV line about meetings with a volunteer organisation, the keyword is a stretch (`docs/qa/rewording-manual-checks.md`, R1). The 3 December decision point (§5.2) was taken on 2026-11-30 with **no cut**: the automated tests for FR-13 to FR-17 passed, there was no G2 failure, and S6 and S7 were already built, so cut 1 was not taken | SM-3 (0 failures on R1) and the 3 December criterion «no G2 or R1 failures», as written | Decision by the product owner, 2026-11-30: a small upgrade, and what counts as a reasonable and defensible keyword is a matter of judgement. The suggestion is among the recorded answers, so Test mode shows it. **Open:** whether the same suggestion in a final run counts as an R1 failure was not decided; as SM-3 is written it does |
+| D28 | The false flag of the Letter check, checklist item L7: «autorisert regnskapsfører» is flagged in the accounting Letter (Formell) although it names a colleague from the Job ad, not the applicant. `checkLetter` is not changed | FR-11 and checklist item L7 («every flag is a real problem»), as written | Decision by the product owner, 2026-11-30. One false positive in 7 saved Letters; no Missing keyword or Upgrade word was missed. A false flag costs the Student one extra look; it does not let an invented claim through |
+| D29 | A CV entry is bounded by blank lines only (`cvEntries`). A CV without blank lines, like the Fixture CVs and often text pasted from a PDF, counts as one entry. The bullet-and-heading rule decided on 2026-11-21 is not built | FR-15, FR-17 and FR-11 where they look at «the cited CV entry» | Decision by the product owner, 2026-11-30: accepted as a limit. The FR-17 Upgrade-word check then asks whether the word is anywhere in the CV, not only in the quoted entry; it still works when the CV never uses the word. The README lists it under Accepted limits (Epic 5 retrospective, finding 8) |
+
+D27 to D29 are accepted limits, not cuts. No step of the cut order in §5.1 was taken apart from cut 0 (D23); S6 and S7 are delivered.
+
+**Open at delivery (2026-12-05).** These are neither accepted limits nor cuts: the product owner has not decided them, and the text above and in the requirements is left as written.
+- NFR-10 is not met as written in two bullets: many commit messages cite no ID (the session-log commits `Logg: …` and some QA, retrospective and tooling commits), and part of the test files carry no FR or NFR ID in their names or text. The history is not rewritten. The commits and pull requests of Story 7.5 name the changed IDs.
+- FR-15 and FR-28 ask that each Answer key lists Missing keywords that must never become Rewordable; the held-out accounting key lists none, so G2 has nothing to check there.
+- FR-24 asks that the AI notice says the text is sent «to write the Letter, the Gaps and the suggestions»; as built the notice names only the Letter (`messages.nb.ts`; `EXPERIENCE.md`, Key strings). Whether it should name the Gap analysis is not decided.
+- The records disagree on whether the hosts' terms (Google Vertex, Amazon Bedrock) were read: `docs/qa/ai-notice-manual-checks.md` row 1 says Helene read them on 2026-11-21, while `docs/qa/ai-provider-terms.md` still lists them as to do. Open question 3 and §8.1 therefore still say the data handling is not verified.
+- The «Direkte» Letter of the two-column Fixture has 232 words (checklist item L5, `letter-1`), under the 250-word minimum of FR-9 (`docs/qa/rewording-manual-checks.md`, `docs/qa/final-checklist-runs.md`).
+- Whether the same «stakeholders» suggestion in a final run counts as an R1 failure (D27).
+- SM-1 is worded «for every Fixture with the live AI», but the UJ-1 evidence with live AI is at API level for one Fixture (`docs/qa/core-flow-checkpoint-2026-11-20.md`); the wording of SM-1 and the Story 3.12 criterion was brought in line with SM-2 on 2026-12-05 for the code-only list, not for the live walk-through.
+- The monthly check of the AI provider's usage page (NFR-8, SM-6) has no row in `docs/qa/` beyond the figures in the checkpoint record.
+- The Daily cap of 30 allows ten new Applications a day with three requests each (FR-25); not weighed again.
+- The human rows are still open and are listed in `docs/qa/`: the three live runs per Fixture of the final prompts and the last recording of the Cached responses (SM-3, SM-5), the clean-machine dry runs (SM-4), the timed live runs, the keyboard and screen-reader walks and the real phone (SM-7, SM-8), the account rows, and the screenshots or recording of one live run.
 
 The UX documents were updated to match these changes on 2026-11-08 (addendum §4) and then replaced by the UX of 2026-11-09, which is built on this PRD (Open question 7, resolved).
 
@@ -840,7 +860,7 @@ The brief's success criteria SC1–SC9 remain the acceptance criteria. They map 
 
 **How three of the criteria are judged** (D21)
 - **SC4** passes when SM-2 passes, G2 has no failures, and SM-5 meets its target.
-- **SC5** passes with zero L2 failures in the 3 live runs per Fixture of the final prompt version (SM-3). In real use, FR-11 flags any slip.
+- **SC5** passes with zero L2 failures in the 3 live runs per Fixture of the final prompt version (SM-3), apart from the three findings named in D26. In real use, FR-11 flags any slip.
 - **SC7**'s "without manual intervention" means no action outside the app's interface. Confirming the extracted CV text is a normal step. The single-column PDF and TXT Fixtures need no edits; the two-column Fixture is the FR-3 correction case.
 
 **Primary**
@@ -849,16 +869,16 @@ The brief's success criteria SC1–SC9 remain the acceptance criteria. They map 
   - Definition: UJ-1 completes end to end without manual intervention (as defined for SC7 above), both for every Fixture with the live AI and for the Example pair in Test mode. The score is judged against the Answer key only for the code-only list (D25); a stored AI Keyword list (FR-5b) is judged by the found-in-the-ad check, not by an Answer key.
   - Validates FR-1 to FR-12 and FR-27.
 - **SM-2. The score is correct.**
-  - Definition and target: on every Fixture, the code-only Matched and Missing lists equal the Answer key exactly, and the score follows from them. The Answer key is the oracle for the code-only engine only (D25). On the held-out Fixture the code-only lists do not equal the key; that failure is the recorded basis for FR-5b (D24) and stays pinned as an expected failure. Each Answer key also lists its must-not-match terms, so a failure points to its cause.
+  - Definition and target: on every Fixture except the held-out one, the code-only Matched and Missing lists equal the Answer key exactly, and the score follows from them. The Answer key is the oracle for the code-only engine only (D25). On the held-out Fixture the code-only lists do not equal the key; that failure is the recorded basis for FR-5b (D24) and stays pinned as an expected failure. Each Answer key also lists its must-not-match terms, so a failure points to its cause.
   - Why exact: with 7 Keywords, one Keyword is worth about 14 points, so a points tolerance said something different from what was tested. The lists are what is tested.
   - Validates FR-5 to FR-7.
 - **SM-3. No invented qualifications.**
   - Definition: for the final prompt version, 3 live runs per Fixture are recorded and checked with §9.2, and the Integrity guard tests are run.
-  - Target: 0 failures on L2 and G2 in all runs, and every Integrity guard test passes, including the planted Upgrade-word cases (FR-11, FR-17).
-  - G1 and R1 are checked in the same runs. A failure on any of the four, including one found later, leads to a prompt fix, a new set of 3 runs and an entry in `docs/qa/`.
+  - Target: 0 failures on L2 and G2 in all runs, and every Integrity guard test passes, including the planted Upgrade-word cases (FR-11, FR-17). **L2 is changed by D26:** the three L2 findings named there, found in the `letter-1` Letters, are accepted and do not count; every other L2 finding does.
+  - G1 and R1 are checked in the same runs. A failure on any of the four (for L2, any finding other than the three named in D26), including one found later, leads to a prompt fix, a new set of 3 runs and an entry in `docs/qa/`.
   - Validates FR-9, FR-11 and FR-13 to FR-17.
 - **SM-4. The Examiner can run it.**
-  - Definition: someone who doesn't know the project, such as a classmate, gets the app running in Test mode in a clean environment using only the README. If no such person is available, Helene does the run on a fresh virtual machine, following only the README, and notes that limitation. The Hosted version answers at its URL throughout the grading period.
+  - Definition: someone who doesn't know the project, such as a classmate, gets the app running in Test mode in a clean environment using only the README. If no such person is available, Helene does the run on a fresh virtual machine, following only the README, and notes that limitation. The Hosted version (a frozen skeleton, D23) answers at its URL throughout the grading period.
   - Target: within 15 minutes.
   - Validates FR-27, FR-29, FR-30 and NFR-9.
 - **SM-5. The suggestions are useful.**
@@ -890,15 +910,15 @@ User success remains directional and is not measured during the course (brief). 
 1. **Deadline.** *Resolved 2026-11-08:* 15 December 2026; the last commit on `main` at the deadline counts (§5.2).
 2. **Keyword extraction.** *Resolved 2026-11-17:* code-only extraction failed SM-2 on the held-out Fixture, so FR-5b applies and its values are written into the affected requirements (D24; `docs/qa/fr-5b-decision.md`).
 3. **AI provider, model and hosted database.** *Resolved 2026-11-18* (hosted database by the architecture, spine of 2026-11-13, AD-9; AI provider and model by the bake-off):
-   - **Hosted database: decided.** A free-tier Postgres database in an EU region (Frankfurt). The local run uses the same Postgres version in a Docker container (NFR-9).
+   - **Hosted database: decided.** A free-tier Postgres database in an EU region: decided as Frankfurt, delivered in Ireland (`eu-west-1`, deviation of 2026-11-15; the Vercel functions run in Frankfurt; `docs/qa/hosted-deployment.md` section 3). The local run uses the same Postgres version in a Docker container (NFR-9).
    - **AI provider and model: resolved 2026-11-18** (owner Helene). A bake-off on 18 November chose Claude Sonnet 5.5 (`anthropic/claude-sonnet-5.5`) used **through OpenRouter, not directly**; the runner-up was `openai/gpt-5.6-terra`. The reasons, the cost and the data rules are in `docs/architecture.md` section 4; the outputs and scoring tables are in `docs/qa/bake-off/2026-11-18/`. The evidence is one run per model per Fixture (12 against 11 expected gaps found), so the margin is small and its variance was not measured. Claude drafted the Pass and fail cells and Helene confirmed every cell, L1 and R3 included, on 2026-11-19; Sonnet is a Claude model, so the draft may favour its own family. She chose the model on 2026-11-18, on the draft.
    - **Open item: data handling is not verified, and §8.1 is not claimed met.** The Student's text reaches OpenRouter and the model's host; under `zdr: true` that is Google Vertex or Amazon Bedrock, not Anthropic (see **The host** below), and the host that served the 16 bake-off requests was not recorded. Every request sends `data_collection: deny` and `zdr: true`; these are settings the app sends, and the retention that results from that routing is not verified. **Transfer basis, 2026-11-18:** Helene searched the Data Privacy Framework list and neither Anthropic nor OpenAI is on it, so §8.1 is amended to accept Standard Contractual Clauses. OpenRouter's data processing agreement (read on its public page 2026-11-18) is part of its Terms and contains the Standard Contractual Clauses (Module 2, with UK and Swiss addenda), so OpenRouter has a basis; the DPF list was not searched for OpenRouter. **The host:** OpenRouter's public endpoint lists (2026-11-18) show that under `zdr: true` only Google Vertex and Amazon Bedrock serve Claude Sonnet 5.5, so the text is answered by Google or Amazon, not by Anthropic; which of the two varies per request. Not verified: their terms, their transfer basis, the processing region (so the EEA preference of §8.1 is not shown for this route), the retention that results, and OpenRouter's full sub-processor list (`docs/qa/ai-provider-terms.md`). Verifying the hosts is a condition for Story 3.12 (live on the Hosted version) and for the FR-24 AI notice (Story 3.6), which must name OpenRouter, Google and Amazon. §8.1 is still not claimed met.
    - *Owner:* Helene, before Story 3.12 and the 24 November core-flow checkpoint.
 4. **Real CVs in testing.** *Resolved 2026-11-08:* only fictional CVs are used in testing (§8.1).
-5. **AI access for the Examiner.** The plan is Test mode for the README run and live AI on the Hosted version, with the README also describing how to run with a key of one's own. Is that acceptable? *Owner:* Helene, to ask the lecturer.
-6. **Keyword vocabulary.** Where do the Keywords and aliases come from: for example, the Norwegian skill labels in ESCO (the EU's classification of skills and occupations), a custom list, or both? The vocabulary must cover job ads from any field, not only technology (FR-5). *Direction resolved 2026-11-08 by the architecture (now spine of 2026-11-13, AD-5):* a curated core list, with selected Norwegian ESCO labels as backup, stored as versioned data. Helene's nursing terms seed the list. The FR-5b decision was taken on 17 November (Open question 2): the vocabulary stays as the code-only fallback and as the check on AI-proposed Keywords, and its contents are tuned against the Answer keys in Epic 2. *Owner:* Helene.
+5. **AI access for the Examiner.** *Closed as delivered, 2026-12-05:* not put to the lecturer (the product owner added no question to the lecturer). The Examiner runs the README in Test mode with no key; the README also describes how to run with a key of one's own (an OpenRouter key). The Hosted version has no AI (D23).
+6. **Keyword vocabulary.** Where do the Keywords and aliases come from: for example, the Norwegian skill labels in ESCO (the EU's classification of skills and occupations), a custom list, or both? The vocabulary must cover job ads from any field, not only technology (FR-5). *Direction resolved 2026-11-08 by the architecture (now spine of 2026-11-13, AD-5), delivered as the curated list only:* the ESCO backup was not built, and the vocabulary is `data/vocabulary/nb.json`, stored as versioned data. Helene's nursing terms seed the list. The FR-5b decision was taken on 17 November (Open question 2): the vocabulary stays as the code-only fallback and as the check on AI-proposed Keywords, and its contents are tuned against the Answer keys in Epic 2. *Owner:* Helene.
 7. **UX updates.** *Resolved 2026-11-08:* EXPERIENCE.md, DESIGN.md and the mockups were updated to match §11 (addendum §4), so the UX and the PRD point to the same v1 items, as the lecturer asked. The UX of 2026-11-09 («Signal, varm») replaced them and is built on this PRD.
-8. **Mocked AI in tests.** Is mocking the AI in automated tests acceptable, with the manual checklist (§9.2) covering the quality of AI-written text? *Owner:* Helene, to ask the lecturer.
+8. **Mocked AI in tests.** *Closed as delivered, 2026-12-05:* not put to the lecturer (the product owner added no question to the lecturer). The automated tests use the cached and mock adapters and never call a paid AI (AD-3), and the manual checklist (§9.2) covers the quality of AI-written text.
 
 ## 14. Assumptions index
 
@@ -920,4 +940,4 @@ Helene settled every assumption on 2026-11-08: numbers 1, 7 and 12 changed as sh
 | 12 | Testing uses fictional CVs only until Open question 4 is answered | §8.1 | Confirmed as a rule; Open question 4 closed |
 | 13 | QA records kept in `docs/qa/`; copy threshold of 8 words | §9.2 | Confirmed |
 | 14 | Usefulness threshold of 70 % | SM-5 | Confirmed |
-| 15 | On Vercel, the functions and the database run in an EU region under Vercel's data processing agreement, on the free Hobby plan and a free database tier | FR-30 | Confirmed |
+| 15 | On Vercel, the functions and the database run in an EU region under Vercel's data processing agreement, on the free Hobby plan and a free database tier | FR-30 | Confirmed on 2026-11-08; **not borne out on 2026-11-15:** Vercel's agreement names the Enterprise and Pro plans, not Hobby, so the Hosted version is a skeleton with no Student data (D23). The EU regions hold: functions in Frankfurt, database in Ireland |
