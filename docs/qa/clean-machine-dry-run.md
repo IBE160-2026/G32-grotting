@@ -99,4 +99,4 @@ It is not the dry run: nobody follows the README; Docker is already installed on
 
 ## Known limitation before the first run
 
-The local Docker test has failed on the developer's machine for lack of memory, with no failing assertion (stories 6.3, 6.6 and 6.7, and the first run above). Vitest now runs at most four workers, and one run after that passed (above). If tests time out or workers are killed in a dry run, write down the memory Docker has and the output; it is not a pass.
+The local Docker test has failed on the developer's machine for lack of memory, with no failing assertion (stories 6.3, 6.6 and 6.7, and the first run above). Vitest now runs at most four workers (`vitest.config.ts`, added in Story 7.3), and one run after that passed (above). Helene confirmed on 2026-12-05 that the limit of four workers stays (Epic 6 retrospective, action item 27); more memory for Docker Desktop is not the chosen route. If tests time out or workers are killed in a dry run, write down the memory Docker has and the output; it is not a pass.

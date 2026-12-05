@@ -128,3 +128,10 @@
 ## Deferred from: code review of spec-3-12-freeze-the-hosted-version-and-pass-the-core-flow-checkpoint (2026-11-21)
 
 - The SM-2 target in the PRD says «on every Fixture … equal the Answer key exactly» and then excepts the held-out Fixture; the PRD checkpoint bullet for SM-1 (l. 226-227) was not reworded as SM-2's was; the `epics.md` Story 3.12 AC has a broken sentence («SM-2 passes; (both are worded …); and the wrong-input tour»). Deferred: the fix edits the PRD and `epics.md`, and Helene already has the SM-2 wording open in `.logs/helise-26/issues.md`.
+
+## Story 7.5 (2026-12-05): notes on earlier entries
+
+- The 3.12 review entry above (SM-2, SM-1 and the epics sentence): the `epics.md` Story 3.12 sentence is fixed and SM-2 reads «on every Fixture except the held-out one». The SM-1 checkpoint bullet in PRD §5.2 now says the score is judged against the Answer key for the code-only list only (D25). What stays open is that SM-1 asks for a live walk-through of every Fixture; the live walk-through was made at API level for one Fixture (listed under «Open at delivery» in PRD §11).
+- The entries on «the AI provider» in the singular (3.3b, 3.3d): PRD FR-24 now says «the named companies» (OpenRouter and the model's host). PRD §8.1 and Open question 3 still say the hosts' data handling is not verified, because `docs/qa/ai-provider-terms.md` still lists the hosts' terms as to do while `docs/qa/ai-notice-manual-checks.md` row 1 says Helene read them on 2026-11-21. The two records disagree and are not edited here.
+- The entries on short relative imports and on the `core` allow-lists (1.1, 2.4): unchanged by this story; the spine's «As built» keeps the two `studentIdRef` imports as the only relative imports into another slice.
+- The `server-only` and `checkTone` differences from Story 7.4: settled by rewriting the rules in AD-1 and AD-14 of the spine, not by changing the code (the documents follow the code).

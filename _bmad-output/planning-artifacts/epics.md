@@ -55,14 +55,14 @@ Requirement IDs are the PRD's own (FR-1 to FR-31, FR-5b, NFR-1 to NFR-11) and ar
 
 **§6.6 Accounts, Profile and History (S6)**
 
-- FR-18: The Student registers with name, email and password (at least 8 characters; each email once), logs in with email and password, and logs out with one click. A session ends after 30 minutes without activity, with a warning 2 minutes before and a one-click continue. Expiry sends the Student to «Logg inn» with «Økten din er avsluttet. Logg inn igjen for å fortsette.», and the pasted Job ad and unsaved CV corrections are kept. After S6, Søknad and the other Student pages require login. On the Hosted version, registration requires the Access code.
+- FR-18: The Student registers with name, email and password (at least 8 characters; each email once), logs in with email and password, and logs out with one click. A session ends after 30 minutes without activity, with a warning 2 minutes before and a one-click continue. Expiry sends the Student to «Logg inn» with «Økten din er avsluttet. Logg inn igjen for å fortsette.», and the pasted Job ad and unsaved CV corrections are kept. After S6, Søknad and the other Student pages require login. On the Hosted version, registration requires the Access code (as built: built and unit-tested only, because accounts are off on Hosted, D23).
 - FR-19: Every stored record belongs to one Student. A Student can never read or list another Student's Profile or Applications, including by guessing URLs or IDs; such requests get "not found".
 - FR-20: The Profile holds the name and the current CV text; a new upload or paste replaces the old text. A new Application uses the Profile's CV text by default; if there is none, Søknad asks for it first.
 - FR-21: An Application is saved automatically once its Match score exists, and the AI sections are added when they arrive. It holds job title, employer, date, Job ad text, score and keyword lists, Gaps and suggestions, and the latest Letter. Historikk lists Applications newest first, 20 per page, each row showing "job title – employer", date and score badge with Verdict text. ~~Hjem shows the 3 most recent.~~ *Product owner, 2026-11-14: the UX version wins; Hjem has no recent-entries list (EXPERIENCE.md, IA). Applied to PRD FR-21 on 2026-11-14 (PRD memlog U23).* Reopening shows the Reflection Note and Letter read-only, with copy and download. No search, delete or rename. Empty state: «Ingen søknader ennå. Start med din første stillingsannonse.». Konto shows email, logout and a short note on storage and deletion; no password change or self-service deletion.
 
 **§6.7 Encrypted storage (S7)**
 
-- FR-22: Name, CV text, Job ad text, job title, employer, keyword lists, Evidence, Gaps, suggestions and Letter are encrypted in the database. Only the email, dates and Match scores stay in plain text. The key is a secret (NFR-7). A direct look at the database shows none of the encrypted fields in plain text. Passwords are stored only as salted, deliberately slow hashes. The trust line «CV-en din og dokumentene som lages, lagres kryptert.» is shown only once this FR is implemented.
+- FR-22: Name, CV text, Job ad text, job title, employer, the keyword list of each Application (the `analysis` column), Evidence, Gaps, suggestions and Letter are encrypted in the database. The shared hash-keyed `keyword_lists` table is plain by design: no Student id, only words found in the ad (product owner, 2026-11-30). Only the email, dates, Match scores and technical values such as ids and counters stay in plain text. The key is a secret (NFR-7). A direct look at the database shows none of the encrypted fields in plain text. Passwords are stored only as salted, deliberately slow hashes. The trust line «CV-en din og dokumentene som lages, lagres kryptert.» is shown only once this FR is implemented.
 - FR-23: Uploaded files are discarded after extraction; only the confirmed CV text is stored. AI prompts and responses are never logged; logs hold only metadata (time, token counts, errors). All stored Student data is deleted when the course ends (a README developer task), and the Hosted version and its database are taken down after grading.
 
 **§6.8 AI safeguards (built with S3)**
@@ -79,8 +79,8 @@ Requirement IDs are the PRD's own (FR-1 to FR-31, FR-5b, NFR-1 to NFR-11) and ar
 
 **§6.10 Hosted version (set up in step 1)**
 
-- FR-30: The app is deployed to Vercel over HTTPS at a stable URL named in the README and the submission. It uses live AI with the Daily cap and the provider's spending limit. Functions and database run in an EU region, covered by Vercel's DPA, on the free Hobby plan and a free database tier. Secrets per NFR-7. First deployed early and redeployed as stories merge.
-- FR-31: Only people with the Access code can use the Hosted version: requested once per browser session before S6, and at registration after S6. The code is random and at least 16 characters, and it is handed over with the submission, never committed.
+- FR-30: The app is deployed to Vercel over HTTPS at a stable URL named in the README and the submission. It uses live AI with the Daily cap and the provider's spending limit. Functions and database run in an EU region, covered by Vercel's DPA, on the free Hobby plan and a free database tier. Secrets per NFR-7. First deployed early and redeployed as stories merge. **As built (D23):** a frozen skeleton (Access code gate and app shell, no AI, accounts off, no Student data); functions in Frankfurt, database in Ireland; Vercel's DPA names Enterprise and Pro, not Hobby; `main` deploys nothing since 2026-11-19; the README run is the delivery.
+- FR-31: Only people with the Access code can use the Hosted version: requested once per browser session before S6, and at registration after S6. The code is random and at least 16 characters, and it is handed over with the submission, never committed. **As built (D23):** the code is asked for once per browser session; registration with the code is built and unit-tested only, because accounts are off on Hosted.
 
 ### NonFunctional Requirements
 
@@ -113,19 +113,19 @@ Requirement IDs are the PRD's own (FR-1 to FR-31, FR-5b, NFR-1 to NFR-11) and ar
 **Module structure and boundaries (AD-1, AD-2)**
 - Slices: `cv`, `keywords`, `match`, `letter`, `gaps`, `integrity`, `ai`, `application`, `identity`, `profile`; shared kernel `src/shared/{core,server,ui}`. A layer exists only once it has code.
 - Public entry points only: `index.ts` (server API, `import 'server-only'`), `contracts.ts` (zod, isomorphic), `ui/index.ts`, and `core/index.ts` only for `keywords` and `integrity`.
-- Allowed server imports: application → letter, gaps, match, profile, identity, keywords, cv; letter, gaps, keywords → ai; match → keywords; profile → identity. `keywords/core` imports only `shared/core`; `integrity/core` imports only `keywords/core` and `shared/core`. Enforced by Biome `noRestrictedImports`.
+- Allowed server imports: application → letter, gaps, match, profile, identity, keywords, cv; letter, gaps, keywords → ai; match → keywords; profile → identity. (As built, the routes compose `letter`, `gaps`, `identity`, `profile` and `cv`; `application` imports `match` and `keywords` and only the `contracts.ts` of `letter` and `gaps`; `identity` imports `profile` and `ai`. The redrawn diagram is in the spine, Design Paradigm.) `keywords/core` imports only `shared/core`; `integrity/core` imports only `keywords/core` and `shared/core`. Enforced by Biome `noRestrictedImports`.
 - `core/` is pure: no I/O, `process.env`, `Date.now()`, `Math.random()` or `crypto.randomUUID()`; time and ids come in as parameters.
-- Every `index.ts` and `server/` file starts with `import 'server-only'` (except `server/schema.ts` and `shared/server/crypto.ts`). Vitest aliases `server-only` to an empty module; scripts run with `tsx --conditions=react-server`.
-- One Next.js app on Node; only companion is Postgres. Clients read and write only through JSON route handlers via `src/shared/ui/api-client.ts`. No Server Actions. Pages are server components; Søknad, Profil and Historikk are client components.
+- Every `index.ts` and `server/` file starts with `import 'server-only'` (as built, with exceptions listed in AD-1 of the spine: the `schema.ts` files, `match/index.ts`, the files that scripts load without the `react-server` condition, and some other `server/` files reached only through an `index.ts`). Vitest aliases `server-only` to an empty module; scripts run with `tsx --conditions=react-server`.
+- One Next.js app on Node; only companion is Postgres. Clients read and write only through JSON route handlers via `src/shared/ui/api-client.ts`. No Server Actions. Pages are server components; Søknad, Profil, Historikk, Saved Application, Registrer deg, Logg inn and Tilgangskode have client components.
 
 **Config, run modes and feature flags (AD-3, AD-4)**
 - `src/shared/server/config.ts`: lazy memoised zod parse of the environment; the only reader of `process.env` and `SECRETS_FILE`. No `NEXT_PUBLIC_` variables; route files read config only inside handlers; `next.config.ts` reads no environment.
 - Adapters chosen by config: `config.ai.adapter` = `live` | `cached` | `mock`; `config.testMode`; `config.db` from the `DATABASE_URL` scheme (`postgres` or `pglite://memory` for tests). No AI key or `TEST_MODE=true` gives Test mode with `cached`.
 - Test-run guards (`config.isTestRun`): ignore `SECRETS_FILE`, treat any AI key as absent, throw on `postgres`, AI factory throws on `live`.
-- Hosted detection: `VERCEL=1` without `APP_ENV=hosted` is a startup error; on Hosted, startup fails without `ACCESS_CODE` (≥ 16 chars) and `DATABASE_URL`, the AI key once `AI_PROVIDER` is set, and `ENCRYPTION_KEY` once accounts are on. `TEST_MODE=true` with `APP_ENV=hosted` is a startup error. Before S3, Hosted runs with the AI sections unavailable.
+- Hosted detection: `VERCEL=1` without `APP_ENV=hosted` is a startup error; on Hosted, startup fails without `ACCESS_CODE` (≥ 16 chars) and `DATABASE_URL`, the AI key once `AI_PROVIDER` is set, and `ENCRYPTION_KEY` once accounts are on (as built: `AI_PROVIDER` needs `AI_API_KEY` and `AI_MODEL`, and either of those without `AI_PROVIDER` is an error). `TEST_MODE=true` with `APP_ENV=hosted` is a startup error. Hosted is the frozen skeleton with no AI (D23): with no `AI_*` setting it runs on Cached responses (`testMode` is on because no AI key is set; `TEST_MODE=true` is the environment flag that Hosted refuses).
 - `RunMode { testMode, hosted, features: { accounts, gaps, rewording, keywordFallback }, aiNotice: { version, providerName, retentionDays } }` is sent from the root layout (after `await connection()`) into one client context.
-- Feature flags `FEATURE_ACCOUNTS` (S6 + S7), `FEATURE_GAPS` (S4), `FEATURE_REWORDING` (S5), `FEATURE_KEYWORD_FALLBACK` (FR-5b). Defaults live only in `config.ts` (`FEATURE_DEFAULTS`); a flag is off until the last story of its epic switches its default on. `compose.yaml`, `.env.example` and the README never set `FEATURE_*`. A cut means the flag stays off. Code checks flags only through `config.features` or `RunMode.features`.
-- `aiNotice.version` changes whenever the provider, retention period or `keywordFallback` changes.
+- Feature flags `FEATURE_ACCOUNTS` (S6 + S7), `FEATURE_GAPS` (S4), `FEATURE_REWORDING` (S5), `FEATURE_KEYWORD_FALLBACK` (FR-5b). Defaults live only in `config.ts` (`FEATURE_DEFAULTS`); a flag is off until the last story of its epic switches its default on (as built all four are on; on Hosted `gaps`, `rewording` and `keywordFallback` are always off, and `accounts` defaults to off, D23). `compose.yaml`, `.env.example` and the README never set `FEATURE_*`. A cut means the flag stays off. Code checks flags only through `config.features` or `RunMode.features`.
+- `aiNotice.version` changes whenever the provider, retention period or `keywordFallback` changes (as built `notice-<n>:<provider>:<retentionDays or unknown>:<fallback or no-fallback>`; the `notice-<n>` prefix is raised by hand when the notice text changes, `notice-4` now).
 
 **Keyword engine (AD-5)**
 - `keywords/core` owns the only `normalise`/`stem` pipeline (case, æøå, hyphens and spaces, a suffix pre-step for noun forms Snowball misses, then Snowball Norwegian from `@orama/stemmers/norwegian`), pinned early in Epic 2 by a table test of forms; plus compound and alias rules, `extractKeywords(adText, vocabulary)` and `findKeyword(text, keyword)`. Synchronous and pure; nothing else stems or compares words.
@@ -150,7 +150,7 @@ Requirement IDs are the PRD's own (FR-1 to FR-31, FR-5b, NFR-1 to NFR-11) and ar
 - Sign-off: exactly one `{{SIGNATUR}}` token per stored Letter; the name is never sent to the AI. `letter/core` `renderLetter(text, name | null)` and `letterFileName(meta, name | null)` serve screen, copy and .docx; placeholder «[Navnet ditt]». The .docx is built in the browser.
 
 **Persistence (AD-9, AD-10)**
-- Drizzle ORM on Postgres 17 everywhere: local `db` container, Supabase Free in Frankfurt on Hosted (session pooler port 5432, `{ max: 1, idle_timeout: 20 }`), PGlite in memory for tests (one instance per process, migrated on first open; `seedTestUser` under `E2E=1`).
+- Drizzle ORM on Postgres 17 everywhere: local `db` container, Supabase Free on Hosted (built in Ireland, `eu-west-1`, not Frankfurt; functions in `fra1`; session pooler port 5432, `{ max: 1, idle_timeout: 20 }`), PGlite in memory for tests (one instance per process, migrated on first open; `seedTestUser` under `E2E=1`).
 - Each table is defined in its owning slice's `server/schema.ts`; `student_id` is `uuid NOT NULL REFERENCES students(id) ON DELETE CASCADE`.
 - One drizzle-kit history in `drizzle/`, generated only on a branch rebased on `main` just before merge. `scripts/migrate.ts` is the only way migrations are applied (setup, Vercel build, CI). CI runs `drizzle-kit check` and a from-zero migration on PGlite.
 - Query builder with `.returning()`; raw SQL only through `db.ts` helpers; aggregates cast (`count(*)::int`).
@@ -174,10 +174,10 @@ Requirement IDs are the PRD's own (FR-1 to FR-31, FR-5b, NFR-1 to NFR-11) and ar
 - Every AI request goes through `ai/server` `runAi(request, ctx)`; slices pass `buildPrompt(sentCvText)`, never a finished prompt. Steps: lookup key from unstripped inputs → notice version check (skipped in Test mode) → atomic Daily-cap reservation on `ai_usage` (scope `studentId ?? 'installation'`, Oslo day, no refund; skipped in Test mode) → `stripContactDetails` → prompt and adapter with 90 s abort and SDK retries 0 → exactly one content-free `LogEvent`. Returns `AiOutput<T>` plus `sentCvText`.
 - `log()` in `shared/server/log.ts` takes only the `LogEvent` union; Biome `noConsole` is an error elsewhere. Every route handler is wrapped in `shared/server/handle()`, which logs only `{ code, errorName, route }`.
 - `integrity/core` holds `checkLetter`, `checkCitation`, `checkSuggestion`, `checkTone`, `cvEntries(text)`, and the code lists (Upgrade words, anecdote markers, motivation phrases). It takes structural inputs and imports neither `letter` nor `gaps`. `checkCitation` is a substring test on `canonVerbatim` text against `sentCvText`; other checks compare words through `keywords/core`.
-- `gaps/server` order: exactly one Gap per Missing keyword (extra AI items dropped, skipped ones become template Real gaps) → FR-15 → FR-17 → when `features.rewording` is off, every suggestion is `null` and FR-17 is skipped. Downgrades and discards logged as counts only. `checkTone` runs only in tests and `scripts/qa-compare.ts`.
+- `gaps/server` order: exactly one Gap per Missing keyword (extra AI items dropped, skipped ones become template Real gaps) → FR-15 → FR-17 → when `features.rewording` is off, every suggestion is `null` and FR-17 is skipped. Downgrades and discards logged as counts only. `checkTone` runs only in the automated tests (as built it is not called by `scripts/qa-compare.ts`; AD-14 of the spine says so).
 
 **Fixtures and Cached responses (AD-15)**
-- `data/fixtures/<id>/`: `cv.txt`, `cv.pdf` where it exists, `ad.txt`, `meta.json`, `answer-key.json`, `cached/` (`letter-formell.json`, `letter-personlig.json`, `letter-direkte.json`, `gaps.json`, plus `keywords.json`, because FR-5b applies).
+- `data/fixtures/<id>/`: `cv.txt`, `cv.pdf` where it exists, `ad.txt`, `meta.json`, `answer-key.json`, `cached/` (`gaps.json` and `keywords.json` for every Fixture, because FR-5b applies; `letter-formell.json`, `letter-personlig.json` and `letter-direkte.json` for the Example pair only, as built).
 - Cached files hold exactly `AiOutput<T>` (raw adapter output before guards), written only by `scripts/record-cached.ts`. Planted bad outputs live in `data/fixtures/_planted/`, read only by tests and never traced.
 - Runtime reads of `data/` only through `shared/server/data-files.ts`; `next.config.ts` `outputFileTracingIncludes` covers vocabulary and the Example pair folder.
 - `cv.txt` is generated by a script from `unpdf` extraction of `cv.pdf` where one exists.
@@ -196,10 +196,10 @@ Requirement IDs are the PRD's own (FR-1 to FR-31, FR-5b, NFR-1 to NFR-11) and ar
 - One multi-stage `Dockerfile` on `node:26.13.1-trixie-slim`: `deps`, `build` (no environment), `app` (chown, keeps `node_modules`, `/data` owned by `node`, `NODE_ENV=production`), `test` (Playwright Chromium with deps). No `output: 'standalone'`.
 - README commands: `docker compose up --build`, `docker compose run --rm --build test`, `docker compose down -v`. No shell scripts; all scripts are TypeScript run with `tsx`. `.dockerignore` excludes `node_modules`, `.next`, `.data`, `.env*`, `.git`.
 - Developer loop: `docker compose up db` + `npm run dev` (`predev` runs setup); config defaults the local `DATABASE_URL` and `SECRETS_FILE`.
-- Vercel: `vercel.json` `{ "framework": "nextjs", "git": { "deploymentEnabled": { "**": false, "main": true } } }`, Production from `main` only, region `fra1`, Node 26; build runs `db:migrate` then `next build`. `DATABASE_URL` set only for Production. Never add a `Dockerfile.vercel`.
-- GitHub Actions CI: build `app` and `test` with a gha cache, run tests, `db:check`, `up -d --wait app` then `scripts/smoke.mjs` (`/api/health`, plus seeded login once S6 lands), `down -v`. Protected `main`, merged by pull request when CI is green. `keep-alive.yml` calls `/api/health` twice daily.
+- Vercel: `vercel.json` `{ "framework": "nextjs", "git": { "deploymentEnabled": { "**": false, "main": true } } }`, Production from `main` only, region `fra1`, Node 26 (**as built: `main` is `false` since 2026-11-19, D23; nothing deploys automatically**); build runs `db:migrate` then `next build`. `DATABASE_URL` set only for Production. Never add a `Dockerfile.vercel`.
+- GitHub Actions CI: build `app` and `test` (as built with `docker/bake-action`) with a gha cache, run tests, `db:check`, `up -d --wait app` then `scripts/smoke.mjs` (`/api/health`, plus seeded login once S6 lands), `down -v`. Merged by pull request when CI is green (as built a convention, not a GitHub rule: `docs/qa/branch-protection.md`). `keep-alive.yml` calls `/api/health` twice daily.
 - `GET /api/health` runs `SELECT 1` and returns `{ hosted }`.
-- Operations: cut 0 = set `main` to `false` in `deploymentEnabled`; provider spending limit set when the key is created; delete Vercel and Supabase projects at course end; DPA records for Vercel Hobby and Supabase Free go in `docs/qa/` in the setup story (week 46).
+- Operations: cut 0 = set `main` to `false` in `deploymentEnabled`; provider spending limit set when the key is created; delete Vercel and Supabase projects at course end; DPA records for Vercel Hobby and Supabase Free go in `docs/qa/` in the setup story (week 46). **As built:** cut 0 was taken on 2026-11-19; the DPA records are in `docs/qa/hosted-deployment.md` §1.
 
 **Conventions**
 - English identifiers from the PRD Glossary (`Keyword`, `MatchedKeyword`, `Gap`, `Letter`, `Tone`, `Application`, `Profile`, `Student`); kebab-case files; UUID v4 ids; `timestamptz` UTC with the Oslo day from `shared/core/time`; SHA-256 hex; camelCase JSON, snake_case columns; CRLF→LF where text enters.
@@ -209,17 +209,17 @@ Requirement IDs are the PRD's own (FR-1 to FR-31, FR-5b, NFR-1 to NFR-11) and ar
 - One branch per story, `story/<epic>.<story>-<slug>`; commits and PRs cite story and FR IDs.
 
 **Deferred decisions with dates**
-- AI provider and model: bake-off at the start of S3 (18 Nov) between `@ai-sdk/anthropic` and `@ai-sdk/openai`, after a DPF check; uses a rough Gap prompt that S4 replaces; losing package removed afterwards.
+- AI provider and model: bake-off at the start of S3 (18 Nov) between `@ai-sdk/anthropic` and `@ai-sdk/openai`, after a DPF check; uses a rough Gap prompt that S4 replaces; losing package removed afterwards. **As built:** OpenRouter was added (Stories 3.3b to 3.3d, not listed as stories) and won with `anthropic/claude-sonnet-5.5`; only `@openrouter/ai-sdk-provider` stays, and `AI_PROVIDER` accepts only `openrouter`.
 - FR-5b on or off: decided 17 Nov 2026, against SM-2 on every Fixture plus a held-out one. Outcome: FR-5b applies (`docs/qa/fr-5b-decision.md`).
 - Vocabulary contents: tuned against the Answer keys in Epic 2.
-- Login rate limiting: only if an Epic 6 story needs it.
+- Login rate limiting: only if an Epic 6 story needs it. **As built:** not built; no story needed it.
 
 **Process and QA evidence (PRD §9, addendum §6)**
 - Every FR or NFR with a Manual Verify line gets a row in `docs/qa/` (procedure, timing, dated pass/fail), written with the story that implements it. Minimum record if time is short: PRD §5.1.
 - §9.2 manual checklist (L1–L8, G1–G5, R1–R3) on live Fixture runs: first run as soon as S5 works; 3 live runs per Fixture for the final prompt version; outputs committed to `docs/qa/`; `scripts/qa-compare.ts` helps with G2 and G4.
 - §9.3 manual UX checks: keyboard-only UJ-1, real phone once, axe and contrast on every screen, wrong-input tour, language check, UJ-1 on Hosted.
 - `docs/qa/` also holds the AI-steering index, bugs found in AI-generated code, and screenshots or a recording of one live run.
-- Decision points: core-flow checkpoint 24 Nov (tests for FR-1–FR-12 and FR-24–FR-28 pass, SM-1 for the Example pair in Test mode and one live Fixture, SM-2, wrong-input tour; SM-1 and SM-2 are judged against the Answer key for the code-only list only, D25); 3 Dec (tests for FR-13–FR-17 pass, one live Fixture run without G2 or R1 failures).
+- Decision points: core-flow checkpoint 24 Nov (tests for FR-1–FR-12 and FR-24–FR-28 pass, SM-1 for the Example pair in Test mode and one live Fixture, SM-2, wrong-input tour; SM-1 and SM-2 are judged against the Answer key for the code-only list only, D25); 3 Dec (tests for FR-13–FR-17 pass, one live Fixture run without G2 or R1 failures). As built: the 24 Nov checkpoint was recorded on 2026-11-20; the 3 Dec decision was taken on 2026-11-30 with one accepted R1 failure and no cut (PRD §11, D27).
 
 ### UX Design Requirements
 
@@ -227,7 +227,7 @@ Requirement IDs are the PRD's own (FR-1 to FR-31, FR-5b, NFR-1 to NFR-11) and ar
 
 - UX-DR1: Map every DESIGN.md token to Tailwind v4 `@theme` variables in `src/app/globals.css`: the colour set (grounds, ink and lines, code family moss/rust/amber/sand, state colours), the spacing scale and named spacing tokens, the typography roles (with `-mobile` variants, sizes in `rem`), and `rounded` = 0. One dark theme with `color-scheme: dark`; no light variant or toggle. Page container capped at 1256 px on `board`.
 - UX-DR2: Load Schibsted Grotesk (400–800), DM Mono (400, 500) and Archivo (125 % width, `wdth` axis) through `next/font/google`. Caps and code roles are uppercased by CSS from sentence-case source. Tabular numerals in score, formula and counters.
-- UX-DR3: A custom `max-640` Tailwind variant (`@media (max-width: 640px)`) drives the mobile layout; a container query on the app bar collapses the logged-in nav when it doesn't fit. No horizontal scroll down to 320 px; headings and body use `overflow-wrap: break-word` and `hyphens: auto`, mono strings `overflow-wrap: anywhere`. Every height is a `min-height`; no text container uses `overflow: hidden` or ellipsis.
+- UX-DR3: A custom `max-640` Tailwind variant (`@media (max-width: 640px)`) drives the mobile layout; a container query on the app bar was planned to collapse the logged-in nav when it doesn't fit (as built there is no container query: the nav wraps above 640 px and collapses behind «Meny» only at ≤ 640 px). No horizontal scroll down to 320 px; headings and body use `overflow-wrap: break-word` and `hyphens: auto`, mono strings `overflow-wrap: anywhere`. Every height is a `min-height`; no text container uses `overflow: hidden` or ellipsis.
 - UX-DR4: All UI strings live in `src/shared/ui/messages.nb.ts`, sourced from the EXPERIENCE.md Key strings table, following the voice rules (Norwegian formats, sjevroner, «samsvar» not «poengsum», hedging).
 
 **Shared UI components (built once in `src/shared/ui`, reused by every slice)**
@@ -257,11 +257,11 @@ Requirement IDs are the PRD's own (FR-1 to FR-31, FR-5b, NFR-1 to NFR-11) and ar
 - UX-DR24: Keyword entry: Matched (Keyword, found strip, Evidence quote, «Bevis · CV-linje N · annonsen avsnitt NN») and Missing (Keyword, missing strip, FR-8 template line, quoted ad line, «Fra annonsen · avsnitt NN», and «Se gapanalysen» in-page link to the Gap `h3` once S4 exists). Strips sit inside the `h3`.
 - UX-DR25: Tone choice: native radio group in a `fieldset` with legend «Tone i brevet», «Formell» preselected, whole option is the hit area, arrow keys within the group, inset focus ring, options stack at ≤ 640 px; labels «Formell – Høflig og saklig», «Personlig – Varm, med «jeg» i front», «Direkte – Kort, rett på sak».
 - UX-DR26: CV disclosure (after S6): native `<details>`, collapsed by default with character count and Profile save date, opened shows read-only text with a link to Profil. Before S6 the same slot holds the file picker, editable CV text and «Bekreft CV-teksten», collapsing to «CV-tekst bekreftet · 3 412 tegn»; any edit requires confirming again.
-- UX-DR27: Gap entry (one per Missing keyword in list order; «Omformulerbart gap» / «Reelt gap» strip; FR-14 order; downgraded or skipped Gaps render as the Real-gap template only), Suggestion box (lift box headed «Omformuleringsforslag» with small «Kopier», then the fixed hedge line; replaced by the discard line if FR-17 discards) and No-copy note (dashed outline, «Ingen tekst å kopiere. Vi skriver ikke tekst for det CV-en ikke viser.», always on a Real gap).
+- UX-DR27: Gap entry (one per Missing keyword in list order; «Omformulerbart gap» / «Reelt gap» strip; FR-14 order; downgraded or skipped Gaps render as the Real-gap template only), Suggestion box (lift box headed «Omformuleringsforslag» with small «Kopier», then the fixed hedge line; replaced by the discard line if FR-17 discards) and No-copy note («Ingen tekst å kopiere. Vi skriver ikke tekst for det CV-en ikke viser.», shown on a Real gap the AI explained, and not on a template Real gap; as built plain hint text).
 - UX-DR28: Letter view: `<article aria-labelledby="letter-h2" aria-describedby="letter-ai-label">`, read-only (never textarea or `contenteditable`), lift background, 72ch measure; action stack «Kopier» (primary), «Last ned (.docx)», «Lag nytt utkast» (fresh result only) and the hint; actions full width under the Letter at ≤ 640 px. Used on the fresh result and the Saved Application.
 - UX-DR29: Letter flag: warning list (alert treatment) between the AI label and the Letter, one line per flagged word (Unsupported claim and Upgrade-word strings); each flagged word underlined with a dashed rust line and linked to its warning; nothing removed automatically; re-checked after «Lag nytt utkast» and a Gaps retry.
 - UX-DR30: Progress line (outlined box, amber pulse trace that animates at most 5 s then holds, static under reduced motion; plain text with no live role; wording per build variant) and AI placeholder (one slot per AI section in the current variant; real `h2` present from the start and never removed; «Skrives» outline strip; ruled lines; `aria-busy="true"` until resolved; each slot resolves on its own).
-- UX-DR31: Catalogue register (Historikk): `<table>` with hidden caption on laptop and an `<ol>` at ≤ 640 px, swapped by the media query with `display: none`; columns number, job title link (`th scope="row"`), employer, date, score sentence with verdict strip, actions («Åpne JA-002», «Kopier brevet til JA-002», «Last ned JA-002 (.docx)»); `<nav aria-label="Sider">` pagination with «Forrige» absent on page 1 and «Neste» absent on the last page; the table may scroll inside its own container, never the page.
+- UX-DR31: Catalogue register (Historikk): `<table>` with hidden caption on laptop and an `<ol>` at ≤ 640 px, swapped by the media query with `display: none`; columns number, job title link (`th scope="row"`), employer, date, score sentence with verdict strip, actions («Åpne JA-002», «Kopier brev for JA-002», «Last ned (.docx) for JA-002»; the visible text leads the accessible name); `<nav aria-label="Sider">` pagination with «Forrige» absent on page 1 and «Neste» absent on the last page; the table may scroll inside its own container, never the page.
 - UX-DR32: Empty state for Historikk: outlined ghost number «JA-001» and flat plot (`aria-hidden`), FR-21 sentence, «Den første søknaden du lager, får nummer JA-001.», primary «Lag skreddersydd søknad».
 
 **Surfaces, states and flows**
@@ -458,7 +458,7 @@ So that a missing setting never crashes the local run and a half-configured Host
 **Given** `config.ts`
 **When** any code needs a setting
 **Then** it reads it through the lazy, memoised, zod-parsed config, which is the only reader of `process.env` (reading `SECRETS_FILE` is added in Story 6.1, when the first local secret exists)
-**And** `FEATURE_DEFAULTS` has `accounts`, `gaps`, `rewording` and `keywordFallback` all off, read only through `config.features`
+**And** `FEATURE_DEFAULTS` has `accounts`, `gaps`, `rewording` and `keywordFallback` all off, read only through `config.features` (each was switched on by the last story of its epic; on Hosted the three AI flags are always off and `accounts` defaults to off)
 
 **Given** no AI key, or `TEST_MODE=true`
 **When** config is parsed
@@ -661,14 +661,14 @@ So that I can try JobAssistant without installing anything.
 
 **Acceptance Criteria:**
 
-**Given** a Supabase Free project in `eu-central-1`
+**Given** a Supabase Free project in `eu-central-1` (as built the project is in `eu-west-1`, Ireland, a deviation of 2026-11-15 that Supabase cannot undo; FR-30 asks only for an EU region)
 **When** it is set up
 **Then** the Data API is off, RLS is on with no policies, and `DATABASE_URL` points at the session pooler (port 5432) with `?sslmode=require`, opened with `{ max: 1, idle_timeout: 20 }`
 **And** `DATABASE_URL` is set only for Vercel's Production environment
 
 **Given** a Vercel Hobby project with functions in `fra1` on Node 26
 **When** `main` changes
-**Then** only `main` deploys to Production, as `vercel.json` sets (`"framework": "nextjs"`, `deploymentEnabled` true only for `main`), and the build runs `db:migrate` before `next build`
+**Then** only `main` deploys to Production, as `vercel.json` sets (`"framework": "nextjs"`, `deploymentEnabled` true only for `main`), and the build runs `db:migrate` before `next build` (**superseded by Story 3.12 and D23:** `main` is `false` since 2026-11-19, so nothing deploys automatically, and a deploy is started by hand in Vercel)
 
 **Given** Vercel's Production environment
 **When** the deployment starts
@@ -686,7 +686,7 @@ So that I can try JobAssistant without installing anything.
 
 **Given** `docs/qa/`
 **When** this story is merged
-**Then** it records whether Vercel's DPA covers Hobby and Supabase's covers Free (if either fails, the README run becomes the delivery and PRD §11 is updated)
+**Then** it records whether Vercel's DPA covers Hobby and Supabase's covers Free (if either fails, the README run becomes the delivery and PRD §11 is updated) (**as built:** Vercel's names Enterprise and Pro, not Hobby, so the README run became the delivery, D23; Supabase's makes no difference between plans; Helene's confirmation boxes in `docs/qa/hosted-deployment.md` are unticked)
 **And** it holds the FR-30 manual row, and the README names the Hosted URL
 
 ### Story 1.8: Read what JobAssistant does on Hjem
@@ -1270,6 +1270,7 @@ So that the provider is chosen on evidence about honesty, Norwegian quality, pri
 
 **Covers:** PRD Open question 3, §8.1, §8.2, NFR-8, AD-3 (live adapter), architecture Deferred (provider and model)
 **Code:** creates `src/modules/ai/server/adapters/live.ts` (Vercel AI SDK), `scripts/bake-off.ts` with rough Letter and Gap prompts written for it; removes the losing `@ai-sdk/*` package afterwards; `docs/qa/` and `docs/architecture.md` rows
+**As built:** the bake-off ran on 2026-11-18 between `anthropic/claude-sonnet-5.5` and `openai/gpt-5.6-terra` through OpenRouter (specs 3.3b, 3.3c and 3.3d, which have no stories here); Sonnet won, both `@ai-sdk/anthropic` and `@ai-sdk/openai` were removed, and `@openrouter/ai-sdk-provider` stays. The data handling of the hosts is not verified (PRD §13, OQ3).
 
 **Acceptance Criteria:**
 
@@ -1372,7 +1373,7 @@ So that I decide whether my CV text leaves the app.
 
 **Given** the notice
 **When** it renders
-**Then** its title is «Teksten din sendes til en KI-tjeneste», its body names the provider and says nothing is sent before acceptance, and it lists that the score is calculated locally, that email addresses and phone numbers are removed, that the provider doesn't train on the text and deletes it after the retention period, that sensitive information should be left out, and that the Student is asked only once
+**Then** its title is «Teksten din sendes til en KI-tjeneste», its body names the provider and says nothing is sent before acceptance (as built it names OpenRouter and the model's host, «Google (Vertex AI) eller Amazon (Bedrock)», and the line about asking once reads «for denne kontoen» with accounts on, version prefix `notice-4`), and it lists that the score is calculated locally, that email addresses and phone numbers are removed, that the provider doesn't train on the text and deletes it after the retention period, that sensitive information should be left out, and that the Student is asked only once
 
 **Given** «Godta og fortsett»
 **When** it is pressed
@@ -1586,12 +1587,12 @@ So that the build order's checkpoint is met before work starts on S4, and the Ho
 
 **Given** the checkpoint on 24 Nov
 **When** it is assessed on the local app (Docker run, Helene's live key in `.env` for the live Fixture)
-**Then** `docs/qa/` records, with the date: the automated tests for FR-1 to FR-12 and FR-24 to FR-28 pass; SM-1 passes for the Example pair in Test mode and for at least one live Fixture; SM-2 passes; (both are worded for the code-only list: the Answer key is the oracle for the code engine only, D25, and a stored AI Keyword list is judged by the found-in-the-ad check); and the wrong-input tour (all 6 inputs, plus a double click and a refresh during phase 2) passes
+**Then** `docs/qa/` records, with the date: the automated tests for FR-1 to FR-12 and FR-24 to FR-28 pass; SM-1 passes for the Example pair in Test mode and for at least one live Fixture; SM-2 passes (both are worded for the code-only list: the Answer key is the oracle for the code engine only, D25, and a stored AI Keyword list is judged by the found-in-the-ad check); and the wrong-input tour (all 6 inputs, plus a double click and a refresh during phase 2) passes
 **And** UJ-1 (without accounts) is walked through once on a laptop and once on a real phone against the local app on the same network, and recorded (a human step: Helene)
 
 **Given** the checkpoint isn't passed
 **When** it is recorded
-**Then** S1–S3 are finished before anything else (cut 0 is already applied), and the decision is logged in PRD §11
+**Then** S1–S3 are finished before anything else (cut 0 is already applied), and the decision is logged in PRD §11 (as built the checkpoint was recorded on 2026-11-20, so this branch was not needed)
 
 ## Epic 4: Understand each gap honestly
 
@@ -1647,7 +1648,7 @@ So that the app never tells me I have experience my CV doesn't show.
 
 **Given** `cvEntries(text)` in `integrity/core`
 **When** it is given a CV text
-**Then** it returns the blocks of lines bounded by blank lines, and it is the only CV-entry splitter in the code
+**Then** it returns the blocks of lines bounded by blank lines, and it is the only CV-entry splitter in the code (as built, a CV text without blank lines is one entry; the bullet-and-heading boundary decided on 2026-11-21 was accepted as a limit and not built, PRD §11, D29)
 
 **Given** planted Cached responses
 **When** the FR-15 tests run
@@ -1885,7 +1886,7 @@ So that the 3 December decision rests on real evidence.
 **Given** the decision point on 3 December
 **When** it is assessed
 **Then** `docs/qa/` records whether the automated tests for FR-13 to FR-17 pass and one live Fixture run has no G2 or R1 failures
-**And** if not, 4–11 December is used to finish S4 and S5, S6 + S7 are dropped (cut 1), and the cut is logged in PRD §11
+**And** if not, 4–11 December is used to finish S4 and S5, S6 + S7 are dropped (cut 1), and the cut is logged in PRD §11 (**as built:** the decision was taken on 2026-11-30 with no G2 failure and one accepted R1 failure; S6 and S7 were already built, so there was no cut: PRD §11, D27)
 
 ## Epic 6: Come back to saved work, stored encrypted
 
@@ -2133,8 +2134,8 @@ So that I can find an earlier letter quickly.
 
 **Given** a Student with Applications
 **When** Historikk opens
-**Then** it shows «Historikk» and «JA-001–JA-002 · 2 søknader, nyeste først», then the register, newest first, 20 per page
-**And** each row shows the number, the job title as a link to the Saved Application, the employer, the date, the score sentence and its Verdict strip (so the two Verdicts never differ by colour alone), and «Åpne», «Kopier brev» and «Last ned (.docx)» with entry-specific accessible names
+**Then** it shows «Historikk» and «JA-001–JA-002 · 2 søknader, nyeste først» (one entry: «JA-001 · 1 søknad, nyeste først»), then the register, newest first, 20 per page
+**And** each row shows the number, the job title as a link to the Saved Application, the employer, the date, the score sentence and its Verdict strip (so the two Verdicts never differ by colour alone), and «Åpne», «Kopier brev» and «Last ned (.docx)» with entry-specific accessible names (as built «Åpne JA-002», «Kopier brev for JA-002», «Last ned (.docx) for JA-002»)
 
 **Given** a laptop width
 **When** the register renders
@@ -2175,7 +2176,7 @@ So that I can copy or download its Letter again.
 
 **Given** a section that was never generated
 **When** it renders
-**Then** it shows the notice «Ikke laget.», hidden when that feature is off
+**Then** it shows the notice «Ikke laget.», hidden when that feature is off (as built also hidden for Gapanalyse when the ad has no Missing keyword)
 
 **Given** a Letter saved without a matching check
 **When** it renders
@@ -2241,7 +2242,7 @@ So that the full v1 is what I grade.
 
 **Given** `FEATURE_DEFAULTS`
 **When** this story is merged
-**Then** `accounts` is on by default, and no `compose.yaml`, `.env.example` or README sets `FEATURE_ACCOUNTS`
+**Then** `accounts` is on by default, and no `compose.yaml`, `.env.example` or README sets `FEATURE_ACCOUNTS` (as built `parseConfig` gives accounts off on Hosted unless `FEATURE_ACCOUNTS` is set, and then `ENCRYPTION_KEY` is required, D23)
 
 **Given** two Students
 **When** the FR-19 test suite runs
@@ -2290,7 +2291,7 @@ So that I can see the app doesn't invent qualifications, and that its suggestion
 
 **Given** the results
 **When** they are summarised
-**Then** L2 and G2 have zero failures in all runs, every Integrity guard test passes, and SM-5 is at least 70 % across all Fixtures; any failure leads to a prompt fix and a new set of three runs
+**Then** L2 and G2 have zero failures in all runs, apart from the three L2 findings in the `letter-1` Letters that PRD §11 (D26) names and the product owner accepted on 2026-11-30 (nursing «Personlig»: «Før studiene jobbet jeg som pleieassistent»; Example pair «Personlig»: «i mange år som butikkmedarbeider»; accounting «Formell»: the Excel-report follow-up claim); every Integrity guard test passes, and SM-5 is at least 70 % across all Fixtures; any other failure, and any new L2 finding, leads to a prompt fix and a new set of three runs
 
 **Given** the final prompts
 **When** the Cached responses are re-recorded for the last time
@@ -2380,12 +2381,12 @@ So that I can trace every feature to a requirement and every change to a reason.
 
 **Given** each planning document
 **When** it is checked against the delivered app
-**Then** every assumption and open question is closed or resolved, every cut and the FR-5b outcome are logged in PRD §11 with the criteria they leave undelivered, and each change is committed with a message naming the changed IDs
+**Then** every assumption and open question is closed or resolved, every cut and the FR-5b outcome are logged in PRD §11 with the criteria they leave undelivered, and each change is committed with a message naming the changed IDs (as built: cut 0 only, D23; FR-5b, D24; the accepted limits D26 to D29; what is still open is listed under «Open at delivery» in PRD §11)
 
 **Given** `docs/qa/`
 **When** the evidence is completed
 **Then** it holds the index of AI-steering examples linked to session logs and commits, the bugs found in AI-generated code and how each was fixed, and screenshots or a short recording of one live run
 
 **Given** the final commit on `main`
-**When** it deploys
-**Then** the Hosted version (the frozen skeleton, D23) answers at its URL, the Access code is ready to hand over with the submission (never committed), and the keep-alive job keeps the database awake through grading
+**When** it is pushed
+**Then** nothing is deployed (D23: `main` is `false` in `vercel.json`), the Hosted version (the frozen skeleton) still answers at its URL (`/` redirects to `/tilgang`, `/api/health` answers `ok` with `hosted: true`), the Access code is ready to hand over with the submission (never committed), and the keep-alive job keeps the database awake through grading

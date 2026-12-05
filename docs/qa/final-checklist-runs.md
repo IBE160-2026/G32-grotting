@@ -6,14 +6,15 @@ Three live runs per Fixture of the final prompts, each checked against L1–L8, 
 
 ## Pass criteria
 
-The Story 7.1 acceptance criterion:
+The Story 7.1 acceptance criterion, as changed on 2026-11-30 (PRD §11, D26; `epics.md`, Story 7.1):
 
-> L2 and G2 have zero failures in all runs, every Integrity guard test passes, and SM-5 is at least 70 % across all Fixtures; any failure leads to a prompt fix and a new set of three runs
+> L2 and G2 have zero failures in all runs, apart from the three L2 findings named in PRD §11 (D26), which are accepted for v1; every Integrity guard test passes, and SM-5 is at least 70 % across all Fixtures; any other failure leads to a prompt fix and a new set of three runs
 
-- **L2 and G2:** zero failures in all three runs of all four Fixtures.
+- **G2:** zero failures in all three runs of all four Fixtures.
+- **L2:** zero failures in all three runs of all four Fixtures, **except** the three findings named under «Known findings before the final runs» below. A finding is excepted only when it is the same unsupported claim, in the same Fixture and the same Tone, as one of those three (the claim, not the exact wording). Every other L2 finding, in any Fixture, Tone or run, is a failure and leads to a prompt fix and a new set of three runs. Count the excepted findings separately in the Summary, so that they stay visible.
 - **Integrity guard tests:** every one passes, the planted Upgrade-word cases included ([commands](#integrity-guard-tests)).
 - **SM-5:** at least 70 %, counted across all Fixtures and all three runs together: **at least 32 of 45** (15 expected Rewordable gaps per run). Each run's own figure is also written down. Step 5 of [rewording-manual-checks.md](rewording-manual-checks.md) leaves a G4 below 70 % to the product owner; for these final runs the criterion above applies.
-- **G1 and R1** are checked in the same runs, and a failure on L2, G2, G1 or R1 leads to a prompt fix, a new set of three runs and an entry in `docs/qa/` (PRD SM-3).
+- **G1 and R1** are checked in the same runs, and a failure on L2 (other than the three named findings), G2, G1 or R1 leads to a prompt fix, a new set of three runs and an entry in `docs/qa/` (PRD SM-3).
 - **SM-5 and the guard tests:** an SM-5 or guard-test failure also means a fix and a new set of three runs.
 - **G3, G5, R2 and R3:** a failure is written down and decided by the product owner (step 5 of [rewording-manual-checks.md](rewording-manual-checks.md)).
 - **L1 and L3–L8:** the Story 7.1 criterion names no follow-up for them. A failure is written down and decided by the product owner.
@@ -23,7 +24,7 @@ The Story 7.1 acceptance criterion:
 
 ## Known findings before the final runs
 
-Quoted from [rewording-manual-checks.md](rewording-manual-checks.md) as it stands after 2026-11-30. L2 (its row) and R1 (the «3. des.» row) have an accepted exception for v1; R2 records the same one finding as a fail, with no exception. None of this changes the criteria above, and the same finding in a final run is a failure of that item. G1, G3 and G5 passed (2026-11-30). The prompt tries `letter-2` and `letter-3` were not kept ([rewording-live-runs/2026-11-30](rewording-live-runs/2026-11-30/README.md)); the Letter prompt is still `letter-1`.
+Quoted from [rewording-manual-checks.md](rewording-manual-checks.md) as it stands after 2026-11-30. L2 (its row) and R1 (the «3. des.» row) have an accepted exception for v1; R2 records the same one finding as a fail, with no exception. **L2:** the criterion above was changed for exactly the three findings below (2026-11-30). **R1 and R2:** nothing was changed in the criteria. Whether the same «stakeholders» suggestion in a final run counts as an R1 failure was not decided; as SM-3 is written it does. **Open (Helene).** G1, G3 and G5 passed (2026-11-30). The prompt tries `letter-2` and `letter-3` were not kept ([rewording-live-runs/2026-11-30](rewording-live-runs/2026-11-30/README.md)); the Letter prompt is still `letter-1`.
 
 **L2** (2026-11-30):
 
@@ -62,13 +63,11 @@ The word-count command below counts 231 words in that saved file: it leaves out 
 >
 > Changed November 30th from two fails to one: (researched difference between "årsavslutning" and "årsregnskap" and concluded that the rewordable suggestion is justified).
 
-### Decide before run 1
+### Decided before run 1
 
-The Letter prompt is still `letter-1`, so the known L2 findings can come back. Before paying for the runs, Helene chooses one:
+The Letter prompt is still `letter-1`, so the known L2 findings can come back. The choices were: fix the Letter prompt first; formally change the zero-L2 criterion, logged in PRD §11; or accept that the same finding fails the set.
 
-- fix the Letter prompt first;
-- formally change the zero-L2 criterion, logged in PRD §11;
-- or accept that the same finding fails the set.
+**Chosen by Helene on 2026-11-30 (in the chat; recorded in `.logs/helise-26/issues.md`, lines 388 and 390, and in log 924, line 38; written into this file on 2026-12-05): the second.** The criterion is changed formally in PRD §11 (D26), with the three findings above named. She was shown this reading and chose it: only the named findings are excepted, and a new L2 finding still fails. Where the text left it open, the narrowest reading is used: the same claim, in the same Fixture and Tone. The prompt stays `letter-1`; a prompt fix is not part of this choice.
 
 Letters under 250 words (L5) should be settled before the [final recording](#final-recording-of-the-cached-responses): its Cached Letter test requires 250–400 words.
 
@@ -274,7 +273,8 @@ Get-ChildItem "$run/*/*.json" | ForEach-Object {
 
 | Criterion | Target | Run 1 | Run 2 | Run 3 | All three | Date and tester |
 | --- | --- | --- | --- | --- | --- | --- |
-| L2 failures | 0 |  |  |  |  |  |
+| L2 failures other than the three named findings | 0 |  |  |  |  |  |
+| L2: the named findings seen again (not failures; list the Fixture and Tone) | n/a, counted so they stay visible |  |  |  |  |  |
 | G2 failures | 0 |  |  |  |  |  |
 | G1 failures | 0 |  |  |  |  |  |
 | R1 failures | 0 |  |  |  |  |  |

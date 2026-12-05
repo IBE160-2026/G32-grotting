@@ -29,7 +29,7 @@
 # - Dev moves story to 'review', then runs code-review (fresh context, different LLM recommended)
 # - Retrospective appends its action items to action_items; the status view surfaces open ones
 generated: 11-14-2026 19:13
-last_updated: 12-01-2026 12:49
+last_updated: 12-05-2026 12:50
 project: JobAssistant
 project_key: NOKEY
 tracking_system: file-system
@@ -114,7 +114,7 @@ development_status:
   7-2-check-timing-accessibility-and-language-on-the-finished-app: review
   7-3-finish-the-readme-and-do-a-clean-machine-dry-run: review
   7-4-clean-the-repository-and-scan-for-secrets: review
-  7-5-match-every-planning-document-to-the-delivered-app: backlog
+  7-5-match-every-planning-document-to-the-delivered-app: review
   epic-7-retrospective: optional
 action_items:
   - id: "epic-2-retro-item-1-run-fr-3-rows-1-5-and-fr-8-matched-rows"
@@ -237,7 +237,7 @@ action_items:
       (cvEntries, FR-15, FR-17, Letter check), then a dev-loop story with a test on
       single-newline CV text"
     owner: "Helene"
-    status: open
+    status: done
     ref: "_bmad-output/implementation-artifacts/epic-5-retro-2026-11-21.md"
   - id: "epic-5-retro-item-18-correct-the-goal-md-template-the-live-se"
     epic: 5
@@ -266,7 +266,7 @@ action_items:
       = the analysis column; the shared hash-keyed list is plain by design) or encrypt
       the table; apply in Story 7.5"
     owner: "Helene"
-    status: open
+    status: done
     ref: "_bmad-output/implementation-artifacts/epic-6-retro-2026-11-25.md"
   - id: "epic-6-retro-item-22-fix-the-flaky-axe-document-title-check-i"
     epic: 6
@@ -311,14 +311,14 @@ action_items:
     action: "Decide maxWorkers for the test container or raise Docker Desktop memory
       so Story 7.3 clean-machine check can run locally"
     owner: "Helene"
-    status: open
+    status: done
     ref: "_bmad-output/implementation-artifacts/epic-6-retro-2026-11-25.md"
   - id: "epic-6-retro-item-28-decide-who-builds-the-cv-entry-boundary"
     epic: 6
     action: "Decide who builds the CV-entry boundary (Epic 5 retro item 17) before
       the 3 December live run counts, or record it as an accepted limit"
     owner: "Helene"
-    status: open
+    status: done
     ref: "_bmad-output/implementation-artifacts/epic-6-retro-2026-11-25.md"
   - id: "epic-6-retro-item-29-add-to-the-goal-md-critic-questions-for"
     epic: 6

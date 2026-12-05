@@ -63,7 +63,7 @@ The findings below are why the Match score is presented as an estimate of keywor
 These notes are suggestions, not decisions. The architecture document must make and justify the choices; the lecturer asked for justified choices of language model, storage and encryption.
 
 ### 2.1 Keyword engine (FR-5 to FR-7)
-- **Vocabulary is the main quality risk.** Extraction by code alone probably needs a curated vocabulary: the Norwegian labels in ESCO, which span all occupations, plus a list of technology terms. It must work for ads from any field, such as nursing, not only IT (Open questions 2 and 6). *Direction decided 2026-11-08 (now architecture spine of 2026-11-13, AD-5):* a curated core list, with selected ESCO Norwegian labels as backup, as versioned JSON in `data/vocabulary/`.
+- **Vocabulary is the main quality risk.** Extraction by code alone probably needs a curated vocabulary: the Norwegian labels in ESCO, which span all occupations, plus a list of technology terms. It must work for ads from any field, such as nursing, not only IT (Open questions 2 and 6). *Direction decided 2026-11-08 (now architecture spine of 2026-11-13, AD-5):* a curated core list, with selected ESCO Norwegian labels as backup, as versioned JSON in `data/vocabulary/`. *As built (2026-12-05):* the ESCO backup was not built; the vocabulary is the curated list only.
 - **AI fallback.** Approved on 2026-10-31 and specified in FR-5b. Decided on 17 November 2026: it applies (code-only extraction failed SM-2 on the held-out Fixture, D24). Extraction stays behind one interface, so the code-only path remains the fallback.
 - A possible pipeline:
   1. Normalise: case, æøå, hyphens and spaces.
@@ -87,7 +87,7 @@ These notes are suggestions, not decisions. The architecture document must make 
 - Detect "no text" (scanned PDFs), and send the Student to the paste option.
 
 ### 2.3 AI requests (FR-9 to FR-17)
-- Make two requests per Application:
+- Make two requests per Application (three for a new Job ad, because FR-5b adds the Keyword request):
   - **Letter:** returns plain text.
   - **Gap analysis and Rewording suggestions:** returns structured JSON. Each Gap has the Keyword, a classification, an explanation and, for a Rewordable gap, an Evidence citation and an optional suggestion.
 - Ask for verbatim Evidence citations in the prompt, so that FR-15 can check them by matching strings.
@@ -120,7 +120,7 @@ All three guards reuse the Keyword engine, so they are deterministic and easy to
 
 ### 2.6 Storage and encryption (FR-22)
 - Field-level encryption with one key is enough for v1. Rotating the key is out of scope.
-- Hash passwords with a standard slow algorithm, such as bcrypt or Argon2.
+- Hash passwords with a standard slow algorithm, such as bcrypt or Argon2 (built with scrypt, from Node.js's `crypto`).
 - Hosted and local databases: see §2.8.
 
 ### 2.7 Cost (NFR-8)
@@ -128,13 +128,13 @@ All three guards reuse the Keyword engine, so they are deterministic and easy to
 - A budget of 200 NOK per month should cover development, Fixture runs and the demonstration. The Daily cap stops a runaway loop, and a monthly spending limit set with the provider is the backstop.
 
 ### 2.8 Hosting on Vercel (FR-30, FR-31)
-- **Database.** Serverless functions have no persistent file system, so the Hosted version needs a hosted database with an EU region and a free tier. *Decided (architecture spine of 2026-11-13, AD-9; Open question 3):* Supabase Postgres 17 in Frankfurt, used as a plain database. The local run uses Postgres 17 in a Docker container, started by the same Compose command as the app (NFR-9, changed 2026-11-13; it replaces the earlier PGlite file database).
-- **Function time limits.** Check the Hobby plan's limit on function duration against NFR-4 (AI sections within 60 seconds; AI requests time out after 90 seconds). Streaming the response, or running the two AI requests in separate function calls, may be needed.
+- **Database.** Serverless functions have no persistent file system, so the Hosted version needs a hosted database with an EU region and a free tier. *Decided (architecture spine of 2026-11-13, AD-9; Open question 3):* Supabase Postgres 17, used as a plain database; decided as Frankfurt and delivered in Ireland (`eu-west-1`, deviation of 2026-11-15, with the Vercel functions in Frankfurt). The local run uses Postgres 17 in a Docker container, started by the same Compose command as the app (NFR-9, changed 2026-11-13; it replaces the earlier PGlite file database).
+- **Function time limits.** Check the Hobby plan's limit on function duration against NFR-4 (AI sections within 60 seconds; AI requests time out after 90 seconds). Streaming the response, or running the two AI requests in separate function calls, may be needed. *As built:* moot on Hosted, which has no AI (D23); the AI routes are separate requests.
 - Everything else about hosting is set in FR-30, FR-31 and PRD §8.1–§8.2. Details the PRD leaves out:
   - run the functions in an EU region, close to the database;
   - HTTPS is on by default;
   - the Hobby plan is meant for non-commercial projects, which a course project is;
-  - slowing down repeated wrong Access-code attempts is a bonus if the framework makes it easy.
+  - slowing down repeated wrong Access-code attempts is a bonus if the framework makes it easy (not built; the code is 16 characters or more and random).
 
 ## 3. Rejected and deferred alternatives
 
@@ -222,11 +222,11 @@ These follow from PRD §11. They make the UX and the PRD point to the same v1 it
 
 From the analysis of the examiner guide, the most important first. Each question names the PRD's matching Open question, if there is one.
 1. *Settled 2026-11-08:* the deadline is 15 December 2026, and the last commit on `main` at the deadline counts (Open question 1).
-2. Is Test mode for the README run, plus live AI on the Hosted version, acceptable for the AI features? (Open question 5)
+2. Is Test mode for the README run, plus live AI on the Hosted version, acceptable for the AI features? (Open question 5) *Not asked (the product owner added no question to the lecturer); closed as delivered: Test mode for the README run, no AI on Hosted (D23).*
 3. *Settled 2026-11-08, no longer needed:* only fictional CVs are used in testing (Open question 4).
-4. The app will also be hosted on Vercel. Is the README run on a clean machine still what criterion 6 (README and runnability) grades? (This file only; owner Helene.)
-5. Are curated session logs (`.logs/`) enough as "lagrede prompts og KI-økter", or are raw transcripts expected? (This file only; owner Helene.)
-6. Is mocking the AI acceptable in automated tests, with a manual checklist for the quality of AI-written text? (Open question 8)
+4. The app will also be hosted on Vercel. Is the README run on a clean machine still what criterion 6 (README and runnability) grades? (This file only; owner Helene.) *Not asked; the README run is the delivery (D23).*
+5. Are curated session logs (`.logs/`) enough as "lagrede prompts og KI-økter", or are raw transcripts expected? (This file only; owner Helene.) *Not asked; the curated session logs are what is delivered.*
+6. Is mocking the AI acceptable in automated tests, with a manual checklist for the quality of AI-written text? (Open question 8) *Not asked; closed as delivered (PRD §13).*
 
 ## 6. Course requirements and process evidence
 
@@ -252,7 +252,7 @@ Part 1 grades the app, the repository and its history together, and makes up 70 
 ### 6.2 Evidence for the Examiner
 - Bugs found in AI-generated code, and how each was fixed, are recorded in the session logs or in `docs/qa/` (examiner guide, criterion 3).
 - An index in `docs/qa/` lists the examples of steering the AI (§6.3), and links each one to its session log and commits, together with the bugs above.
-- Screenshots or a short recording of one live run are committed to `docs/qa/` next to the live Fixture outputs (PRD §9.4).
+- Screenshots or a short recording of one live run are committed to `docs/qa/` next to the live Fixture outputs (PRD §9.4). *As built (2026-12-05):* the index and the bug list exist (`docs/qa/ai-steering-examples.md`, `docs/qa/bugs-in-ai-generated-code.md`). No screenshot or recording of a live run has been made; it is Helene's. `docs/screenshot-soknad.png` is from Test mode.
 
 ### 6.3 Process rules
 - Pull requests keep their review notes. Defects found after a merge become issues.
