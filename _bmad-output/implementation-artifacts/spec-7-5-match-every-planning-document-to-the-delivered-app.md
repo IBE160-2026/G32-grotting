@@ -2,10 +2,10 @@
 title: 'Story 7.5: Match every planning document to the delivered app'
 type: 'chore'
 created: '2026-12-05'
-status: 'in-review'
+status: 'done'
 baseline_revision: '473a1a2d7b0a6425aa688bcc2dfaa37aa2818c6f'
 review_loop_iteration: 0
-followup_review_recommended: false
+followup_review_recommended: true
 context:
   - '{project-root}/_bmad-output/implementation-artifacts/epic-7-context.md'
 warnings: ['oversized']
@@ -148,4 +148,27 @@ Personal data and sessions (answered before writing, although only documents cha
 
 ## Auto Run Result
 
-Status: in-progress.
+Status: done (this spec's run). `sprint-status.yaml` has `7-5` at `review`: the live-run screenshots or recording (AC 2), the Access code and the delivery-commit checks (AC 3) are Helene's and are open, and the «Open at delivery» list in PRD §11 holds points she has not decided.
+
+**Implemented:** the PRD, its addendum, `PRODUCT.md`, `EXPERIENCE.md`, `DESIGN.md`, the architecture spine, `docs/architecture.md` and `epics.md` matched to the delivered app, with Helene's choices applied (FR-22, the three L2 findings as D26, R1 and the 3 December point as D27, the L7 flag as D28, the CV-entry boundary as D29, `maxWorkers` of four kept, no lecturer question); `docs/qa/` got the AI-steering index (17 examples), the list of bugs in AI-generated code (22 rows) and a live-run placeholder; the Hosted version was read (two GET requests) and `keep-alive` checked; the secret scan was run again (490 commits, no leaks found).
+
+**Files changed:** `prd.md`, `addendum.md`, `PRODUCT.md`, the memlogs of the PRD, the spine and the UX, `EXPERIENCE.md`, `DESIGN.md`, `ARCHITECTURE-SPINE.md`, `docs/architecture.md`, `epics.md`, `README.md` (one sentence with two links), `deferred-work.md`, `sprint-status.yaml`; in `docs/qa/`: `final-checklist-runs.md`, `rewording-manual-checks.md` (step 2, the header and a baseline note; no result cell), `clean-machine-dry-run.md`, `hosted-deployment.md` (two rows), `repository-cleanup.md` (new section 7); new: `ai-steering-examples.md`, `bugs-in-ai-generated-code.md`, `live-run-evidence.md` and this spec. No code, test, prompt, fixture, package file, workflow or Hosted setting was changed. No test was changed, and no file was deleted or moved.
+
+**Differences from the plan above:**
+- The implementation was done in the main thread, not by an implementation subagent: the five audits (subagents) ran first and the edits were interleaved with checking the code. The four review layers ran as subagents.
+- The subagents the platform started ran in the background, not synchronously; the run waited for each before going on.
+- Open questions 5 and 8 are closed «as delivered», on Helene's choice that no lecturer question is added; they are not marked as answered by the lecturer.
+- The first set of audit agents was interrupted by the five-hour limit and was started again (2026-12-05); nothing from the interrupted run was used.
+
+**Review findings:** 30 rows — high 0, medium 4, low 18, false 8. Patched 19 (medium: the Tilgangskode text of `EXPERIENCE.md`, the incomplete «Open at delivery» list, `sprint-status.yaml` `7-5`, the Story 1.7 region), rejected 11 with reasons in the Review Triage Log, deferred none.
+
+**Follow-up review recommended:** true. Four medium entries were patched, and the rewritten documents were not read again by an independent reviewer after the patches. The unverified risk is a statement about code in the UX spines or the architecture rules (about 100 changed lines) that the audits read against the code once and no second reader checked.
+
+**Verification (2026-12-05):**
+- `npx biome check` (478 files) and `npm run typecheck`: no error, run after the patches.
+- `npm test` was started after the review layers returned. Biome, `tsc` and Vitest passed (166 files, 1971 tests passed, 2 expected failures). The run was then **stopped by the system for lack of memory** during Playwright (52 browser tests passed, then «Target crashed»; no assertion failure). It was not started again, by the system's instruction; `ci` on the pull request is the evidence for Playwright and the Docker test. No path that requires `docker compose run --rm --build test` was touched.
+- Link check of the three new `docs/qa/` documents (scratch script): every file exists, every commit resolves and is an ancestor of HEAD, cited lines are inside their files: 0 problems.
+- Hosted, read only, 2026-12-05: `GET /` 307 to `/tilgang`; `GET /api/health` 200 `{"ok":true,"data":{"hosted":true}}`. `keep-alive` active, latest run succeeded.
+- gitleaks v8.30.0, commands A to C of `docs/qa/repository-cleanup.md` section 1 after the fetch and the shallow check: 490 commits (equal to `git rev-list --all --count`), no leaks found; B 371 commits, C about 171 KB, no leaks found. Recorded in section 7.
+
+**Residual risks:** the audits and edits state facts about code that no test checks; the Playwright and Docker evidence comes from `ci`; the evidence documents are Claude's reading of Claude's logs and are not yet read by Helene; the open points listed under «Open at delivery» in PRD §11 remain.
