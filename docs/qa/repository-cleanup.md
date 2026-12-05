@@ -229,3 +229,21 @@ On the delivery commit (a person):
 |---|---|---|---|
 | Run the fetch and checks, then A, B and C of section 1: the pass criteria hold. Record the commit count in Result | | | |
 | `keep-alive` is still enabled, with a recent green run | | | |
+
+## 7. The scan run again for Story 7.5
+
+Date **2026-12-05**, tester **Claude**, on the branch of Story 7.5 at commit `c081296` (the story's work, not yet pushed). It is the scan of section 1, with the same image and the same `.gitleaks.toml`, run because Stories 7.1 to 7.5 added files after Story 7.4. The record of this section is a later commit and is not part of the scan.
+
+**First:** `git fetch` of all branches and pull request heads; `git rev-parse --is-shallow-repository` printed `false`; `.git` is a folder; `git rev-list --all --count` printed **490**.
+
+| Run | Scanned | Result |
+|---|---|---|
+| A. all refs, merge diffs | 490 commits (about 19.4 MB) | no leaks found |
+| B. the scanner's default log | 371 commits (about 12 MB) | no leaks found |
+| C. commit messages, names and e-mail addresses | about 171 KB of text | no leaks found |
+
+A scanned as many commits as `git rev-list --all --count`. The tail of each run was read (the last lines hold the count and the result); the full output was not read line by line, but a failed scan would not have ended with these counts. The exemptions of section 1 were not changed in Stories 7.1 to 7.5 (`.gitleaks.toml` is untouched), so the check that they stay narrow was not run again, and command D (without the exemptions) was not run.
+
+**What it does not cover:** as in section 1, plus this section's own commit and anything added after `c081296`. Nothing here replaces the open row of section 6: Helene runs A to C once more on the delivery commit.
+
+`keep-alive` on the same day: active, latest run 47458354535 at 2026-12-05T00:59:58Z, succeeded (`gh workflow list --all`, `gh run list`; recorded in `docs/qa/hosted-deployment.md`). Helene's row in section 6 stays empty.
