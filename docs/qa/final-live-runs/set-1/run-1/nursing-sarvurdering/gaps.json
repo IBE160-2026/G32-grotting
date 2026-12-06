@@ -1,0 +1,104 @@
+{
+  "data": {
+    "gaps": [
+      {
+        "keyword": "legemiddelhåndtering",
+        "kind": "rewordable",
+        "explanation": "Annonsen ber om erfaring med legemiddelhåndtering, som er en sentral del av sykepleierrollen på sykehjem. Sykehuspraksisen din dekker trolig dette ved at du fulgte med på legemidlene som ble gitt – vurder å ta det med.",
+        "citation": "Fulgte med på legemidlene som ble gitt, og lærte å dobbeltsjekke sammen",
+        "suggestion": "Fulgte med på legemiddelhåndteringen på sykehus og lærte å sjekke legemidler sammen med en annen sykepleier."
+      },
+      {
+        "keyword": "smertelindring",
+        "kind": "real",
+        "explanation": "Annonsen ber om kunnskap om smertelindring hos eldre, noe som er viktig for beboernes velvære. CV-en viser smertekartlegging, men ikke kunnskap om eller arbeid med smertelindring.",
+        "citation": null,
+        "suggestion": null
+      },
+      {
+        "keyword": "tverrfaglig samarbeid",
+        "kind": "rewordable",
+        "explanation": "Annonsen forventer tverrfaglig samarbeid med lege, fysioterapeut og ergoterapeut, fordi beboernes oppfølging avhenger av flere faggrupper. Praksislinjen om møter med lege og fysioterapeut dekker trolig dette – vurder å ta det med.",
+        "citation": "Deltok på møter der legen og fysioterapeuten gikk gjennom de nye planene.",
+        "suggestion": "Deltok på tverrfaglige møter med lege og fysioterapeut der beboernes nye planer ble gjennomgått."
+      },
+      {
+        "keyword": "erfaring med demens",
+        "kind": "real",
+        "explanation": "Annonsen nevner erfaring med demens som et pluss, og det gjelder mange beboere på sykehjem. CV-en nevner demens bare som emne i studiet og viser ikke erfaring med det.",
+        "citation": null,
+        "suggestion": null
+      },
+      {
+        "keyword": "sårvurdering",
+        "kind": "real",
+        "explanation": "Annonsen ber om kompetanse i sårvurdering, som er viktig for riktig sårbehandling. CV-en viser sårstell og valg av bandasjer sammen med veileder, men ikke at du vurderte sår.",
+        "citation": null,
+        "suggestion": null
+      },
+      {
+        "keyword": "erfaring med forskning",
+        "kind": "real",
+        "explanation": "Annonsen ber om erfaring med forskning og bruk av ny kunnskap til å forbedre rutiner. CV-en viser en eksamensoppgave, men ingen forskningserfaring.",
+        "citation": null,
+        "suggestion": null
+      },
+      {
+        "keyword": "norskkunnskaper",
+        "kind": "rewordable",
+        "explanation": "Annonsen krever gode norskkunnskaper, muntlig og skriftlig, fordi du skal kommunisere med beboere, pårørende og kolleger. Språklinjen din dekker trolig dette ved at norsk er morsmålet ditt – vurder å ta det med.",
+        "citation": "norsk (morsmål)",
+        "suggestion": "Språk: norsk som morsmål"
+      },
+      {
+        "keyword": "behandling av trykksår og diabetessår",
+        "kind": "rewordable",
+        "explanation": "Annonsen ber om at du kjenner til behandling av trykksår og diabetessår, siden slike sår er vanlige hos eldre. Eksamensoppgaven din om diabetiske fotsår og trykksår dekker trolig kunnskapen om sårtypene – vurder å ta det med.",
+        "citation": "Skrev eksamensoppgave om diabetiske fotsår vs trykksår (likheter og forskjeller)",
+        "suggestion": "Skrev eksamensoppgave om trykksår og diabetiske fotsår, med likheter og forskjeller mellom dem."
+      },
+      {
+        "keyword": "infeksjonsforebygging",
+        "kind": "real",
+        "explanation": "Annonsen ber om at du følger opp rutiner for infeksjonsforebygging, som beskytter sårbare beboere. CV-en nevner hygiene, men viser ikke arbeid med eller kunnskap om infeksjonsforebygging.",
+        "citation": null,
+        "suggestion": null
+      },
+      {
+        "keyword": "langtidsavdeling",
+        "kind": "real",
+        "explanation": "Stillingen er på en langtidsavdeling, og annonsen vil ha ansatte som passer til langtidsopphold. CV-en viser sykehjemspraksis, men sier ikke at det var en langtidsavdeling.",
+        "citation": null,
+        "suggestion": null
+      },
+      {
+        "keyword": "diabetessår",
+        "kind": "rewordable",
+        "explanation": "Annonsen nevner diabetessår som en sårtype du skal kunne noe om, fordi det er vanlig blant eldre med diabetes. Eksamensoppgaven din om diabetiske fotsår dekker trolig dette – vurder å ta det med.",
+        "citation": "Skrev eksamensoppgave om diabetiske fotsår vs trykksår (likheter og forskjeller)",
+        "suggestion": "Skrev eksamensoppgave om diabetessår (diabetiske fotsår) og forskjeller fra trykksår."
+      },
+      {
+        "keyword": "dobbeltkontroll",
+        "kind": "rewordable",
+        "explanation": "Annonsen ber om erfaring med dobbeltkontroll av legemidler, som er viktig for pasientsikkerheten. Sykehuspraksisen din dekker trolig dette ved at du lærte å dobbeltsjekke sammen med en annen sykepleier – vurder å ta det med.",
+        "citation": "Fulgte med på legemidlene som ble gitt, og lærte å dobbeltsjekke sammen",
+        "suggestion": "Lærte dobbeltkontroll av legemidler sammen med en annen sykepleier under sykehuspraksis."
+      },
+      {
+        "keyword": "forskning",
+        "kind": "real",
+        "explanation": "Annonsen nevner forskning og bruk av ny kunnskap i avdelingens rutiner. CV-en viser ikke forskning, bare en eksamensoppgave i studiet.",
+        "citation": null,
+        "suggestion": null
+      }
+    ]
+  },
+  "meta": {
+    "source": "live",
+    "provider": "openrouter",
+    "model": "anthropic/claude-sonnet-5.5",
+    "promptVersion": "gaps-4",
+    "createdAt": "2026-12-06T12:19:27.692Z"
+  }
+}
