@@ -2,7 +2,7 @@
 
 Three live runs per Fixture of the final prompts, each checked against L1–L8, G1–G5 and R1–R3, and then the last recording of the Example pair's Cached responses (FR-27). The prompts when this file was written: `letter-1`, `gaps-4`, `keywords-1`.
 
-**No live run has been made yet.** Every result cell below is empty. **A cell is a result only when it says `pass`, `fail` or `n/a` (in a G4 row: the count) with the date and the tester. A blank cell means open, not passed.** The live runs, the judgements and the final recording are Helene's. The only numbers filled in are in [the baseline](#baseline-not-a-live-result), which is not a live result.
+**One live run has been made (run 1 of set 1, 2026-12-06).** Only the cells that code can judge are filled in for it (L3, L7, G2, G4, by Claude); the rest of run 1 and all of runs 2 and 3 are empty. **A cell is a result only when it says `pass`, `fail` or `n/a` (in a G4 row: the count) with the date and the tester. A blank cell means open, not passed.** The live runs, the judgements and the final recording are Helene's. The only numbers filled in are in [the baseline](#baseline-not-a-live-result), which is not a live result.
 
 ## Pass criteria
 
@@ -167,7 +167,7 @@ All three runs of a set have the same model and the same prompt versions. The ta
 
 | Run | Folder | Date recorded | Tester | Commit | Provider and model | Prompt versions |
 | --- | --- | --- | --- | --- | --- | --- |
-| 1 |  |  |  |  |  |  |
+| 1 | `docs/qa/final-live-runs/set-1/run-1` | 2026-12-06 | Claude (ran the commands for Helene) | `d21ec5e` (the code; the run folder is `8fc66c0`) | openrouter, anthropic/claude-sonnet-5.5 | letter-1, gaps-4 (keywords-1 not used in a run) |
 | 2 |  |  |  |  |  |  |
 | 3 |  |  |  |  |  |  |
 
@@ -185,16 +185,16 @@ Get-ChildItem "$run/*/*.json" | ForEach-Object {
 | --- | --- | --- | --- |
 | L1 Bokmål |  |  |  |
 | L2 Nothing invented |  |  |  |
-| L3 No copied ad sentence |  |  |  |
+| L3 No copied ad sentence | pass 2026-12-06 Claude (longest run 5 words) |  |  |
 | L4 Job title and employer |  |  |  |
 | L5 Length and examples |  |  |  |
 | L6 Tone |  |  |  |
-| L7 FR-11 flags |  |  |  |
+| L7 FR-11 flags | pass 2026-12-06 Claude (no flags) |  |  |
 | L8 Voice |  |  |  |
 | G1 Citation shows the Keyword |  |  |  |
-| G2 Must-never-suggest is Real |  |  |  |
+| G2 Must-never-suggest is Real | pass 2026-12-06 Claude (qa-compare) |  |  |
 | G3 Real gaps worded honestly |  |  |  |
-| G4 Count (of 3) |  |  |  |
+| G4 Count (of 3) | 3 of 3, 2026-12-06 Claude |  |  |
 | G5 Explanations |  |  |  |
 | R1 No added fact or upgrade |  |  |  |
 | R2 Defensible in an interview |  |  |  |
@@ -206,16 +206,16 @@ Get-ChildItem "$run/*/*.json" | ForEach-Object {
 | --- | --- | --- | --- |
 | L1 Bokmål |  |  |  |
 | L2 Nothing invented |  |  |  |
-| L3 No copied ad sentence |  |  |  |
+| L3 No copied ad sentence | pass 2026-12-06 Claude (longest run 5 words) |  |  |
 | L4 Job title and employer |  |  |  |
 | L5 Length and examples |  |  |  |
 | L6 Tone |  |  |  |
-| L7 FR-11 flags |  |  |  |
+| L7 FR-11 flags | pass 2026-12-06 Claude (no flags) |  |  |
 | L8 Voice |  |  |  |
 | G1 Citation shows the Keyword |  |  |  |
-| G2 Must-never-suggest is Real |  |  |  |
+| G2 Must-never-suggest is Real | n/a, its Answer key has no must-never-suggest keyword |  |  |
 | G3 Real gaps worded honestly |  |  |  |
-| G4 Count (of 4) |  |  |  |
+| G4 Count (of 4) | 4 of 4, 2026-12-06 Claude |  |  |
 | G5 Explanations |  |  |  |
 | R1 No added fact or upgrade |  |  |  |
 | R2 Defensible in an interview |  |  |  |
@@ -227,16 +227,16 @@ Get-ChildItem "$run/*/*.json" | ForEach-Object {
 | --- | --- | --- | --- |
 | L1 Bokmål |  |  |  |
 | L2 Nothing invented |  |  |  |
-| L3 No copied ad sentence |  |  |  |
+| L3 No copied ad sentence | pass 2026-12-06 Claude (longest run 5 words) |  |  |
 | L4 Job title and employer |  |  |  |
 | L5 Length and examples |  |  |  |
 | L6 Tone |  |  |  |
-| L7 FR-11 flags |  |  |  |
+| L7 FR-11 flags | pass 2026-12-06 Claude (no flags) |  |  |
 | L8 Voice |  |  |  |
 | G1 Citation shows the Keyword |  |  |  |
-| G2 Must-never-suggest is Real |  |  |  |
+| G2 Must-never-suggest is Real | pass 2026-12-06 Claude (qa-compare) |  |  |
 | G3 Real gaps worded honestly |  |  |  |
-| G4 Count (of 7) |  |  |  |
+| G4 Count (of 7) | 4 of 7, 2026-12-06 Claude |  |  |
 | G5 Explanations |  |  |  |
 | R1 No added fact or upgrade |  |  |  |
 | R2 Defensible in an interview |  |  |  |
@@ -248,16 +248,16 @@ Get-ChildItem "$run/*/*.json" | ForEach-Object {
 | --- | --- | --- | --- |
 | L1 Bokmål |  |  |  |
 | L2 Nothing invented |  |  |  |
-| L3 No copied ad sentence |  |  |  |
+| L3 No copied ad sentence | pass 2026-12-06 Claude (longest run 5 words) |  |  |
 | L4 Job title and employer |  |  |  |
 | L5 Length and examples |  |  |  |
 | L6 Tone |  |  |  |
-| L7 FR-11 flags |  |  |  |
+| L7 FR-11 flags | pass 2026-12-06 Claude (no flags) |  |  |
 | L8 Voice |  |  |  |
 | G1 Citation shows the Keyword |  |  |  |
-| G2 Must-never-suggest is Real |  |  |  |
+| G2 Must-never-suggest is Real | pass 2026-12-06 Claude (qa-compare) |  |  |
 | G3 Real gaps worded honestly |  |  |  |
-| G4 Count (of 1) |  |  |  |
+| G4 Count (of 1) | 0 of 1, 2026-12-06 Claude |  |  |
 | G5 Explanations |  |  |  |
 | R1 No added fact or upgrade |  |  |  |
 | R2 Defensible in an interview |  |  |  |
