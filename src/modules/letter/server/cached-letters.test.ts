@@ -28,6 +28,9 @@ vi.mock("@/shared/server/log", () => ({ log: vi.fn() }));
 const EXAMPLE_ID = "example-nordic-digital";
 const CTX = { studentId: null, consent: null };
 const MIN_WORDS = 250;
+// «Direkte» is short and concrete (FR-10): its Letters have run to 232 words,
+// so the lower bound is 200 for it (D30, decided 2026-12-06).
+const DIREKTE_MIN_WORDS = 200;
 const MAX_WORDS = 400;
 // «Med vennlig hilsen», «Hilsen», «Mvh» ...: what `normaliseLetter` accepts.
 const CLOSING = /^(med\s+)?(vennlig|vennleg|høflig|beste)?\s*hilsen|^mvh/i;
@@ -114,14 +117,16 @@ describe("FR-9, FR-10, FR-12 every Cached Letter follows the rules", () => {
   );
 
   it.each(TONES)(
-    "%s: exactly one token after normaliseLetter, 250-400 words",
+    "%s: exactly one token after normaliseLetter, 250-400 words (Direkte 200-300)",
     async (tone) => {
       const { cachedLetters } = await exampleFixture();
       const normalised = normaliseLetter(recorded(cachedLetters, tone).text);
       if (normalised === null) throw new Error("the Letter must not be blank");
       expect(normalised.split(SIGNATURE_TOKEN)).toHaveLength(2);
       const words = countWords(normalised);
-      expect(words).toBeGreaterThanOrEqual(MIN_WORDS);
+      expect(words).toBeGreaterThanOrEqual(
+        tone === "Direkte" ? DIREKTE_MIN_WORDS : MIN_WORDS,
+      );
       expect(words).toBeLessThanOrEqual(MAX_WORDS);
       if (tone === "Direkte") {
         expect(words).toBeLessThanOrEqual(DIREKTE_MAX_WORDS);

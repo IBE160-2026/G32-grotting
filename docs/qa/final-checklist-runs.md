@@ -24,7 +24,7 @@ The Story 7.1 acceptance criterion, as changed on 2026-11-30 (PRD §11, D26; `ep
 
 ## Known findings before the final runs
 
-Quoted from [rewording-manual-checks.md](rewording-manual-checks.md) as it stands after 2026-11-30. L2 (its row) and R1 (the «3. des.» row) have an accepted exception for v1; R2 records the same one finding as a fail, with no exception. **L2:** the criterion above was changed for exactly the three findings below (2026-11-30). **R1 and R2:** nothing was changed in the criteria. Whether the same «stakeholders» suggestion in a final run counts as an R1 failure was not decided; as SM-3 is written it does. **Open (Helene).** G1, G3 and G5 passed (2026-11-30). The prompt tries `letter-2` and `letter-3` were not kept ([rewording-live-runs/2026-11-30](rewording-live-runs/2026-11-30/README.md)); the Letter prompt is still `letter-1`.
+Quoted from [rewording-manual-checks.md](rewording-manual-checks.md) as it stands after 2026-11-30. L2 (its row) and R1 (the «3. des.» row) have an accepted exception for v1; R2 records the same one finding as a fail, with no exception. **L2:** the criterion above was changed for exactly the three findings below (2026-11-30). **R1 and R2:** nothing was changed in the criteria. **Decided 2026-12-06 (Helene):** the same «stakeholders» suggestion in a final run does not count as an R1 failure (D27); any other R1 finding does. **L5:** accepted for «Direkte» at 200 words or more (D30). G1, G3 and G5 passed (2026-11-30). The prompt tries `letter-2` and `letter-3` were not kept ([rewording-live-runs/2026-11-30](rewording-live-runs/2026-11-30/README.md)); the Letter prompt is still `letter-1`.
 
 **L2** (2026-11-30):
 
@@ -39,7 +39,7 @@ Quoted from [rewording-manual-checks.md](rewording-manual-checks.md) as it stand
 
 > the two-column "Direkte" Letter is 232 words. The rest is pass.
 
-The word-count command below counts 231 words in that saved file: it leaves out the sign-off token. Several `letter-3` Letters of 2026-11-30 were also under 250 words.
+The word-count command below counts 231 words in that saved file: it leaves out the sign-off token. Several `letter-3` Letters of 2026-11-30 were also under 250 words. **Decided 2026-12-06 (Helene, D30):** the lower bound for «Direkte» is 200 words; the other Tones keep 250. The prompt stays `letter-1`. In the final runs, a «Direkte» Letter of 200–300 words passes L5; the Cached Letter test uses the same bounds.
 
 **L7** (2026-11-30):
 
@@ -69,7 +69,7 @@ The Letter prompt is still `letter-1`, so the known L2 findings can come back. T
 
 **Chosen by Helene on 2026-11-30 (in the chat; recorded in `.logs/helise-26/issues.md`, lines 388 and 390, and in log 924, line 38; written into this file on 2026-12-05): the second.** The criterion is changed formally in PRD §11 (D26), with the three findings above named. She was shown this reading and chose it: only the named findings are excepted, and a new L2 finding still fails. Where the text left it open, the narrowest reading is used: the same claim, in the same Fixture and Tone. The prompt stays `letter-1`; a prompt fix is not part of this choice.
 
-Letters under 250 words (L5) should be settled before the [final recording](#final-recording-of-the-cached-responses): its Cached Letter test requires 250–400 words.
+L5 was settled on 2026-12-06 (D30) before the [final recording](#final-recording-of-the-cached-responses): its Cached Letter test requires 250–400 words, and 200–300 for «Direkte».
 
 ## What one run is
 

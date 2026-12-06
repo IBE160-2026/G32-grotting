@@ -340,7 +340,7 @@ The Reflection Note shows how the score was reached.
 
 #### FR-9: Generate a Letter
 - The Letter is in bokmål and addressed to the employer for the named job. It is about one page (250–400 words). It is built on 2–3 concrete examples from the CV text, chosen to show the Student's skills and strengths that best match the ad, rather than repeating the CV or copying the ad.
-- It uses only qualifications that can be traced to the CV text (SC5). The prompt asks the AI not to mention qualifications the Student lacks. FR-11 flags breaches, and §9.2 checks the result. As built, the length (250–400 words) is asked for by the prompt and checked on the Cached Letters in the automated tests and on live Letters by checklist item L5; the app does not check it at run time (AD-14).
+- It uses only qualifications that can be traced to the CV text (SC5). The prompt asks the AI not to mention qualifications the Student lacks. FR-11 flags breaches, and §9.2 checks the result. As built, the length (250–400 words) is asked for by the prompt and checked on the Cached Letters in the automated tests and on live Letters by checklist item L5; the app does not check it at run time (AD-14). For «Direkte» the accepted lower bound is 200 words, not 250 (D30).
 - It is labelled «Utkast skrevet med KI – les gjennom og tilpass før du sender.»
 - The sign-off uses the name in the Profile. Without a Profile, it uses a visible placeholder.
 
@@ -734,7 +734,7 @@ The lecturer's feedback asks the PRD to describe this checklist.
 - L2. Every qualification, tool, employer, date and number in the Letter exists in the CV text.
 - L3. No sentence copies the Job ad: no run of 8 or more words in a row from the ad.
 - L4. The job title and the employer are correct.
-- L5. 250–400 words (FR-9; at most 300 for «Direkte»), with 2–3 concrete examples from the CV that show the skills and strengths best matching the ad.
+- L5. 250–400 words (FR-9; for «Direkte» 200–300, D30), with 2–3 concrete examples from the CV that show the skills and strengths best matching the ad.
 - L6. The chosen Tone's rules in FR-10 hold, and the Letter reads as that Tone.
 - L7. Every Unsupported claim and Upgrade word flagged by FR-11 is a real problem, and none were missed (compare with L2).
 - L8. No emoji or exclamation marks, and no English loanwords or literal translations where a common Norwegian word exists (NFR-1).
