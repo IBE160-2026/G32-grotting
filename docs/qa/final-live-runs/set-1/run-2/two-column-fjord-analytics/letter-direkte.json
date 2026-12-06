@@ -1,0 +1,12 @@
+{
+  "data": {
+    "text": "Hei Fjord Analytics\n\nSom nyutdannet med bachelor i økonomi og analyse søker jeg stillingen som Junior produktanalytiker hos dere.\n\nDet mest relevante jeg har gjort, er semesterprosjektet våren 2026. Sammen med tre andre studenter analyserte jeg salgstallene til et lokalt kaffebrenneri. Jeg skrev SQL-spørringene som hentet ut dataene, og jeg laget dashbordene i Power BI. Vi leverte en rapport og presenterte funnene for faglærer og et annet kull. Det ga meg trening i å gjøre funn tydelige for dem som skal bruke dem. Gruppen delte oppgavene og hadde møte hver uke, så jeg vet hva som skal til for å holde fremdriften oppe i et lite team.\n\nI Statistikk 1 og 2 jobbet jeg med regresjon og hypotesetesting, og jeg lærte å tolke resultatene i stedet for bare å regne dem ut. I faget Data analyse utforsket jeg reelle datasett i Excel og R. I Databaser arbeidet jeg med SQL og datamodellene bak en nettbutikk. Det passer godt med at dere hjelper nettbutikker og apper å forstå kundene sine.\n\nFra 2022 til 2025 jobbet jeg deltid som kundeservicemedarbeider i Bergen Bokhandel. Der lærte jeg å lytte til kunder og å forklare ting enkelt. Jeg bruker den erfaringen når jeg skriver og presenterer tall for folk som ikke er analytikere. Jeg liker å finne mønstre i tall og forklare dem på en enkel måte, og det er den delen av analysearbeidet jeg vil bli best på.\n\nJeg forteller gjerne mer om prosjektet i et intervju. Jeg bor i Bergen og kan komme til dere når det passer.\n\nMed vennlig hilsen\n{{SIGNATUR}}"
+  },
+  "meta": {
+    "source": "live",
+    "provider": "openrouter",
+    "model": "anthropic/claude-sonnet-5.5",
+    "promptVersion": "letter-1",
+    "createdAt": "2026-12-06T13:27:01.092Z"
+  }
+}

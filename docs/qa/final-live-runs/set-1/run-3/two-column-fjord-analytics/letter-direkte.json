@@ -1,0 +1,12 @@
+{
+  "data": {
+    "text": "Hei Fjord Analytics,\n\nJeg søker stillingen som Junior produktanalytiker hos Fjord Analytics, og jeg har brukt både SQL og Power BI i et reelt analyseprosjekt. Våren 2026 analyserte jeg og tre medstudenter salgstallene til et lokalt kaffebrenneri. Jeg skrev SQL-spørringene som hentet ut dataene, og jeg laget dashbordene i Power BI. Gruppen delte oppgavene og hadde møte hver uke. Til slutt leverte vi en rapport og presenterte funnene for faglærer og et annet kull. Det er arbeid fra rådata til noe andre kan bruke i et møte.\n\nGrunnlaget i statistikk har jeg fra Statistikk 1 og 2, der jeg arbeidet med regresjon, hypotesetesting og tolkning av resultater. I faget Data analyse utforsket jeg reelle datasett i Excel og R. Jeg vil vite hva et tall faktisk betyr før jeg trekker en konklusjon.\n\nI databasefaget jobbet jeg med SQL og datamodellene bak en nettbutikk. Der så jeg hvorfor ryddig struktur i dataene gjør analysen enklere og mer pålitelig. Det er nyttig når kundene deres er nettbutikker og apper.\n\nSom deltidsansatt hos Bergen Bokhandel fra 2022 til 2025 hadde jeg daglig kundekontakt. Jeg lærte å lytte og å forklare ting enkelt. Det samme prøver jeg å få til i rapporter: korte, tydelige og uten unødvendige ord.\n\nJeg har en bachelor i økonomi og analyse fra Vestfjord høgskole, tatt 2023 til 2026. Jeg vil bruke det jeg har lært på kundeprosjekter i produktteamet deres. Jeg kommer gjerne til en samtale for å fortelle mer om prosjektet.\n\nMed vennlig hilsen\n{{SIGNATUR}}"
+  },
+  "meta": {
+    "source": "live",
+    "provider": "openrouter",
+    "model": "anthropic/claude-sonnet-5.5",
+    "promptVersion": "letter-1",
+    "createdAt": "2026-12-06T13:29:46.938Z"
+  }
+}

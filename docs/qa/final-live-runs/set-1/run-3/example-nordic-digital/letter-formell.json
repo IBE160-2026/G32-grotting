@@ -1,0 +1,12 @@
+{
+  "data": {
+    "text": "Til Nordic Digital\n\nSøknad på stillingen «Junior frontendutvikler»\n\nJeg søker med dette stillingen som junior frontendutvikler hos Nordic Digital. Jeg er nyutdannet bachelor i informatikk fra Høgskolen i Oslo, og jeg har særlig interesse for å utvikle nettløsninger som brukerne faktisk har nytte av.\n\nI semesterprosjektet høsten 2025 utviklet vi i en gruppe på fire en nettside for en lokal frivillig organisasjon. Organisasjonen trengte en enklere måte å melde seg på arrangementer. Jeg hadde ansvaret for brukergrensesnittet og skrev komponentene i React. Jeg skrev også enkle tester for skjemaene. Gruppen brukte Git og GitHub, og alle endringer ble gjennomgått av et annet gruppemedlem før de ble slått sammen. Slik har jeg øvd meg på å skrive kode som andre skal lese og kvalitetssikre.\n\nI prosjektet møtte vi organisasjonen annenhver uke. Der viste jeg frem det vi hadde laget og forklarte løsningene på en enkel og tydelig måte. Jeg ser at dette er nyttig i arbeid med kunder, der tekniske valg må kunne forstås av dem som ikke er utviklere. Erfaring fra kundeservice i deltidsjobb i en butikk har gitt meg trening i å forklare enkelt og å samarbeide i et lite team.\n\nI faget Programvareutvikling arbeidet vi etter Agile og Scrum i praksis, med to ukers sprinter og retrospektiv. Jeg er derfor kjent med arbeidsformen som teamet deres bruker. I faget Brukeropplevelse arbeidet jeg med prototyping i Figma og med universell utforming av nettsider. I Webutvikling 1 bygde jeg en nettside i HTML og CSS som tilpasser seg mobilskjermer.\n\nJeg mener at utdanningen og prosjekterfaringen min gir et godt grunnlag for rollen, og jeg er motivert for å lære av erfarne kolleger i frontend-teamet. Jeg ser frem til å høre fra dere og kan gjerne utdype søknaden i et intervju.\n\nMed vennlig hilsen\n{{SIGNATUR}}"
+  },
+  "meta": {
+    "source": "live",
+    "provider": "openrouter",
+    "model": "anthropic/claude-sonnet-5.5",
+    "promptVersion": "letter-1",
+    "createdAt": "2026-12-06T13:27:24.818Z"
+  }
+}
