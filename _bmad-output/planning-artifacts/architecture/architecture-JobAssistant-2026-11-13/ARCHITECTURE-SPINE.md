@@ -668,7 +668,6 @@ flowchart LR
 - **Cut 0** (PRD §5.1) **taken 2026-11-19** (D23): `main` is `false` in `git.deploymentEnabled`. The Hosted version stays at its last deploy, a skeleton with no AI and accounts off. A merge to `main` deploys nothing; to deploy again, set it back to `true` (and change `scripts/hosted-config.test.ts`).
 - **Keep-alive:** a cron calls `/api/health` twice a day, so the Free Supabase project doesn't pause; it pauses after 7 days without activity. GitHub disables scheduled workflows after 60 days without repository activity, so check that `keep-alive.yml` is still enabled when grading starts.
 - **Spending limit:** set a monthly limit with the AI provider when the key is created (NFR-8).
-- **Course end:** after grading, delete the Vercel project and the Supabase project (FR-23).
 - **Monitoring and backups:** none. Vercel's function logs are the only monitoring, and there are no backups.
 
 **Core entities**

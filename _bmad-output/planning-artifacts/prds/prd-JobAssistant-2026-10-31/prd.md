@@ -454,7 +454,7 @@ The Reflection Note shows how the score was reached.
 - Historikk lists Applications newest first, 20 per page. Each row shows "job title – employer", the date and the score badge with its Verdict text, so the two Verdicts never differ by colour alone. Hjem has no list of recent Applications (UX 2026-11-09).
 - Reopening an Application shows its Reflection Note and Letter read-only, with the copy buttons and the Letter download (FR-12, FR-16). History has no search, delete or rename.
 - The empty state uses the UX copy «Ingen søknader ennå. Start med din første stillingsannonse.».
-- Konto shows the Student's email, the logout button and a short note on how data is stored and when it is deleted (FR-23). It has no password change and no self-service deletion (D14).
+- Konto shows the Student's email, the logout button and a short note on how data is stored (FR-23). It has no password change and no self-service deletion (D14).
 
 **Verify:** Auto + Manual.
 
@@ -476,7 +476,6 @@ The Reflection Note shows how the score was reached.
 #### FR-23: Store as little as possible
 - Uploaded files are discarded after text extraction. Only the confirmed CV text is stored.
 - AI prompts and responses are never written to logs. Logs hold only metadata: time, token counts and errors.
-- All stored Student data is deleted when the course ends. This is a developer task, documented in the README. When grading is finished, the Hosted version is taken down and its database deleted.
 
 **Verify:** Auto (logs) + Manual.
 
@@ -935,7 +934,6 @@ Helene settled every assumption on 2026-11-08: numbers 1, 7 and 12 changed as sh
 | 7 | Minimum password length of 8; 1-hour inactivity timeout | FR-18 | Changed: 30-minute inactivity timeout; password length of 8 confirmed |
 | 8 | History shows 20 per page; Hjem shows the 3 most recent | FR-21 | Changed: 20 per page confirmed; Hjem shows no recent list, as in the UX (2026-11-14) |
 | 9 | The uploaded file is discarded and only the CV text is stored | FR-23, D12 | Confirmed |
-| 10 | All stored data is deleted when the course ends, and the Hosted version is taken down after grading | FR-23 | Confirmed |
 | 11 | Reflection Note on screen only | D4 | Confirmed |
 | 12 | Testing uses fictional CVs only until Open question 4 is answered | §8.1 | Confirmed as a rule; Open question 4 closed |
 | 13 | QA records kept in `docs/qa/`; copy threshold of 8 words | §9.2 | Confirmed |

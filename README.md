@@ -131,8 +131,6 @@ Known faults that are accepted for this version. The first three are recorded in
 - The local run keeps its data in Docker volumes on your own machine. The name, CV text and saved applications are encrypted, and passwords are stored only as hashes. The email address, dates, Match scores and the shared keyword list of each ad (words from the ad) are plain text.
 - Uploaded files are discarded once the text is taken out. AI prompts and answers are never logged.
 - `docker compose down -v` deletes the local data. If you used the developer loop, delete the `.data/` folder too. The app has no button for deleting an account.
-- **All stored Student data is deleted when the course ends.** This is the developer's task (FR-23): `docker compose down -v` and deletion of `.data/` on each machine she has run the app on.
-- **When grading is finished, the Hosted version is taken down and its database deleted:** the Vercel and Supabase projects are deleted and the `keep-alive` workflow is switched off.
 
 ## Folders
 

@@ -54,7 +54,7 @@ sources:
 | Søknad: result (phase 1 → Refleksjonsnotat) | Step 2 (score), step 3 (Letter), steps 4–5 (Gaps) | Submit | Catalogue heading, pulse plot, score block, keyword lists, then Gapanalyse and Søknadsbrev. Replaces the form on the same page. | FR-5–FR-17, FR-21 | S07, S08, S08b, M2 |
 | Saved Application | S6 | A Historikk row, the catalogue sequence link | The stored Refleksjonsnotat and Letter, read-only, with «Kopier» and «Last ned (.docx)»; no «Lag nytt utkast» (AD-8). | FR-21 | S08 layout |
 | Historikk | S6 | Nav, the «Historikk» link on a Saved Application | The catalogue register, newest first, 20 per page. | FR-21, D5 | S09, S09b, M1 |
-| Konto | S6 | Nav | E-post, entry count, «Logg ut», how data is stored and deleted. | FR-21, FR-23, D14 | S10 |
+| Konto | S6 | Nav | E-post, entry count, «Logg ut», how data is stored. | FR-21, FR-23, D14 | S10 |
 | Ikke funnet | Step 1 | Unknown URL, or another Student's record | The same message for both cases. | FR-19 | not mocked |
 | Feilside | Story 7.2 | An error thrown while a page renders | `h1` «Noe gikk galt», one sentence on what to do, «Prøv igjen» and «Til Hjem». `error.tsx` keeps the app shell; `global-error.tsx` is its own minimal document (skip link, wordmark-only header, `lang="nb"`). It never shows error details. | NFR-5 | not mocked |
 

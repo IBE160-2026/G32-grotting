@@ -63,7 +63,7 @@ Requirement IDs are the PRD's own (FR-1 to FR-31, FR-5b, NFR-1 to NFR-11) and ar
 **§6.7 Encrypted storage (S7)**
 
 - FR-22: Name, CV text, Job ad text, job title, employer, the keyword list of each Application (the `analysis` column), Evidence, Gaps, suggestions and Letter are encrypted in the database. The shared hash-keyed `keyword_lists` table is plain by design: no Student id, only words found in the ad (product owner, 2026-11-30). Only the email, dates, Match scores and technical values such as ids and counters stay in plain text. The key is a secret (NFR-7). A direct look at the database shows none of the encrypted fields in plain text. Passwords are stored only as salted, deliberately slow hashes. The trust line «CV-en din og dokumentene som lages, lagres kryptert.» is shown only once this FR is implemented.
-- FR-23: Uploaded files are discarded after extraction; only the confirmed CV text is stored. AI prompts and responses are never logged; logs hold only metadata (time, token counts, errors). All stored Student data is deleted when the course ends (a README developer task), and the Hosted version and its database are taken down after grading.
+- FR-23: Uploaded files are discarded after extraction; only the confirmed CV text is stored. AI prompts and responses are never logged; logs hold only metadata (time, token counts, errors).
 
 **§6.8 AI safeguards (built with S3)**
 
@@ -276,7 +276,7 @@ Requirement IDs are the PRD's own (FR-1 to FR-31, FR-5b, NFR-1 to NFR-11) and ar
 - UX-DR40: Registrer deg and Logg inn: fields with correct autocomplete, «Vis»/«Skjul», Tilgangskode on Registrer deg when hosted, cross-links, field-level server errors written into the error slot with focus moved there, email kept on «Feil e-post eller passord.», trust line once FR-22 is in; Logg inn prefills the email after expiry.
 - UX-DR41: Profil: catalogue heading «CV · {navn}», read-only name, file picker or paste, CV text field with two-column hint, «Lagre» unavailable while empty, «Lagret.» announced, scanned-PDF state (alert, «Velg en annen fil», focus to the empty field), restored-draft notice after expiry.
 - UX-DR42: Saved Application: the stored Reflection Note and Letter read-only with «Kopier» and «Last ned (.docx)», no «Lag nytt utkast», catalogue sequence nav (previous entry link and «Historikk»), «Ikke laget.» for a missing section, unchecked-Letter notice.
-- UX-DR43: Konto: title, stacked credits (E-post, Katalog with entry count), «Logg ut» (no confirmation; goes to Hjem logged out; client session cleared except Job ad fields), «Slik lagres dataene dine» with the four lines.
+- UX-DR43: Konto: title, stacked credits (E-post, Katalog with entry count), «Logg ut» (no confirmation; goes to Hjem logged out; client session cleared except Job ad fields), «Slik lagres dataene dine» with the three lines.
 - UX-DR44: Session expiry warning (`role="alertdialog"`): opens 2 minutes before 30 minutes of inactivity (activity = any key, pointer or input event; client renews at most every 5 minutes while active); «Fortsett økten» (primary, initial focus, Esc equals it) and «Logg ut»; replaces an open AI notice and reopens it afterwards; on run-out, «Logg inn» with the expired alert and restore notices on Søknad and Profil.
 - UX-DR45: Ikke funnet page for unknown URLs and other Students' records: `h1` «Fant ikke siden», «Den finnes ikke, eller du har ikke tilgang til den.», link «Til Hjem».
 - UX-DR46: Reduced motion: progress trace static from the start, instant chevron and tone-indicator changes, no smooth scrolling. Without the preference the trace still stops after 5 s.
@@ -309,7 +309,7 @@ Requirement IDs are the PRD's own (FR-1 to FR-31, FR-5b, NFR-1 to NFR-11) and ar
 | FR-20 | 6 | Profile and CV reuse |
 | FR-21 | 6 | Auto-save, Historikk, Saved Application, Konto (no recent list on Hjem, decision 2026-11-14) |
 | FR-22 | 6 | Encryption at rest and password hashing |
-| FR-23 | 1, 3, 6, 7 | File discarded after extraction (1); content-free logs (3); only confirmed CV stored (6); course-end deletion documented in README (7) |
+| FR-23 | 1, 3, 6, 7 | File discarded after extraction (1); content-free logs (3); only confirmed CV stored (6) |
 | FR-24 | 3, 6 | AI notice once per browser session (3); once per account (6) |
 | FR-25 | 3, 6 | Daily cap per installation (3); per Student (6) |
 | FR-26 | 3 | Contact details stripped before AI requests |
@@ -384,7 +384,7 @@ The Student registers once, keeps the CV in Profil, and finds every Application 
 
 The Examiner can run the delivered app from the README alone on a clean machine, see the frozen Hosted skeleton (D23: no AI, no Student data), and trace every feature to a requirement, with the QA evidence and the planning documents matching what was built.
 
-**FRs covered:** FR-23 (course-end deletion in README), FR-30 (README note on the frozen Hosted skeleton, grading-period check)
+**FRs covered:** FR-30 (README note on the frozen Hosted skeleton, grading-period check)
 **NFR focus:** NFR-2 (final axe and keyboard pass), NFR-4 (timed runs), NFR-7 (secret scan), NFR-9 (full README and dry run), NFR-10, NFR-11
 **Includes:** final §9.2 checklist runs for the final prompt version (SM-3, SM-5), clean-machine dry run (SM-4), check of every planning document against the app, repository clean-up
 
@@ -2199,7 +2199,7 @@ So that I know what the app keeps and can leave safely.
 
 **Given** a logged-in Student
 **When** Konto opens
-**Then** it shows the title, «E-post» and «Katalog» (entry count) as stacked credits, «Logg ut», and «Slik lagres dataene dine» with the four lines about encryption, what is stored and when it is deleted
+**Then** it shows the title, «E-post» and «Katalog» (entry count) as stacked credits, «Logg ut», and «Slik lagres dataene dine» with the three lines about encryption and what is stored
 **And** there is no password change and no account deletion
 
 **Given** «Logg ut»
@@ -2330,7 +2330,7 @@ As the Examiner,
 I want a README that gets me from a fresh clone to a running app in 15 minutes,
 So that I can grade runnability without asking anyone for help.
 
-**Covers:** NFR-9, SM-4, FR-23 (course-end deletion), FR-29, FR-30
+**Covers:** NFR-9, SM-4, FR-29, FR-30
 **Code:** `README.md`; `docs/qa/` dry-run record
 
 **Acceptance Criteria:**
@@ -2338,7 +2338,6 @@ So that I can grade runnability without asking anyone for help.
 **Given** the README
 **When** it is finished
 **Then** it covers what the app does and who it is for (with a screenshot), Docker as the one prerequisite (with the tested version), the three commands, the environment variables and how to run with a live AI key, UJ-1 and UJ-3 and the local test user, the Hosted URL with a note that it is a frozen skeleton with no AI (D23; the Access code comes with the submission), an overview of the folders, and links to the brief (marked as the approved proposal), the PRD and its §11, the UX documents, the architecture, the epics, `docs/qa/` and the session logs
-**And** it says that all stored Student data is deleted when the course ends, and that the Hosted version and its database are taken down after grading
 
 **Given** a clean machine (a fresh virtual machine, a sandbox or a classmate's computer)
 **When** someone follows only the README

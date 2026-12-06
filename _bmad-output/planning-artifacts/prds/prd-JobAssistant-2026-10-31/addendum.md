@@ -149,7 +149,7 @@ Each row points to the PRD item that holds the decision. "As D-n" means the PRD'
 | AI writes the keyword explanations in S2 | Replaced by code templates (D7) | As D7 |
 | Including the Letter in the Match score | Rejected (D8) | As D8, plus: a Letter written to the score would invite keyword stuffing |
 | Weighting required over preferred Keywords | Deferred (PRD §5.3) | Harder to explain in one line; v1 keeps every Keyword equal |
-| Account deletion and "delete my data" | Deferred (PRD §5.3) | Only the developer and the Examiner use v1, and the developer deletes all data when the course ends (FR-23) |
+| Account deletion and "delete my data" | Deferred (PRD §5.3) | Only the developer and the Examiner use v1 |
 | Local run only, with no hosting | Replaced (D23) | As D23 |
 | Local run without Docker: one language runtime and a file database (NFR-9 as of 2026-10-31) | Replaced 2026-11-13 (NFR-9) | The lecturer runs projects with Docker. Docker is then the only thing to install, and the local database is the same Postgres version as the Hosted one |
 
@@ -171,7 +171,7 @@ These follow from PRD §11. They make the UX and the PRD point to the same v1 it
 
 **«Registrer deg» and Konto** (D14)
 - «Registrer deg»: ask for name instead of username.
-- Konto: show the email, the logout button and the data note, which says data is deleted when the course ends (FR-21, FR-23). Remove the password change.
+- Konto: show the email, the logout button and the data note (FR-21, FR-23). Remove the password change.
 
 **Profil** (D11)
 - Add a paste option and an editable CV-text field with a confirm step.

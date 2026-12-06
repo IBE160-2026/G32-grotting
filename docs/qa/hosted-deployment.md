@@ -81,7 +81,6 @@ FR-30 is verified by hand. This row covers the skeleton; the core-flow walk-thro
 - GitHub disables scheduled workflows after 60 days without repository activity. Check that `keep-alive` is still enabled when grading starts.
 - Supabase Free pauses a project after 7 days without activity; the keep-alive prevents that. A paused project is resumed in the dashboard.
 - Cut 0 (PRD §5.1): applied on 2026-11-19. `main` is `false` in `git.deploymentEnabled` in `vercel.json`, so the Hosted version stays at its last deploy. To deploy again, set it back to `true` (and the test in `scripts/hosted-config.test.ts`).
-- After grading: delete the Vercel and Supabase projects (FR-23).
 - The Access code is handed in with the submission and never committed (NFR-7). To change it, edit `ACCESS_CODE` in Vercel and redeploy the latest deployment (Deployments → Redeploy; a merge to `main` deploys nothing since D23): a changed variable applies only to a new build. Everyone then needs the new code.
 - `/api/health` is open without the code on purpose (the keep-alive calls it). It answers only `ok` and `hosted`.
 - Cut 0 stops deploys but not the keep-alive. Leave the keep-alive on, so the frozen Hosted version keeps a database that is not paused.

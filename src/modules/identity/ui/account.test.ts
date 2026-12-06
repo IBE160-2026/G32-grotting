@@ -16,7 +16,7 @@ function render(entries: number) {
 }
 
 describe("UX-DR43 Konto", () => {
-  it("shows the title, the stacked credits, one button and the four lines", () => {
+  it("shows the title, the stacked credits, one button and the three lines", () => {
     const html = render(2);
     expect(html).toContain(">Konto</h1>");
     expect(html).toContain(">E-post</dt>");
@@ -27,7 +27,7 @@ describe("UX-DR43 Konto", () => {
     for (const line of messages.account.storageLines) {
       expect(html).toContain(line);
     }
-    expect(messages.account.storageLines).toHaveLength(4);
+    expect(messages.account.storageLines).toHaveLength(3);
     expect(html.match(/<button/g)).toHaveLength(1);
     expect(html).toContain(">Logg ut</button>");
   });

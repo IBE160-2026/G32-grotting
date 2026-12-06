@@ -31,7 +31,6 @@ The Examiner can run the delivered app from the README alone on a clean machine,
 **README and runnability**
 - Clean machine to running app in Test mode within 15 minutes, prerequisites included. Docker is the only prerequisite (tested version named); no paid account or API key. One command starts app and database; one runs all tests, passing on the delivery commit.
 - Contents: purpose and audience with screenshot; the three commands; environment variables and live-key run; UJ-1, UJ-3 and the local test user; Hosted URL noted as a frozen skeleton without AI (Access code comes with the submission); folder overview; links to the brief (marked approved proposal), PRD and its deviation log (§11), UX, architecture, epics, `docs/qa/` and session logs.
-- States that all stored Student data is deleted when the course ends and Hosted and its database are taken down after grading.
 - Dry run on Windows and on macOS or Linux, recording who and any limitation; preferably someone new to the project, otherwise a fresh VM with that noted.
 
 **Repository and security**

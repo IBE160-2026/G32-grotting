@@ -23,7 +23,6 @@ const STORAGE_TITLE = "Slik lagres dataene dine";
 const STORAGE_LINES = [
   "CV-en din og dokumentene som lages, lagres kryptert.",
   "Passordet ditt lagres aldri som lesbar tekst.",
-  "Alt som er lagret om deg, slettes når kurset er ferdig. Når sensuren er ferdig, tas nettversjonen ned og databasen slettes.",
   "I denne versjonen kan du ikke bytte passord eller slette kontoen selv.",
 ];
 const LOGGED_OUT_BAR = ["Hjem", "Søknad", "Logg inn", "Registrer deg"];
@@ -106,7 +105,7 @@ test.describe("Konto", () => {
     await expect(page).toHaveURL(/\/logg-inn$/);
   });
 
-  test("shows the title, the stacked credits, «Logg ut» and the four lines, with no password change or deletion", async ({
+  test("shows the title, the stacked credits, «Logg ut» and the three lines, with no password change or deletion", async ({
     page,
   }) => {
     const email = await signUp(page, "Kari Nordmann");
