@@ -23,3 +23,19 @@ Funnstedene (kun kartlagt, ingenting endret):
 
 ### Åpne punkter
 - Fjerne slettevarslene og stedene over (se `issues.md`).
+
+## 2026-12-06 kl. 12:45 — Helise-26
+
+### Oppgave
+Fjerne alle varsler om at appen og dataene slettes etter kurset, også teksten i FR-23 og README.
+
+### Plan
+- Fjerne linja i Konto, testene og alle dokumentene som er listet over.
+
+### Resultat
+- Fjernet: tredje linje i `account.storageLines` (Konto viser nå tre linjer), testene `e2e/account.spec.ts` og `account.test.ts` (tre linjer), de to punktene i README, FR-23-punktet og antakelse 10 i PRD, tilsvarende i `epics.md`, `EXPERIENCE.md`, mockupen (også «Alt slettes når kurset er ferdig» på registreringssiden), addendum, `ARCHITECTURE-SPINE.md`, `hosted-deployment.md`, `epic-7-context.md` og `spec-7-3`.
+- `tsc --noEmit` ren; `vitest` i `src/modules/identity` og `src/shared`: 441 tester bestått. Playwright-testene er ikke kjørt.
+- Kodeendringene er ikke committet (kun loggen). Arkiverte konsepter under `_archive/` og `spec-6-10` er historikk og er ikke endret.
+
+### Åpne punkter
+- `docs/qa/accounts-manual-checks.md` rad 9 sier «the four lines» og skal bli «three lines». Fila har Heles egne ukommitterte utfyllinger, så den er ikke rørt.
