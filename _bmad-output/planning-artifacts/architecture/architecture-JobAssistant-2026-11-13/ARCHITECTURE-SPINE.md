@@ -162,7 +162,7 @@ flowchart TD
     - `compose.yaml`, `.env.example` and the README never set `FEATURE_*`. The environment only overrides a default, on Vercel or for a cut.
     - A cut means the flag stays off.
   - Code checks flags only through `config.features` (server) or `RunMode.features` (client).
-  - `aiNotice.version` is `notice-<n>:<provider>:<retentionDays or unknown>:<fallback or no-fallback>`. It changes whenever the provider, the retention period or `keywordFallback` changes, and whenever the notice text changes, because the `notice-<n>` prefix is raised by hand (it is `notice-4` now: «for denne kontoen» with accounts on).
+  - `aiNotice.version` is `notice-<n>:<provider>:<retentionDays or unknown>:<fallback or no-fallback>`. It changes whenever the provider, the retention period or `keywordFallback` changes, and whenever the notice text changes, because the `notice-<n>` prefix is raised by hand (it is `notice-5` now: the Gapanalyse is named beside the Letter, 2026-12-06; `notice-4` was «for denne kontoen» with accounts on).
 
 ### AD-5 — The Keyword engine is the only judge of "the same word"
 

@@ -36,7 +36,7 @@ export const messages = {
     // «Ingenting sendes før du godtar» is the promise the server also keeps:
     // runAi refuses without the accepted version.
     body: (provider: string, host: string) =>
-      `For å skrive søknadsbrevet sender vi CV-teksten og annonsen til ${provider}, en mellomtjeneste som sender dem videre til ${host}, som kjører KI-modellen. Ingenting er sendt ennå, og ingenting sendes før du godtar.`,
+      `For å skrive gapanalysen og søknadsbrevet sender vi CV-teksten og annonsen til ${provider}, en mellomtjeneste som sender dem videre til ${host}, som kjører KI-modellen. Ingenting er sendt ennå, og ingenting sendes før du godtar.`,
     // Names of the companies, as the Student reads them.
     provider: { openrouter: "OpenRouter" } as Record<string, string>,
     host: "Google (Vertex AI) eller Amazon (Bedrock)",
