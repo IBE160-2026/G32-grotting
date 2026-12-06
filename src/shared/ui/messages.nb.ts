@@ -36,7 +36,7 @@ export const messages = {
     // «Ingenting sendes før du godtar» is the promise the server also keeps:
     // runAi refuses without the accepted version.
     body: (provider: string, host: string) =>
-      `For å skrive søknadsbrevet sender vi CV-teksten og annonsen til ${provider}, en mellomtjeneste som sender dem videre til ${host}, som kjører KI-modellen. Ingenting er sendt ennå, og ingenting sendes før du godtar.`,
+      `For å skrive gapanalysen og søknadsbrevet sender vi CV-teksten og annonsen til ${provider}, en mellomtjeneste som sender dem videre til ${host}, som kjører KI-modellen. Ingenting er sendt ennå, og ingenting sendes før du godtar.`,
     // Names of the companies, as the Student reads them.
     provider: { openrouter: "OpenRouter" } as Record<string, string>,
     host: "Google (Vertex AI) eller Amazon (Bedrock)",
@@ -170,7 +170,7 @@ export const messages = {
       credentials: "Feil e-post eller passord.",
     },
   },
-  // Konto (Story 6.10, FR-21, FR-23, UX-DR43). The four lines are those of mock
+  // Konto (Story 6.10, FR-21, FR-23, UX-DR43). The three lines are those of mock
   // S10; none says more about keeping or deleting than the mock does.
   account: {
     title: "Konto",
@@ -187,7 +187,6 @@ export const messages = {
     storageLines: [
       "CV-en din og dokumentene som lages, lagres kryptert.",
       "Passordet ditt lagres aldri som lesbar tekst.",
-      "Alt som er lagret om deg, slettes når kurset er ferdig. Når sensuren er ferdig, tas nettversjonen ned og databasen slettes.",
       "I denne versjonen kan du ikke bytte passord eller slette kontoen selv.",
     ],
   },

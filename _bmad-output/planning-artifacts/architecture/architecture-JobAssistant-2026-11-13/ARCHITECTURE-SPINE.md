@@ -162,7 +162,7 @@ flowchart TD
     - `compose.yaml`, `.env.example` and the README never set `FEATURE_*`. The environment only overrides a default, on Vercel or for a cut.
     - A cut means the flag stays off.
   - Code checks flags only through `config.features` (server) or `RunMode.features` (client).
-  - `aiNotice.version` is `notice-<n>:<provider>:<retentionDays or unknown>:<fallback or no-fallback>`. It changes whenever the provider, the retention period or `keywordFallback` changes, and whenever the notice text changes, because the `notice-<n>` prefix is raised by hand (it is `notice-4` now: «for denne kontoen» with accounts on).
+  - `aiNotice.version` is `notice-<n>:<provider>:<retentionDays or unknown>:<fallback or no-fallback>`. It changes whenever the provider, the retention period or `keywordFallback` changes, and whenever the notice text changes, because the `notice-<n>` prefix is raised by hand (it is `notice-5` now: the Gapanalyse is named beside the Letter, 2026-12-06; `notice-4` was «for denne kontoen» with accounts on).
 
 ### AD-5 — The Keyword engine is the only judge of "the same word"
 
@@ -668,7 +668,6 @@ flowchart LR
 - **Cut 0** (PRD §5.1) **taken 2026-11-19** (D23): `main` is `false` in `git.deploymentEnabled`. The Hosted version stays at its last deploy, a skeleton with no AI and accounts off. A merge to `main` deploys nothing; to deploy again, set it back to `true` (and change `scripts/hosted-config.test.ts`).
 - **Keep-alive:** a cron calls `/api/health` twice a day, so the Free Supabase project doesn't pause; it pauses after 7 days without activity. GitHub disables scheduled workflows after 60 days without repository activity, so check that `keep-alive.yml` is still enabled when grading starts.
 - **Spending limit:** set a monthly limit with the AI provider when the key is created (NFR-8).
-- **Course end:** after grading, delete the Vercel project and the Supabase project (FR-23).
 - **Monitoring and backups:** none. Vercel's function logs are the only monitoring, and there are no backups.
 
 **Core entities**

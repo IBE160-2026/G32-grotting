@@ -23,7 +23,7 @@ deferred:
 
 ## Intent
 
-**Problem:** The Examiner installs and runs the app from `README.md` alone (NFR-9, SM-4, examiner criterion 6). The README has the run commands but lacks the purpose and screenshot, the environment variables, the journeys UJ-1 and UJ-3, the folder overview, the document links, the course-end deletion (FR-23) and the accepted limits, and no dry-run record exists.
+**Problem:** The Examiner installs and runs the app from `README.md` alone (NFR-9, SM-4, examiner criterion 6). The README has the run commands but lacks the purpose and screenshot, the environment variables, the journeys UJ-1 and UJ-3, the folder overview, the document links, the accepted limits, and no dry-run record exists.
 
 **Approach:** Finish the README with every item of the Story 7.3 criterion, checked against the code and files it describes; take one screenshot from the Playwright server in Test mode with the Example pair; and write `docs/qa/clean-machine-dry-run.md` with the steps, timing fields and empty Windows and macOS/Linux rows for a person, plus separate rows for what `ci` and Claude did.
 
@@ -65,13 +65,13 @@ Facts gathered while planning (2026-12-01), for the README and the record:
 
 **Execution:**
 - `docs/screenshot-soknad.png` -- new: the result of «Bruk eksempelet» on the Playwright-style server (Test mode, accounts on, test user), viewport screenshot; no personal data.
-- `README.md` -- rewrite: what the app does and for whom, screenshot; Docker prerequisite with tested version and how to get the repository without other installs; the three commands; test user; UJ-1 and UJ-3 steps (Test mode behaviour included); environment variables and live-key run; Hosted note (frozen skeleton, no AI, Access code with the submission); accepted limits; data and course-end deletion (FR-23), Hosted and database taken down after grading; folder overview; links; developer loop.
+- `README.md` -- rewrite: what the app does and for whom, screenshot; Docker prerequisite with tested version and how to get the repository without other installs; the three commands; test user; UJ-1 and UJ-3 steps (Test mode behaviour included); environment variables and live-key run; Hosted note (frozen skeleton, no AI, Access code with the submission); accepted limits; data stored and how to delete the local data; folder overview; links; developer loop.
 - `docs/qa/clean-machine-dry-run.md` -- new: pass criteria, the steps with a time field each, run-condition fields (who, knows the project, machine, limitation), empty rows for Windows and for macOS or Linux; Claude's own rows (links, commands, screenshot, Docker test, Hosted GET); a separate `ci` row saying why it is not the dry run.
 - `docs/qa/accounts-manual-checks.md`, `docs/qa/timing-accessibility-language.md` -- correct only the phone instruction (procedure text, no result row touched).
 - `_bmad-output/implementation-artifacts/sprint-status.yaml` -- `7-3-...: review`, `last_updated`.
 
 **Acceptance Criteria:**
-- Given the README, when its items are compared with the Story 7.3 criterion, then each of: purpose and audience with screenshot, Docker with tested version, three commands, environment variables and live-key run, UJ-1, UJ-3, test user, Hosted note, folder overview, brief (marked approved proposal), PRD and §11, UX, architecture, epics, `docs/qa/`, session logs, course-end deletion and take-down is present.
+- Given the README, when its items are compared with the Story 7.3 criterion, then each of: purpose and audience with screenshot, Docker with tested version, three commands, environment variables and live-key run, UJ-1, UJ-3, test user, Hosted note, folder overview, brief (marked approved proposal), PRD and §11, UX, architecture, epics, `docs/qa/` and session logs is present.
 - Given every relative link and image in the README and the dry-run record, when resolved from its file, then the target is a file or folder tracked by git, and every heading anchor exists.
 - Given the three README commands, when compared with `compose.yaml` and `ci.yml`, then the services and flags exist and the differences from `ci` are written in the record.
 - Given the dry-run record, when read, then every cell that needs a person is empty or «ikke kjørt», and every filled result names Claude, the date, what was run and what it does not cover.

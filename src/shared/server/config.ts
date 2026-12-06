@@ -265,9 +265,9 @@ export function parseConfig(env: Record<string, string | undefined>): Config {
         // Bump this prefix whenever the notice text in messages.nb.ts changes
         // (Story 3.6 wrote the first text; Story 3.11 added the sentence that
         // the Job ad, never the CV, is sent for Keywords; 2026-12-01 changed
-        // the «asked once» line for accounts), so earlier consents stop
-        // counting.
-        "notice-4",
+        // the «asked once» line for accounts; 2026-12-06 named the Gapanalyse
+        // beside the Letter), so earlier consents stop counting.
+        "notice-5",
         encodeURIComponent(providerName),
         retentionDays === null ? "unknown" : String(retentionDays),
         features.keywordFallback ? "fallback" : "no-fallback",
