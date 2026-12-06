@@ -434,7 +434,7 @@ flowchart LR
     3. FR-17 runs. A suggestion that fails it becomes `null`, and the citation and explanation stay.
     4. When `features.rewording` is off, every `suggestion` is set to `null` and FR-17 is skipped.
   - Downgrades and discards are logged as counts only.
-  - **Tone rules:** `checkTone` runs only in the automated tests (the Cached Letter for each Tone, `letter/server/cached-letters.test.ts`). As built it has no caller in `scripts/qa-compare.ts` or in any route: a live Letter's Tone is judged by the manual checklist item L6, and its length (250–400 words) is asked for by the prompt and not checked at run time. It is never shown to the Student and never triggers a retry.
+  - **Tone rules:** `checkTone` runs only in the automated tests (the Cached Letter for each Tone, `letter/server/cached-letters.test.ts`). As built it has no caller in `scripts/qa-compare.ts` or in any route: a live Letter's Tone is judged by the manual checklist item L6, and its length (250–400 words, 200 accepted as the lower bound, D30) is asked for by the prompt and not checked at run time. It is never shown to the Student and never triggers a retry.
 
 ### AD-15 — Fixtures, Cached responses and prompt versions
 
