@@ -153,7 +153,7 @@ Get-ChildItem "$run/*/gaps.json" | ForEach-Object {
 
 Compare with `data/fixtures/<fixture-id>/cv.txt`, `ad.txt`, `meta.json` (job title and employer, L4) and `answer-key.json`. The expected result of each item is in [rewording-manual-checks.md](rewording-manual-checks.md) and PRD §9.2.
 
-- **L3** (no run of 8 or more words from the ad) and **L7** (the FR-11 flags, from `checkLetter`): Claude can run both offline on the committed run folder with no AI request, as L3 was checked on 2026-11-22 and L7 on 2026-11-30. There is no script for it in the repository. Write the tester as «Claude + Helene».
+- **L3** (no run of 8 or more words from the ad) and **L7** (the FR-11 flags, from `checkLetter`): Claude can run both offline on the committed run folder with no AI request, as L3 was checked on 2026-11-22 and L7 on 2026-11-30: `npm run qa:letters -- --dir $run` (`scripts/qa-letter-checks.ts`) prints, per Letter, the longest run copied from the ad (L3, fails from 8 words), the word count (for L5, a count only) and the FR-11 flags (L7, against both the code-only and the Answer key's Missing keywords). A flag is something to read, not a verdict (D28). Write the tester as «Claude + Helene».
 - **G2 and G4** come from `qa-compare.txt`.
 - The files are the raw answers. When `qa-compare.txt` reports a gap downgraded by FR-15 or a suggestion discarded by FR-17, the Student would not see it as written; note this where it matters for G1 or R1–R3.
 

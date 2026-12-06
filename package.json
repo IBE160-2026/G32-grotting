@@ -24,7 +24,8 @@
     "db:migrate": "tsx --conditions=react-server scripts/migrate.ts",
     "fixtures:extract": "tsx scripts/extract-fixture-cv.ts",
     "fixtures:record": "tsx scripts/record-cached.ts",
-    "qa:compare": "tsx --conditions=react-server scripts/qa-compare.ts"
+    "qa:compare": "tsx --conditions=react-server scripts/qa-compare.ts",
+    "qa:letters": "tsx --conditions=react-server scripts/qa-letter-checks.ts"
   },
   "dependencies": {
     "@electric-sql/pglite": "0.4.6",
