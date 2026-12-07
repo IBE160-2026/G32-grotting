@@ -29,7 +29,7 @@
 # - Dev moves story to 'review', then runs code-review (fresh context, different LLM recommended)
 # - Retrospective appends its action items to action_items; the status view surfaces open ones
 generated: 11-14-2026 19:13
-last_updated: 12-05-2026 12:50
+last_updated: 12-07-2026 17:33
 project: JobAssistant
 project_key: NOKEY
 tracking_system: file-system
@@ -110,7 +110,7 @@ development_status:
   epic-6-retrospective: done
 
   epic-7: in-progress
-  7-1-record-the-final-checklist-runs: review
+  7-1-record-the-final-checklist-runs: done
   7-2-check-timing-accessibility-and-language-on-the-finished-app: review
   7-3-finish-the-readme-and-do-a-clean-machine-dry-run: review
   7-4-clean-the-repository-and-scan-for-secrets: review

@@ -1,0 +1,76 @@
+{
+  "data": {
+    "gaps": [
+      {
+        "keyword": "TypeScript",
+        "kind": "real",
+        "explanation": "Annonsen krever at du bruker TypeScript sammen med React i frontend-arbeidet. CV-en viser ikke TypeScript, verken under ferdigheter, emner eller prosjekt.",
+        "citation": null,
+        "suggestion": null
+      },
+      {
+        "keyword": "REST-API",
+        "kind": "real",
+        "explanation": "Annonsen ber om at du kan jobbe med REST-API-er, siden frontend-løsningene henter data fra tjenester. CV-en viser ikke arbeid med API-er eller datakall.",
+        "citation": null,
+        "suggestion": null
+      },
+      {
+        "keyword": "pull requests",
+        "kind": "rewordable",
+        "explanation": "Annonsen ber om erfaring med samarbeid i pull requests, som er vanlig arbeidsmåte i teamet. Linjen din om gjennomgang av endringer før sammenslåing dekker trolig dette – vurder å ta det med.",
+        "citation": "Vi brukte Git og GitHub, og alle endringer ble gjennomgått av et annet gruppemedlem før de ble slått sammen.",
+        "suggestion": "Brukte Git og GitHub i gruppeprosjekt der alle endringer ble gjennomgått av et annet gruppemedlem før de ble slått sammen."
+      },
+      {
+        "keyword": "testing",
+        "kind": "rewordable",
+        "explanation": "Annonsen sier at du jobber tett med testere og skal ha erfaring med testing. Prosjektlinjen om at du skrev tester for skjemaene dekker trolig dette – vurder å ta det med.",
+        "citation": "Jeg skrev enkle tester for skjemaene våre.",
+        "suggestion": "Skrev enkle tester for skjemaene i semesterprosjektet."
+      },
+      {
+        "keyword": "responsive nettsider",
+        "kind": "rewordable",
+        "explanation": "Annonsen ber om at du bygger responsive nettsider som fungerer godt på mobil, noe som er sentralt for kundenes løsninger. Emnet Webutvikling 1 dekker trolig dette – vurder å ta det med.",
+        "citation": "Bygde en nettside som\ntilpasser seg mobilskjermer.",
+        "suggestion": "Bygde en responsiv nettside i HTML, CSS og JavaScript som tilpasser seg mobilskjermer."
+      },
+      {
+        "keyword": "stakeholders",
+        "kind": "rewordable",
+        "explanation": "Annonsen sier at du skal følge opp stakeholders i kundens organisasjon sammen med prosjektlederen. Linjen om møter med organisasjonen i prosjektet dekker trolig dette – vurder å ta det med.",
+        "citation": "Vi hadde møter med organisasjonen hver andre uke, og jeg viste frem og\nforklarte hva vi hadde laget.",
+        "suggestion": "Hadde jevnlige møter med stakeholders i organisasjonen og viste frem og forklarte hva vi hadde laget."
+      },
+      {
+        "keyword": "testing av frontend-kode",
+        "kind": "rewordable",
+        "explanation": "Annonsen ber om erfaring med testing av frontend-kode, siden du skal levere kvalitet i brukergrensesnittet. Prosjektlinjen om tester for skjemaene dekker trolig dette – vurder å ta det med.",
+        "citation": "Jeg skrev enkle tester for skjemaene våre.",
+        "suggestion": "Skrev enkle tester for frontend-skjemaene i semesterprosjektet."
+      },
+      {
+        "keyword": "tilgjengelighet",
+        "kind": "rewordable",
+        "explanation": "Annonsen ber om at du bryr deg om universell utforming og tilgjengelighet, slik at løsningene kan brukes av alle. Emnet Brukeropplevelse dekker trolig dette – vurder å ta det med.",
+        "citation": "Brukeropplevelse: Prototyping i Figma og universell utforming av\nnettsider.",
+        "suggestion": "Brukeropplevelse: prototyping i Figma og universell utforming av nettsider for tilgjengelighet."
+      },
+      {
+        "keyword": "REST API-er",
+        "kind": "real",
+        "explanation": "Annonsen ber om at du kan jobbe med REST API-er, siden frontend skal koble seg til tjenester. CV-en viser ikke arbeid med API-er, bare databaser og SQL.",
+        "citation": null,
+        "suggestion": null
+      }
+    ]
+  },
+  "meta": {
+    "source": "live",
+    "provider": "openrouter",
+    "model": "anthropic/claude-sonnet-5.5",
+    "promptVersion": "gaps-4",
+    "createdAt": "2026-12-06T13:24:33.744Z"
+  }
+}

@@ -37,7 +37,7 @@ Requirement IDs are the PRD's own (FR-1 to FR-31, FR-5b, NFR-1 to NFR-11) and ar
 
 **§6.3 Letter (S3)**
 
-- FR-9: One AI request writes a bokmål Letter to the employer for the named job, 250–400 words, built on 2–3 concrete CV examples that best match the ad. It uses only qualifications traceable to the CV text. It is labelled «Utkast skrevet med KI – les gjennom og tilpass før du sender.». The sign-off uses the Profile name, or a visible placeholder without a Profile.
+- FR-9: One AI request writes a bokmål Letter to the employer for the named job, 250–400 words asked for (200 accepted as the lower bound, D30), built on 2–3 concrete CV examples that best match the ad. It uses only qualifications traceable to the CV text. It is labelled «Utkast skrevet med KI – les gjennom og tilpass før du sender.». The sign-off uses the Profile name, or a visible placeholder without a Profile.
 - FR-10: The Student picks one of three Tones before generating; «Formell» is the default. Testable rules: a «Formell» Letter has none of the anecdote markers on a code list; a «Personlig» Letter has at least one motivation phrase from a code list; a «Direkte» Letter is at most 300 words and its first sentence contains a Matched keyword. The Tone shown equals the Tone stored, including after «Lag nytt utkast» and on reopening.
 - FR-11 (Integrity guard): once both AI requests have finished, the Keyword engine scans the Letter, skipping the job title and employer. A Missing keyword is allowed only if Gap analysis made it a Rewordable gap whose citation passed FR-15; every other Missing keyword is an Unsupported claim (all of them if Gap analysis failed or S4 is absent). Upgrade words that appear in the Letter but not in the CV text are flagged too (other forms count as the same word). Each flagged word is highlighted with a warning; the Student decides.
 - FR-12: The Letter is shown read-only with «Kopier» and «Last ned (.docx)». The file name is ASCII-only, for example `violet-hansen-soknadsbrev-nordic-digital-2026.docx`. «Lag nytt utkast» generates a new Letter that replaces the previous one in the Application and counts toward the Daily cap.
@@ -1346,7 +1346,7 @@ So that I can see the whole core flow at no cost.
 **Given** `checkTone` and the code lists of anecdote markers and motivation phrases in `integrity/core`
 **When** the Cached Letters are tested
 **Then** «Formell» has no anecdote marker, «Personlig» has at least one motivation phrase, and «Direkte» is at most 300 words with a Matched keyword in its first sentence
-**And** every Cached Letter is 250–400 words and has one `{{SIGNATUR}}` token
+**And** every Cached Letter is 200–400 words (D30; 200–300 for «Direkte») and has one `{{SIGNATUR}}` token
 
 **Given** CI
 **When** the Example pair's cached `promptVersion` differs from the current Letter `PROMPT_VERSION`

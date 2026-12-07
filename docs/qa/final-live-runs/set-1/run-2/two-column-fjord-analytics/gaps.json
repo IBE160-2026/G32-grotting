@@ -1,0 +1,34 @@
+{
+  "data": {
+    "gaps": [
+      {
+        "keyword": "prosjektledelse",
+        "kind": "real",
+        "explanation": "Annonsen ber om erfaring med prosjektledelse og å holde orden på fremdrift og frister. CV-en viser at gruppen delte oppgaver og hadde ukentlige møter, men ikke at du ledet prosjektet, og emnet om ledelse er teori.",
+        "citation": null,
+        "suggestion": null
+      },
+      {
+        "keyword": "skriver rapporter",
+        "kind": "real",
+        "explanation": "Annonsen ber om at du skriver korte, tydelige rapporter som kundene forstår. CV-en sier bare at gruppen leverte en rapport, ikke at du skrev den eller hvordan den var utformet.",
+        "citation": null,
+        "suggestion": null
+      },
+      {
+        "keyword": "Python",
+        "kind": "real",
+        "explanation": "Annonsen nevner Python som et pluss. CV-en viser ikke Python, bare SQL, Power BI, Excel og R.",
+        "citation": null,
+        "suggestion": null
+      }
+    ]
+  },
+  "meta": {
+    "source": "live",
+    "provider": "openrouter",
+    "model": "anthropic/claude-sonnet-5.5",
+    "promptVersion": "gaps-4",
+    "createdAt": "2026-12-06T13:26:44.552Z"
+  }
+}

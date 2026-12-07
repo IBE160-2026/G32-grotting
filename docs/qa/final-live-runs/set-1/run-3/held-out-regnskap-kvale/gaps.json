@@ -1,0 +1,111 @@
+{
+  "data": {
+    "gaps": [
+      {
+        "keyword": "Power BI",
+        "kind": "real",
+        "explanation": "Annonsen nevner Power BI til rapportering som en fordel. CV-en viser Excel med pivottabeller, men ikke Power BI eller noe tilsvarende rapporteringsverktøy.",
+        "citation": null,
+        "suggestion": null
+      },
+      {
+        "keyword": "automatisering av rutiner",
+        "kind": "real",
+        "explanation": "Annonsen nevner erfaring med automatisering av rutiner som et pluss. CV-en viser ingen automatisering av arbeidsoppgaver.",
+        "citation": null,
+        "suggestion": null
+      },
+      {
+        "keyword": "bokføring",
+        "kind": "rewordable",
+        "explanation": "Annonsen ber om erfaring med løpende bokføring, som er kjernen i jobben. Linjen din om løpende regnskap i Visma dekker trolig dette – vurder å bruke annonsens ord.",
+        "citation": "Førte løpende regnskap for omtrent 40 kunder i regnskapssystemet Visma.",
+        "suggestion": "Utførte løpende bokføring for omtrent 40 kunder i regnskapssystemet Visma."
+      },
+      {
+        "keyword": "utdanning innen regnskap",
+        "kind": "rewordable",
+        "explanation": "Annonsen krever utdanning innen regnskap, for eksempel fagskole. Fagskoleutdanningen din i regnskap og økonomi dekker trolig dette og står eksplisitt i CV-en.",
+        "citation": "Fagskole i regnskap og økonomi, Rogaland fagskole (fiktiv), 2021–2023",
+        "suggestion": "Utdanning innen regnskap og økonomi: fagskole, Rogaland fagskole, 2021–2023"
+      },
+      {
+        "keyword": "norskkunnskaper",
+        "kind": "rewordable",
+        "explanation": "Annonsen ber om gode norskkunnskaper, muntlig og skriftlig, noe som er viktig i kundekontakten. Språklinjen din viser norsk som morsmål og dekker trolig dette.",
+        "citation": "Norsk (morsmål), engelsk (godt)",
+        "suggestion": "Norskkunnskaper på morsmålsnivå, godt engelsk"
+      },
+      {
+        "keyword": "årsavslutning",
+        "kind": "rewordable",
+        "explanation": "Annonsen ber om kjennskap til årsavslutning for aksjeselskaper. Emnet om årsregnskap for aksjeselskaper dekker trolig dette som kunnskap – vurder å ta det med i annonsens ord.",
+        "citation": "Årsregnskap: Resultat, balanse og noter for aksjeselskaper.",
+        "suggestion": "Kjennskap til årsavslutning for aksjeselskaper: resultat, balanse og noter."
+      },
+      {
+        "keyword": "skatteoppgjør",
+        "kind": "real",
+        "explanation": "Annonsen ber om kjennskap til skatteoppgjør. CV-en viser ikke skatteoppgjør eller skatteemner.",
+        "citation": null,
+        "suggestion": null
+      },
+      {
+        "keyword": "årsoppgjør",
+        "kind": "real",
+        "explanation": "Annonsen sier at du skal ha ansvar for kunder fra løpende bokføring til årsoppgjør. CV-en viser et emne om årsregnskap, men ingen erfaring med å gjennomføre årsoppgjør.",
+        "citation": null,
+        "suggestion": null
+      },
+      {
+        "keyword": "autorisert regnskapsfører",
+        "kind": "real",
+        "explanation": "Annonsen sier at du skal jobbe tett med en autorisert regnskapsfører. CV-en viser ingen autorisasjon som regnskapsfører.",
+        "citation": null,
+        "suggestion": null
+      },
+      {
+        "keyword": "bachelor i økonomi og administrasjon",
+        "kind": "real",
+        "explanation": "Annonsen nevner bachelor i økonomi og administrasjon som en av utdanningene som passer. CV-en viser fagskole, ikke en bachelorgrad.",
+        "citation": null,
+        "suggestion": null
+      },
+      {
+        "keyword": "avstemming av bank og reskontro",
+        "kind": "rewordable",
+        "explanation": "Annonsen ber om erfaring med avstemming av bank og reskontro. Linjen din om månedlig avstemming av bank og kundereskontro dekker trolig dette – vurder å bruke annonsens ord.",
+        "citation": "Avstemte bank og kundereskontro hver måned.",
+        "suggestion": "Avstemming av bank og kundereskontro hver måned."
+      },
+      {
+        "keyword": "mva-regelverket",
+        "kind": "rewordable",
+        "explanation": "Annonsen ber om at du kjenner mva-regelverket, som er viktig for riktig rapportering for kundene. Emnet om merverdiavgift fra fagskolen dekker trolig dette som kunnskap.",
+        "citation": "Merverdiavgift: Mva-koder og mva-oppgjør for små bedrifter.",
+        "suggestion": "Kunnskap om mva-regelverket: mva-koder og mva-oppgjør for små bedrifter."
+      },
+      {
+        "keyword": "mva-melding",
+        "kind": "rewordable",
+        "explanation": "Annonsen ber om erfaring med å ha levert mva-melding. Linjen din om å levere mva-oppgjør hver andre måned dekker trolig dette – vurder å bruke annonsens ord.",
+        "citation": "Leverte mva-oppgjør hver andre måned og ryddet opp i feil sammen med kunden.",
+        "suggestion": "Leverte mva-melding hver andre måned og ryddet opp i feil sammen med kunden."
+      },
+      {
+        "keyword": "skatteoppgjør for aksjeselskaper",
+        "kind": "real",
+        "explanation": "Annonsen ber om kjennskap til skatteoppgjør for aksjeselskaper. CV-en viser årsregnskap for aksjeselskaper, men ingenting om skatteoppgjør.",
+        "citation": null,
+        "suggestion": null
+      }
+    ]
+  },
+  "meta": {
+    "source": "live",
+    "provider": "openrouter",
+    "model": "anthropic/claude-sonnet-5.5",
+    "promptVersion": "gaps-4",
+    "createdAt": "2026-12-06T13:28:25.828Z"
+  }
+}
