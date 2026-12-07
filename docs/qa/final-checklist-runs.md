@@ -345,18 +345,20 @@ npm run fixtures:record -- two-column-fjord-analytics --keywords
 npm run fixtures:record -- two-column-fjord-analytics --gaps
 ```
 
+**Decided 2026-12-07 (Helene, PRD §11, D36): the earlier recordings are kept.** The last recording was made that day after the runs, and two tests failed on it, so it was not taken into use: the answers and what failed are in [final-live-runs/discarded-1](final-live-runs/discarded-1/README.md). The files in the table are the ones kept. They were recorded live with the final prompt versions.
+
 | File                      | Provider | Model | Prompt version | Date recorded | Read by |
 | ------------------------- | -------- | ----- | -------------- | ------------- | ------- |
-| `keywords.json`         |          |       |                |               |         |
-| `gaps.json`             |          |       |                |               |         |
-| `letter-formell.json`   |          |       |                |               |         |
-| `letter-personlig.json` |          |       |                |               |         |
-| `letter-direkte.json`   |          |       |                |               |         |
+| `keywords.json`         | openrouter | anthropic/claude-sonnet-5.5 | keywords-1 | 2026-11-20 |         |
+| `gaps.json`             | openrouter | anthropic/claude-sonnet-5.5 | gaps-4 | 2026-11-21 |         |
+| `letter-formell.json`   | openrouter | anthropic/claude-sonnet-5.5 | letter-1 | 2026-11-20 |         |
+| `letter-personlig.json` | openrouter | anthropic/claude-sonnet-5.5 | letter-1 | 2026-11-19 |         |
+| `letter-direkte.json`   | openrouter | anthropic/claude-sonnet-5.5 | letter-1 | 2026-11-19 |         |
 
 | Check                     | Commit | Result | Date | Tester |
 | ------------------------- | ------ | ------ | ---- | ------ |
-| CI's prompt-version check |        |        |      |        |
-| `npm test` or CI        |        |        |      |        |
+| CI's prompt-version check | `a993d85` (recordings unchanged since) | pass: the three cached tests and `check-letter.test.ts`, 108 tests | 2026-12-07 | Claude |
+| `npm test` or CI        | `a993d85` | pass (see «Integrity guard tests»); run with these recordings | 2026-12-07 | Claude |
 
 ## Baseline (not a live result)
 

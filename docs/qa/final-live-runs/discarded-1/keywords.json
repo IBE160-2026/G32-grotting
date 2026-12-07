@@ -1,0 +1,31 @@
+{
+  "data": {
+    "keywords": [
+      "frontendutvikler",
+      "React",
+      "TypeScript",
+      "HTML",
+      "CSS",
+      "responsive nettsider",
+      "Git",
+      "pull requests",
+      "testing av frontend-kode",
+      "universell utforming",
+      "tilgjengelighet",
+      "REST API",
+      "bachelor i informatikk",
+      "webutvikling",
+      "Figma",
+      "Agile",
+      "sprinter",
+      "stakeholders"
+    ]
+  },
+  "meta": {
+    "source": "live",
+    "provider": "openrouter",
+    "model": "anthropic/claude-sonnet-5.5",
+    "promptVersion": "keywords-1",
+    "createdAt": "2026-12-07T16:25:16.797Z"
+  }
+}
