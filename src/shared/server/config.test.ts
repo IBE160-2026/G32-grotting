@@ -129,11 +129,8 @@ describe("FR-27 mode detection", () => {
     expect(parseConfig({ FEATURE_GAPS: "false" }).features.gaps).toBe(false);
   });
 
-  it("keeps the Gap analysis off on Hosted, which has no AI (D23), whatever the environment says", () => {
-    expect(parseConfig(hostedEnv).features.gaps).toBe(false);
-    expect(
-      parseConfig({ ...hostedEnv, FEATURE_GAPS: "true" }).features.gaps,
-    ).toBe(false);
+  it("has the Gap analysis on by default on Hosted too, and FEATURE_GAPS can turn it off (D23 amended)", () => {
+    expect(parseConfig(hostedEnv).features.gaps).toBe(true);
     expect(
       parseConfig({ ...hostedEnv, FEATURE_GAPS: "false" }).features.gaps,
     ).toBe(false);
@@ -153,12 +150,8 @@ describe("FR-27 mode detection", () => {
     );
   });
 
-  it("keeps rewording off on Hosted, which has no AI (D23), whatever the environment says", () => {
-    expect(parseConfig(hostedEnv).features.rewording).toBe(false);
-    expect(
-      parseConfig({ ...hostedEnv, FEATURE_REWORDING: "true" }).features
-        .rewording,
-    ).toBe(false);
+  it("has rewording on by default on Hosted too, and FEATURE_REWORDING can turn it off (D23 amended)", () => {
+    expect(parseConfig(hostedEnv).features.rewording).toBe(true);
     expect(
       parseConfig({ ...hostedEnv, FEATURE_REWORDING: "false" }).features
         .rewording,
@@ -174,10 +167,10 @@ describe("FR-27 mode detection", () => {
     ).toBe(false);
   });
 
-  it("keeps the Keyword fallback off on Hosted, which has no AI (D23)", () => {
-    expect(parseConfig(hostedEnv).features.keywordFallback).toBe(false);
+  it("has the Keyword fallback on by default on Hosted too (D23 amended)", () => {
+    expect(parseConfig(hostedEnv).features.keywordFallback).toBe(true);
     expect(
-      parseConfig({ ...hostedEnv, FEATURE_KEYWORD_FALLBACK: "true" }).features
+      parseConfig({ ...hostedEnv, FEATURE_KEYWORD_FALLBACK: "false" }).features
         .keywordFallback,
     ).toBe(false);
   });
@@ -314,15 +307,16 @@ describe("NFR-7 startup fails on bad Hosted config (AD-3)", () => {
     ).toThrow(/^(?!.*secret-key-value)/);
   });
 
-  it("accepts a complete AI config on Hosted: the deploy, not this rule, keeps AI off", () => {
-    expect(() =>
-      parseConfig({
-        ...hostedEnv,
-        AI_PROVIDER: "openrouter",
-        AI_API_KEY: "k",
-        AI_MODEL: "m",
-      }),
-    ).not.toThrow();
+  it("goes live on Hosted with a complete AI config, and stays in Test mode with none", () => {
+    const live = parseConfig({
+      ...hostedEnv,
+      AI_PROVIDER: "openrouter",
+      AI_API_KEY: "k",
+      AI_MODEL: "m",
+    });
+    expect(live.testMode).toBe(false);
+    expect(live.ai.adapter).toBe("live");
+    expect(parseConfig(hostedEnv).testMode).toBe(true);
   });
 
   it("never prints an AI value in the Hosted AI errors", () => {
@@ -395,7 +389,11 @@ describe("NFR-7 Hosted start stops on bad config (AD-3)", () => {
 
   it("does nothing on a good config or off the Node runtime", () => {
     const { exit } = spies();
-    assertStartupConfig({ NEXT_RUNTIME: "nodejs", ...hostedEnv });
+    assertStartupConfig({
+      NEXT_RUNTIME: "nodejs",
+      ...hostedEnv,
+      ENCRYPTION_KEY: "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=",
+    });
     assertStartupConfig({ NEXT_RUNTIME: "edge", APP_ENV: "hosted" });
     expect(exit).not.toHaveBeenCalled();
     vi.restoreAllMocks();

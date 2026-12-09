@@ -103,15 +103,15 @@ The «Testmodus» banner is then gone. Live requests are paid from your OpenRout
 | `APP_ENV` | `local` (the default) or `hosted`. | No: `compose.yaml` sets it |
 | `DATABASE_URL` | The Postgres database. | No: `compose.yaml` sets it; the developer loop has a default |
 | `SECRETS_FILE` | The file where setup keeps the local key. | No: `compose.yaml` sets it; default `.data/secrets.env` |
-| `ENCRYPTION_KEY` | The key for personal data, 32 bytes in base64. | No: setup makes it by itself |
-| `ACCESS_CODE` | The code that opens the Hosted version, at least 16 characters. | Hosted only |
+| `ENCRYPTION_KEY` | The key for personal data, 32 bytes in base64. | Local: no, setup makes it by itself. Hosted: yes |
+| `ACCESS_CODE` | The code asked for when you register on the Hosted version, at least 16 characters. | Hosted only |
 | `FEATURE_*` | Four switches for build steps; the defaults are in `src/shared/server/config.ts`. | No |
 
 For Docker, put the AI settings and `TEST_MODE` in `.env`; one set only in your shell does not reach the app. `APP_ENV`, `DATABASE_URL` and `SECRETS_FILE` are set by `compose.yaml`, which overrides `.env`. All of these are read in [`src/shared/server/config.ts`](src/shared/server/config.ts) and named in `.env.example`, which also names two used only by the model bake-off script.
 
 ## Hosted version
 
-A copy of the app runs on Vercel (functions in Frankfurt) with a Supabase database (in Ireland), closed with an Access code, at <https://g32-grotting.vercel.app/>. It is a skeleton only: the Access code gate and the app shell, with no AI. It was frozen from 2026-11-19 and unfrozen on 2026-12-09: a merge to `main` deploys it again, so it runs the delivered commit, but it still shows no AI. Vercel's data processing agreement names the Enterprise and Pro plans, not Hobby, so the delivery is the run above, not this copy (PRD §5.1, D23). The Access code comes with the submission and is never committed. It stays closed with accounts off: no Student data is stored there. Set-up, the data processing agreement record and the manual checks are in [`docs/qa/hosted-deployment.md`](docs/qa/hosted-deployment.md).
+A copy of the app runs on Vercel (functions in Frankfurt) with a Supabase database (in Ireland), at <https://g32-grotting.vercel.app/>. It is the same app as the local run, with accounts and live AI (OpenRouter), and a merge to `main` deploys it. It is closed: you register with the Access code, which is noted in the «Refleksjonsrapport» and never committed. **Use only fictional CVs and fictional email addresses on it.** Do not enter real personal data: Vercel's data processing agreement names the Enterprise and Pro plans, not Hobby, and the text you enter is also sent to the AI provider (see «What leaves your machine» above). The delivery is still the local run above, which needs no key (PRD §5.1, D23). The Hosted version was a skeleton with no AI until 2026-12-09, when AI and accounts were switched on there. It needs `ENCRYPTION_KEY`, `AI_PROVIDER`, `AI_MODEL` and `AI_API_KEY` in Vercel (Production); set-up, the data processing agreement record and the manual checks are in [`docs/qa/hosted-deployment.md`](docs/qa/hosted-deployment.md).
 
 ## Accepted limits
 

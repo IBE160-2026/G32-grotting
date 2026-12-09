@@ -4,10 +4,12 @@ import { accessCookieValue } from "@/modules/identity";
 import { type Config, parseConfig } from "@/shared/server/config";
 
 const CODE = "a-long-random-code-1234";
+// The Access-code gate applies on Hosted while accounts are off.
 const HOSTED = {
   APP_ENV: "hosted",
   ACCESS_CODE: CODE,
   DATABASE_URL: "pglite://memory",
+  FEATURE_ACCOUNTS: "false",
 };
 
 let current: Config;

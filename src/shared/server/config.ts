@@ -4,19 +4,17 @@ import { z } from "zod";
 // Flag defaults live here and nowhere else (AD-4). The environment only
 // overrides them.
 export const FEATURE_DEFAULTS = {
-  // On since Story 6.12 (D23): a local run has accounts, Profil and Historikk.
-  // The default never applies on Hosted, which stays a skeleton with accounts off
-  // and no `ENCRYPTION_KEY`: only an explicit FEATURE_ACCOUNTS=true can turn
-  // them on there, and then the missing key stops startup (`assertEncryptionKey`).
+  // On since Story 6.12: accounts, Profil and Historikk. Hosted has the same
+  // defaults since 2026-12-09 (D23 amended), so it needs `ENCRYPTION_KEY` and
+  // a missing one stops startup (`assertEncryptionKey`).
   accounts: true,
-  // On since Story 4.6: the Gap analysis runs with every Application. Never on
-  // Hosted, which has no AI (D23).
+  // On since Story 4.6: the Gap analysis runs with every Application.
   gaps: true,
   // On since Story 5.4: each Rewordable gap carries a rewording suggestion
-  // (FR-16), guarded by FR-17. Never on Hosted, which has no AI (D23).
+  // (FR-16), guarded by FR-17.
   rewording: true,
   // On since Story 3.11 (FR-5b applies, decided 17 Nov): AI proposes the Keyword
-  // list of a new Job ad. Never on Hosted, which has no AI (D23).
+  // list of a new Job ad.
   keywordFallback: true,
 } as const;
 
@@ -167,11 +165,9 @@ export function parseConfig(env: Record<string, string | undefined>): Config {
         "Invalid configuration: TEST_MODE cannot be true on Hosted",
       );
     }
-    // Hosted is the skeleton with no AI (D23). A half-set AI config
-    // there is a mistake, so it fails at startup and names the setting, never
-    // its value. A complete one (provider, key and model) is accepted here: it
-    // is the deploy that keeps AI off Hosted (`vercel.json`, no `AI_*` in
-    // Production), not this rule.
+    // A half-set AI config on Hosted is a mistake, so it fails at startup and
+    // names the setting, never its value. A complete one (provider, key and
+    // model) makes Hosted live; with none, it runs in Test mode.
     if (e.AI_PROVIDER !== undefined && e.AI_API_KEY === undefined) {
       throw new Error(
         "Invalid configuration: AI_API_KEY is required when AI_PROVIDER is set on Hosted",
@@ -203,10 +199,7 @@ export function parseConfig(env: Record<string, string | undefined>): Config {
       "Invalid configuration: ENCRYPTION_KEY must be 32 bytes, base64",
     );
   }
-  // The default is off on Hosted (D23: no Student data is stored there), so a
-  // redeploy of this code never switches accounts on by itself.
-  const accounts =
-    e.FEATURE_ACCOUNTS ?? (hosted ? false : FEATURE_DEFAULTS.accounts);
+  const accounts = e.FEATURE_ACCOUNTS ?? FEATURE_DEFAULTS.accounts;
 
   const url = e.DATABASE_URL ?? LOCAL_DATABASE_URL;
   const kind = dbKind(url);
@@ -228,19 +221,10 @@ export function parseConfig(env: Record<string, string | undefined>): Config {
 
   const features: Features = {
     accounts,
-    // Hosted has no AI (D23), so the Gap analysis is off there whatever the
-    // environment says, as the Keyword fallback is.
-    gaps: hosted ? false : (e.FEATURE_GAPS ?? FEATURE_DEFAULTS.gaps),
-    // Hosted has no AI (D23), so there is nothing to reword there whatever the
-    // environment says, as with the Gap analysis it rides on.
-    rewording: hosted
-      ? false
-      : (e.FEATURE_REWORDING ?? FEATURE_DEFAULTS.rewording),
-    // Hosted is the skeleton with no AI and no Student data (D23), so
-    // the Keyword fallback is off there whatever the environment says.
-    keywordFallback: hosted
-      ? false
-      : (e.FEATURE_KEYWORD_FALLBACK ?? FEATURE_DEFAULTS.keywordFallback),
+    gaps: e.FEATURE_GAPS ?? FEATURE_DEFAULTS.gaps,
+    rewording: e.FEATURE_REWORDING ?? FEATURE_DEFAULTS.rewording,
+    keywordFallback:
+      e.FEATURE_KEYWORD_FALLBACK ?? FEATURE_DEFAULTS.keywordFallback,
   };
   const providerName = e.AI_PROVIDER ?? "none";
   const retentionDays = e.AI_RETENTION_DAYS ?? null;
