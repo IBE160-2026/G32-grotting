@@ -19,4 +19,4 @@ export const profiles = pgTable("profiles", {
   // When the CV text was last saved (Story 6.6): plain, null until the first
   // save. A date alone says nothing about the text.
   cvSavedAt: timestamp("cv_saved_at", { withTimezone: true }),
-});
+}).enableRLS();

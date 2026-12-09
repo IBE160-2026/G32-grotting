@@ -14,4 +14,4 @@ export const keywordLists = pgTable("keyword_lists", {
   createdAt: timestamp("created_at", { withTimezone: true })
     .notNull()
     .defaultNow(),
-});
+}).enableRLS();

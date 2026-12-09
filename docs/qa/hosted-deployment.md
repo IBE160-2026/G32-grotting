@@ -32,7 +32,7 @@ Do these in order. A merge to `main` deploys again since 2026-12-09 (it deployed
 
 1. New project on the Free plan, region **Central EU (Frankfurt)** (`eu-central-1`; the real project is in `eu-west-1`, see section 3), Postgres 17. Save the database password in a password manager.
 2. Project Settings → Data API: turn the Data API **off**.
-3. Turn on automatic RLS for new tables if the project offers it. Every migration that creates a table must also enable RLS on it, with no policies (AD-9). No table exists yet.
+3. Turn on automatic RLS for new tables if the project offers it. Every migration that creates a table must also enable RLS on it, with no policies (AD-9); `enableRLS()` on the table in its `schema.ts` does that, and `src/shared/server/rls.test.ts` fails if a table lacks it.
 4. Connect → **Session pooler** (port 5432). Copy the URI, put the password in, and add `?sslmode=require`. This is `DATABASE_URL`. Never use the transaction pooler (port 6543).
 
 ### Vercel
@@ -102,7 +102,7 @@ The rows below record the skeleton, which was true until the amendment of 2026-1
 - GitHub disables scheduled workflows after 60 days without repository activity. Check that `keep-alive` is still enabled when grading starts.
 - Supabase Free pauses a project after 7 days without activity; the keep-alive prevents that. A paused project is resumed in the dashboard.
 - Cut 0 (PRD §5.1): applied on 2026-11-19 and reversed on 2026-12-09. `main` is `true` in `git.deploymentEnabled` in `vercel.json`, so a merge to `main` deploys the Hosted version. To freeze again, set it to `false` (and the test in `scripts/hosted-config.test.ts`).
-- The first deploy after the unfreeze runs migrations 0001 to 0006 on the Supabase database. The architecture (AD-9) wants RLS on every table; no migration enables it (see Story 7.5). The Data API is off, so the tables are not reachable from outside the app's own `DATABASE_URL`. With accounts on, these tables now hold the Profile, the saved Applications and the Daily-cap counter: fictional data only, by the README rule. Check Supabase → Table Editor after the deploy.
+- The first deploy after the unfreeze runs migrations 0001 to 0006 on the Supabase database. Migration 0007 (2026-12-09) turns RLS on, with no policy, for all seven tables, as the architecture (AD-9) wants; the app connects as the table owner, which RLS does not apply to. The Data API is also off, so the tables are not reachable from outside the app's own `DATABASE_URL`. After the deploy of 0007, check in Supabase → Table Editor that each table shows RLS enabled, and that registering and logging in still work. With accounts on, these tables now hold the Profile, the saved Applications and the Daily-cap counter: fictional data only, by the README rule. Check Supabase → Table Editor after the deploy.
 - The Access code is noted in the «Refleksjonsrapport» and never committed (NFR-7). Registration on Hosted asks for it. To change it, edit `ACCESS_CODE` in Vercel and redeploy the latest deployment (Deployments → Redeploy, or a merge to `main`): a changed variable applies only to a new build. Everyone then needs the new code.
 - `/api/health` is open without the code on purpose (the keep-alive calls it). It answers only `ok` and `hosted`.
 - Leave the keep-alive on, so the Hosted version keeps a database that is not paused.

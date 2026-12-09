@@ -10,7 +10,7 @@ export const students = pgTable("students", {
   createdAt: timestamp("created_at", { withTimezone: true })
     .notNull()
     .defaultNow(),
-});
+}).enableRLS();
 
 // The read-only reference other slices' tables use for `student_id` (AD-9).
 export const studentIdRef = () => students.id;
@@ -31,4 +31,4 @@ export const sessions = pgTable(
     lastActiveAt: timestamp("last_active_at", { withTimezone: true }).notNull(),
   },
   (table) => [index("sessions_student_id_idx").on(table.studentId)],
-);
+).enableRLS();
