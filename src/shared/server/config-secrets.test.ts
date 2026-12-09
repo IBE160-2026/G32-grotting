@@ -111,13 +111,15 @@ describe("AD-11 encryption key rules in config", () => {
     expect(config.encryptionKey).toBeUndefined();
   });
 
-  it("never lets the default switch accounts on on Hosted, and an explicit on without a key stops startup", () => {
+  it("has accounts on by default on Hosted too (D23 amended 2026-12-09), and no key then stops startup", () => {
     const config = parseConfig(hostedEnv);
-    expect(config.features.accounts).toBe(false);
-    expect(() => assertEncryptionKey(config)).not.toThrow();
-    const forced = parseConfig({ ...hostedEnv, FEATURE_ACCOUNTS: "true" });
-    expect(forced.features.accounts).toBe(true);
-    expect(() => assertEncryptionKey(forced)).toThrow(/ENCRYPTION_KEY/);
+    expect(config.features.accounts).toBe(true);
+    expect(() => assertEncryptionKey(config)).toThrow(
+      /ENCRYPTION_KEY is required on Hosted/,
+    );
+    expect(() =>
+      assertEncryptionKey(parseConfig({ ...hostedEnv, ENCRYPTION_KEY: KEY })),
+    ).not.toThrow();
   });
 
   it("carries a valid key and treats an empty one as unset", () => {
@@ -178,11 +180,15 @@ describe("AD-11 encryption key rules in config", () => {
     }
   });
 
-  it("accepts accounts on with a key, and Hosted with accounts off and no key", () => {
+  it("accepts accounts on with a key, and Hosted with accounts switched off and no key", () => {
     const on = parseConfig({ FEATURE_ACCOUNTS: "true", ENCRYPTION_KEY: KEY });
     expect(on.features.accounts).toBe(true);
     expect(() => assertEncryptionKey(on)).not.toThrow();
-    expect(() => assertEncryptionKey(parseConfig(hostedEnv))).not.toThrow();
+    expect(() =>
+      assertEncryptionKey(
+        parseConfig({ ...hostedEnv, FEATURE_ACCOUNTS: "false" }),
+      ),
+    ).not.toThrow();
   });
 
   it("reads the config before the key exists, but still checks a key that is there", () => {

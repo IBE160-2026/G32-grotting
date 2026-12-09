@@ -22,9 +22,11 @@ Drafted 2026-11-15 from the public terms. **Not yet confirmed in the dashboards.
 
 **Unfrozen 2026-12-09 (Helene):** `git.deploymentEnabled.main` in `vercel.json` is `true` again, so a merge to `main` deploys the Production skeleton. D23 itself stands: no `AI_*`, `FEATURE_*` or `ENCRYPTION_KEY` on Production, accounts off, no Student data. The build runs `db:migrate`, so the first deploy applies migrations 0001 to 0006 to the Supabase database (tables only; nothing is written to them while accounts are off). See section 4.
 
+**Amended 2026-12-09 (Helene): AI and accounts on Hosted, fictional data only.** The Vercel finding stands (the DPA names Enterprise and Pro, not Hobby), so the README run is still the delivery. What changed is what Hosted is: the same app as the local run, with accounts and live AI through OpenRouter (D23 amended in PRD §11). The risk the DPA gap stands for is handled by a rule, not by a plan upgrade: only fictional CVs and fictional email addresses may be used, which the README «Hosted version» section says. The Access code is not in the repository; it is noted in the «Refleksjonsrapport». Registration asks for it (FR-31). No setup-made test user exists on Hosted. Because the AI request goes to OpenRouter and the model's host (Google or Amazon, see `docs/architecture.md`), the same rule covers the AI text.
+
 ## 2. Set-up (once)
 
-Do these in order. A merge to `main` deploys again since 2026-12-09 (it deployed nothing between 2026-11-19 and then). The first Production build starts from the import page (Deploy) or from a merge to `main`, so finish steps 1 and 2 before that.
+Do these in order. A merge to `main` deploys again since 2026-12-09 (it deployed nothing between 2026-11-19 and then). The first Production build starts from the import page (Deploy) or from a merge to `main`, so finish steps 1 and 2 before that. Since the amendment of 2026-12-09, set **all** the variables of step 2, including `ENCRYPTION_KEY`, before a merge deploys: accounts are on by default, and without `ENCRYPTION_KEY` the new deployment fails at startup until the variable is set and the latest deployment is redeployed.
 
 ### Supabase
 
@@ -43,8 +45,12 @@ Do these in order. A merge to `main` deploys again since 2026-12-09 (it deployed
 | `APP_ENV`      | `hosted`                                                                                                       |
 | `ACCESS_CODE`  | a random string of 16 or more characters, for example `openssl rand -base64 24`; keep it in a password manager |
 | `DATABASE_URL` | the session pooler URI from Supabase                                                                             |
+| `ENCRYPTION_KEY` | 32 random bytes in base64, made once on your machine with `node -e "console.log(require('crypto').randomBytes(32).toString('base64'))"`; keep it in a password manager. Losing it makes the stored personal fields unreadable |
+| `AI_PROVIDER`  | `openrouter`                                                                                                     |
+| `AI_MODEL`     | an OpenRouter model id, for example `anthropic/claude-sonnet-5.5`                                                |
+| `AI_API_KEY`   | an OpenRouter key; set a spending limit on it at OpenRouter first (NFR-8)                                        |
 
-3. Do **not** set `AI_PROVIDER`, `AI_MODEL`, `AI_API_KEY` or any `FEATURE_*`. Without them the Hosted version runs in Test mode and the AI sections are unavailable.
+3. Do **not** set any `FEATURE_*`: the defaults (accounts, gaps, rewording and the Keyword fallback on) apply on Hosted since 2026-12-09. `AI_RETENTION_DAYS` stays unset unless the retention is verified (see `docs/architecture.md`). Leave `TEST_MODE` unset: `true` is refused on Hosted. With any of the three `AI_*` settings missing, Hosted runs in Test mode and shows the «Testmodus» banner; with one or two set, startup fails and names the setting.
 4. Settings → Git: check that only `main` deploys to Production.
 5. Press Deploy on the import page, or merge to `main`, or Redeploy the latest deployment in Vercel. The build runs `npm run db:migrate`, then `next build`.
 6. If the build fails: the log names the setting («Invalid configuration: …») and never prints its value. A wrong `DATABASE_URL` fails the build at `db:migrate`. Fix the variable and redeploy.
@@ -55,9 +61,9 @@ Do these in order. A merge to `main` deploys again since 2026-12-09 (it deployed
 2. Actions → keep-alive → Run workflow once. It must pass.
 3. Add the URL to the «Hosted version» section of `README.md` and commit.
 
-## 3. FR-30 manual row (skeleton)
+## 3. FR-30 manual row (skeleton, then AI and accounts)
 
-FR-30 is verified by hand. This row covers the skeleton; the core-flow walk-through on a laptop and a phone runs against the local app (D23) and is recorded in `core-flow-checkpoint-2026-11-20.md`. Each row carries its own date: the rows dated 2026-11-15 were checked then (the curl rows by Claude, the rest (Access code, deployments, variables, dashboards) by Helene); the row dated 2026-11-20 is Helene's too. The two rows dated 2026-12-05 are Claude's, read-only (two GET requests and `gh`), and say what they do not cover.
+The rows below record the skeleton, which was true until the amendment of 2026-12-09; the rows «No AI» and «Frozen, no AI, no keys» are history now. The checks for the amended version are in the table after them. FR-30 is verified by hand. These rows cover the skeleton; the core-flow walk-through on a laptop and a phone runs against the local app (D23) and is recorded in `core-flow-checkpoint-2026-11-20.md`. Each row carries its own date: the rows dated 2026-11-15 were checked then (the curl rows by Claude, the rest (Access code, deployments, variables, dashboards) by Helene); the row dated 2026-11-20 is Helene's too. The two rows dated 2026-12-05 are Claude's, read-only (two GET requests and `gh`), and say what they do not cover.
 
 | Check                                                                                             | Procedure                                                                                              | Result                                                                                                                                                                                                                                            | Date       |
 | ------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------- |
@@ -74,6 +80,19 @@ FR-30 is verified by hand. This row covers the skeleton; the core-flow walk-thro
 | Frozen version still answers (read-only) | `GET /` and `GET /api/health` with no Access code, at 12:12 (UTC+1), by Claude | pass: `/` answers 307 to `/tilgang`; `/api/health` answers 200 `{"ok":true,"data":{"hosted":true}}`. Not covered: entering the Access code or anything behind it; whether the build is unchanged since the freeze (no deployment history was read); the Vercel and Supabase dashboards. The same two requests gave the same answers on 2026-12-01 (`clean-machine-dry-run.md`) | 2026-12-05 |
 | Keep-alive enabled (read-only) | `gh workflow list --all` and `gh run list --workflow keep-alive.yml`, by Claude | pass: `keep-alive` is active; the latest run, 47458354535, was started by the schedule at 2026-12-05T00:59:58Z and succeeded. Not covered: that it stays enabled through grading (GitHub disables a scheduled workflow after 60 days without repository activity); Helene's own check on the delivery commit stays open in `repository-cleanup.md` section 6 | 2026-12-05 |
 
+**Checks for the amended Hosted version (2026-12-09).** Not done until Helene (or Claude, read-only where stated) fills the Result and Date columns.
+
+| Check | Procedure | Result | Date |
+| --- | --- | --- | --- |
+| Production variables | Vercel → Settings → Environment Variables → Production: `APP_ENV`, `ACCESS_CODE`, `DATABASE_URL`, `ENCRYPTION_KEY`, `AI_PROVIDER`, `AI_MODEL`, `AI_API_KEY` are set; no `FEATURE_*`, no `TEST_MODE` | | |
+| Deploy is green | Vercel → Deployments: the Production deployment of the merge commit is «Ready» | | |
+| Health | `curl https://<host>/api/health` | | |
+| Register needs the code | `/registrer` with a wrong Access code is refused; with the right one an account is made | | |
+| Live AI | Log in, enter a fictional CV and a Job ad, accept the AI notice: Letter, Gap analysis and rewording come back and no «Testmodus» banner shows | | |
+| Stored fields are encrypted | Supabase → Table Editor → `profiles`: the personal fields are not readable text | | |
+| Daily cap | 30 AI requests a day per account (FR-25); the 31st is refused | | |
+| OpenRouter limit | The OpenRouter key has a spending limit (NFR-8) | | |
+
 `regions` in `vercel.json` sets where the functions run. The Access-code gate and every API route run there. Static files come from Vercel's CDN and hold no Student data.
 
 **Deviation (2026-11-15, Helene):** the Supabase project runs in `eu-west-1` (Ireland), not `eu-central-1` (Frankfurt) as the architecture spine (AD-9) and the set-up steps name. FR-30 only requires an EU region, so it is kept: the functions are in Frankfurt, the database is in Ireland, and a query adds a few milliseconds. Supabase cannot move a project between regions; a move means a new project and a new `DATABASE_URL`. The session pooler host therefore contains `eu-west-1`.
@@ -82,8 +101,8 @@ FR-30 is verified by hand. This row covers the skeleton; the core-flow walk-thro
 
 - GitHub disables scheduled workflows after 60 days without repository activity. Check that `keep-alive` is still enabled when grading starts.
 - Supabase Free pauses a project after 7 days without activity; the keep-alive prevents that. A paused project is resumed in the dashboard.
-- Cut 0 (PRD §5.1): applied on 2026-11-19 and reversed on 2026-12-09. `main` is `true` in `git.deploymentEnabled` in `vercel.json`, so a merge to `main` deploys the Hosted skeleton. To freeze again, set it to `false` (and the test in `scripts/hosted-config.test.ts`).
-- The first deploy after the unfreeze runs migrations 0001 to 0006 on the Supabase database. The architecture (AD-9) wants RLS on every table; no migration enables it (see Story 7.5). The Data API is off, so the tables are not reachable from outside the app's own `DATABASE_URL`. Check Supabase → Table Editor after the deploy.
-- The Access code is handed in with the submission and never committed (NFR-7). To change it, edit `ACCESS_CODE` in Vercel and redeploy the latest deployment (Deployments → Redeploy, or a merge to `main`): a changed variable applies only to a new build. Everyone then needs the new code.
+- Cut 0 (PRD §5.1): applied on 2026-11-19 and reversed on 2026-12-09. `main` is `true` in `git.deploymentEnabled` in `vercel.json`, so a merge to `main` deploys the Hosted version. To freeze again, set it to `false` (and the test in `scripts/hosted-config.test.ts`).
+- The first deploy after the unfreeze runs migrations 0001 to 0006 on the Supabase database. The architecture (AD-9) wants RLS on every table; no migration enables it (see Story 7.5). The Data API is off, so the tables are not reachable from outside the app's own `DATABASE_URL`. With accounts on, these tables now hold the Profile, the saved Applications and the Daily-cap counter: fictional data only, by the README rule. Check Supabase → Table Editor after the deploy.
+- The Access code is noted in the «Refleksjonsrapport» and never committed (NFR-7). Registration on Hosted asks for it. To change it, edit `ACCESS_CODE` in Vercel and redeploy the latest deployment (Deployments → Redeploy, or a merge to `main`): a changed variable applies only to a new build. Everyone then needs the new code.
 - `/api/health` is open without the code on purpose (the keep-alive calls it). It answers only `ok` and `hosted`.
 - Leave the keep-alive on, so the Hosted version keeps a database that is not paused.

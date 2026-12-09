@@ -15,13 +15,13 @@ describe("AD-4 the accounts flag default (Story 6.12)", () => {
     expect(parseConfig({ APP_ENV: "local" }).features.accounts).toBe(true);
   });
 
-  it("does not switch on on Hosted by itself, so a redeploy would not need a key", () => {
+  it("is on on Hosted too since 2026-12-09 (D23 amended), so Hosted needs a key", () => {
     const hosted = parseConfig({
       APP_ENV: "hosted",
       ACCESS_CODE: "a-long-random-code-1234",
       DATABASE_URL: "postgresql://user:pw@db.example.com:5432/postgres",
     });
-    expect(hosted.features.accounts).toBe(false);
+    expect(hosted.features.accounts).toBe(true);
   });
 
   it("is set by no compose file, example environment, README, Dockerfile or workflow", () => {

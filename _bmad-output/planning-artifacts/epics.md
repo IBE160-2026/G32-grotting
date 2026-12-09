@@ -79,8 +79,8 @@ Requirement IDs are the PRD's own (FR-1 to FR-31, FR-5b, NFR-1 to NFR-11) and ar
 
 **§6.10 Hosted version (set up in step 1)**
 
-- FR-30: The app is deployed to Vercel over HTTPS at a stable URL named in the README and the submission. It uses live AI with the Daily cap and the provider's spending limit. Functions and database run in an EU region, covered by Vercel's DPA, on the free Hobby plan and a free database tier. Secrets per NFR-7. First deployed early and redeployed as stories merge. **As built (D23):** a frozen skeleton (Access code gate and app shell, no AI, accounts off, no Student data); functions in Frankfurt, database in Ireland; Vercel's DPA names Enterprise and Pro, not Hobby; `main` deploys nothing since 2026-11-19; the README run is the delivery.
-- FR-31: Only people with the Access code can use the Hosted version: requested once per browser session before S6, and at registration after S6. The code is random and at least 16 characters, and it is handed over with the submission, never committed. **As built (D23):** the code is asked for once per browser session; registration with the code is built and unit-tested only, because accounts are off on Hosted.
+- FR-30: The app is deployed to Vercel over HTTPS at a stable URL named in the README and the submission. It uses live AI with the Daily cap and the provider's spending limit. Functions and database run in an EU region, covered by Vercel's DPA, on the free Hobby plan and a free database tier. Secrets per NFR-7. First deployed early and redeployed as stories merge. **As built (D23, amended 2026-12-09):** accounts and live AI, for fictional data only (the README says so); functions in Frankfurt, database in Ireland; Vercel's DPA names Enterprise and Pro, not Hobby; `main` deployed nothing from 2026-11-19 to 2026-12-09 and deploys again; the README run is the delivery.
+- FR-31: Only people with the Access code can use the Hosted version: requested once per browser session before S6, and at registration after S6. The code is random and at least 16 characters, and it is handed over with the submission, never committed. **As built (D23, amended 2026-12-09):** accounts are on on Hosted, so the code is asked at registration (the once-per-session gate applies only when accounts are switched off); the code is noted in the «Refleksjonsrapport».
 
 ### NonFunctional Requirements
 
@@ -122,9 +122,9 @@ Requirement IDs are the PRD's own (FR-1 to FR-31, FR-5b, NFR-1 to NFR-11) and ar
 - `src/shared/server/config.ts`: lazy memoised zod parse of the environment; the only reader of `process.env` and `SECRETS_FILE`. No `NEXT_PUBLIC_` variables; route files read config only inside handlers; `next.config.ts` reads no environment.
 - Adapters chosen by config: `config.ai.adapter` = `live` | `cached` | `mock`; `config.testMode`; `config.db` from the `DATABASE_URL` scheme (`postgres` or `pglite://memory` for tests). No AI key or `TEST_MODE=true` gives Test mode with `cached`.
 - Test-run guards (`config.isTestRun`): ignore `SECRETS_FILE`, treat any AI key as absent, throw on `postgres`, AI factory throws on `live`.
-- Hosted detection: `VERCEL=1` without `APP_ENV=hosted` is a startup error; on Hosted, startup fails without `ACCESS_CODE` (≥ 16 chars) and `DATABASE_URL`, the AI key once `AI_PROVIDER` is set, and `ENCRYPTION_KEY` once accounts are on (as built: `AI_PROVIDER` needs `AI_API_KEY` and `AI_MODEL`, and either of those without `AI_PROVIDER` is an error). `TEST_MODE=true` with `APP_ENV=hosted` is a startup error. Hosted is the frozen skeleton with no AI (D23): with no `AI_*` setting it runs on Cached responses (`testMode` is on because no AI key is set; `TEST_MODE=true` is the environment flag that Hosted refuses).
+- Hosted detection: `VERCEL=1` without `APP_ENV=hosted` is a startup error; on Hosted, startup fails without `ACCESS_CODE` (≥ 16 chars) and `DATABASE_URL`, the AI key once `AI_PROVIDER` is set, and `ENCRYPTION_KEY` once accounts are on (as built: `AI_PROVIDER` needs `AI_API_KEY` and `AI_MODEL`, and either of those without `AI_PROVIDER` is an error). `TEST_MODE=true` with `APP_ENV=hosted` is a startup error. Hosted runs live with a complete `AI_*` setting (D23 amended 2026-12-09) and on Cached responses with none (`testMode` is on because no AI key is set; `TEST_MODE=true` is the environment flag that Hosted refuses).
 - `RunMode { testMode, hosted, features: { accounts, gaps, rewording, keywordFallback }, aiNotice: { version, providerName, retentionDays } }` is sent from the root layout (after `await connection()`) into one client context.
-- Feature flags `FEATURE_ACCOUNTS` (S6 + S7), `FEATURE_GAPS` (S4), `FEATURE_REWORDING` (S5), `FEATURE_KEYWORD_FALLBACK` (FR-5b). Defaults live only in `config.ts` (`FEATURE_DEFAULTS`); a flag is off until the last story of its epic switches its default on (as built all four are on; on Hosted `gaps`, `rewording` and `keywordFallback` are always off, and `accounts` defaults to off, D23). `compose.yaml`, `.env.example` and the README never set `FEATURE_*`. A cut means the flag stays off. Code checks flags only through `config.features` or `RunMode.features`.
+- Feature flags `FEATURE_ACCOUNTS` (S6 + S7), `FEATURE_GAPS` (S4), `FEATURE_REWORDING` (S5), `FEATURE_KEYWORD_FALLBACK` (FR-5b). Defaults live only in `config.ts` (`FEATURE_DEFAULTS`); a flag is off until the last story of its epic switches its default on (as built all four are on, on Hosted too since 2026-12-09, D23 amended; Hosted then needs `ENCRYPTION_KEY`). `compose.yaml`, `.env.example` and the README never set `FEATURE_*`. A cut means the flag stays off. Code checks flags only through `config.features` or `RunMode.features`.
 - `aiNotice.version` changes whenever the provider, retention period or `keywordFallback` changes (as built `notice-<n>:<provider>:<retentionDays or unknown>:<fallback or no-fallback>`; the `notice-<n>` prefix is raised by hand when the notice text changes, `notice-5` now).
 
 **Keyword engine (AD-5)**
@@ -196,7 +196,7 @@ Requirement IDs are the PRD's own (FR-1 to FR-31, FR-5b, NFR-1 to NFR-11) and ar
 - One multi-stage `Dockerfile` on `node:26.13.1-trixie-slim`: `deps`, `build` (no environment), `app` (chown, keeps `node_modules`, `/data` owned by `node`, `NODE_ENV=production`), `test` (Playwright Chromium with deps). No `output: 'standalone'`.
 - README commands: `docker compose up --build`, `docker compose run --rm --build test`, `docker compose down -v`. No shell scripts; all scripts are TypeScript run with `tsx`. `.dockerignore` excludes `node_modules`, `.next`, `.data`, `.env*`, `.git`.
 - Developer loop: `docker compose up db` + `npm run dev` (`predev` runs setup); config defaults the local `DATABASE_URL` and `SECRETS_FILE`.
-- Vercel: `vercel.json` `{ "framework": "nextjs", "git": { "deploymentEnabled": { "**": false, "main": true } } }`, Production from `main` only, region `fra1`, Node 26 (**as built: `main` is `false` since 2026-11-19, D23; nothing deploys automatically**); build runs `db:migrate` then `next build`. `DATABASE_URL` set only for Production. Never add a `Dockerfile.vercel`.
+- Vercel: `vercel.json` `{ "framework": "nextjs", "git": { "deploymentEnabled": { "**": false, "main": true } } }`, Production from `main` only, region `fra1`, Node 26 (**as built: `main` was `false` from 2026-11-19 to 2026-12-09, D23; it is `true` again**); build runs `db:migrate` then `next build`. `DATABASE_URL` set only for Production. Never add a `Dockerfile.vercel`.
 - GitHub Actions CI: build `app` and `test` (as built with `docker/bake-action`) with a gha cache, run tests, `db:check`, `up -d --wait app` then `scripts/smoke.mjs` (`/api/health`, plus seeded login once S6 lands), `down -v`. Merged by pull request when CI is green (as built a convention, not a GitHub rule: `docs/qa/branch-protection.md`). `keep-alive.yml` calls `/api/health` twice daily.
 - `GET /api/health` runs `SELECT 1` and returns `{ hosted }`.
 - Operations: cut 0 = set `main` to `false` in `deploymentEnabled`; provider spending limit set when the key is created; delete Vercel and Supabase projects at course end; DPA records for Vercel Hobby and Supabase Free go in `docs/qa/` in the setup story (week 46). **As built:** cut 0 was taken on 2026-11-19; the DPA records are in `docs/qa/hosted-deployment.md` §1.
@@ -316,7 +316,7 @@ Requirement IDs are the PRD's own (FR-1 to FR-31, FR-5b, NFR-1 to NFR-11) and ar
 | FR-27 | 2, 3 | Example pair files and «Bruk eksempelet» with the score (2); Test-mode banner and Cached responses for the AI sections (3) |
 | FR-28 | 2 | Fixtures and Answer keys |
 | FR-29 | 6 | Seeded local test user |
-| FR-30 | 1, 3, 7 | Hosted skeleton on Vercel and Supabase (1); frozen, with no AI (3.12, D23); README note and grading-period check (7) |
+| FR-30 | 1, 3, 7 | Hosted skeleton on Vercel and Supabase (1); frozen, with no AI (3.12, D23); unfrozen with AI and accounts, fictional data only (2026-12-09, D23 amended); README note and grading-period check (7) |
 | FR-31 | 1, 6 | Access-code gate per browser session (1); code at registration (6) |
 
 NFRs are cross-cutting. Each story meets NFR-1 to NFR-7, NFR-10 and NFR-11 for what it builds, and writes its own `docs/qa/` rows. NFR-9 starts in Epic 1 (Docker Compose run and test command) and grows with each epic. Epic 7 runs the final whole-app checks: NFR-2, NFR-4, NFR-7 (secret scan), NFR-9 (dry run), NFR-10 and NFR-11.
@@ -382,9 +382,9 @@ The Student registers once, keeps the CV in Profil, and finds every Application 
 
 ### Epic 7: Hand in a gradable app (never cut)
 
-The Examiner can run the delivered app from the README alone on a clean machine, see the Hosted skeleton (D23: no AI, no Student data), and trace every feature to a requirement, with the QA evidence and the planning documents matching what was built.
+The Examiner can run the delivered app from the README alone on a clean machine, see the Hosted version (D23 amended: accounts and live AI, fictional data only), and trace every feature to a requirement, with the QA evidence and the planning documents matching what was built.
 
-**FRs covered:** FR-30 (README note on the Hosted skeleton, grading-period check)
+**FRs covered:** FR-30 (README note on the Hosted version, grading-period check)
 **NFR focus:** NFR-2 (final axe and keyboard pass), NFR-4 (timed runs), NFR-7 (secret scan), NFR-9 (full README and dry run), NFR-10, NFR-11
 **Includes:** final §9.2 checklist runs for the final prompt version (SM-3, SM-5), clean-machine dry run (SM-4), check of every planning document against the app, repository clean-up
 
@@ -2242,7 +2242,7 @@ So that the full v1 is what I grade.
 
 **Given** `FEATURE_DEFAULTS`
 **When** this story is merged
-**Then** `accounts` is on by default, and no `compose.yaml`, `.env.example` or README sets `FEATURE_ACCOUNTS` (as built `parseConfig` gives accounts off on Hosted unless `FEATURE_ACCOUNTS` is set, and then `ENCRYPTION_KEY` is required, D23)
+**Then** `accounts` is on by default, and no `compose.yaml`, `.env.example` or README sets `FEATURE_ACCOUNTS` (as built `parseConfig` gave accounts off on Hosted until 2026-12-09; since then Hosted has the same defaults and needs `ENCRYPTION_KEY`, D23 amended)
 
 **Given** two Students
 **When** the FR-19 test suite runs
@@ -2260,10 +2260,10 @@ So that the full v1 is what I grade.
 **When** the account flows run end to end
 **Then** registration, login, Profil, Søknad with the Profile CV, Historikk (empty and with entries), a Saved Application, Konto, logout and the expiry warning (with a shortened timeout in the test) each pass, and every one of those screens passes the axe scan at 1280 px and 360 px
 
-**Given** the Hosted version, frozen since Story 3.12 (D23)
+**Given** the Hosted version, frozen from Story 3.12 (D23) until 2026-12-09
 **When** accounts go live in the code
-**Then** nothing is redeployed: Vercel's Production still has no `ENCRYPTION_KEY`, accounts are never on there, and no Student data is stored on Hosted
-**And** the rule «registration asks for the Access code on Hosted» is covered by unit tests of `gateDecision` and the registration route with `hosted: true`, since it can't be walked through live
+**Then** (changed 2026-12-09, D23 amended) nothing is redeployed at this story; when Hosted is unfrozen, accounts are on there too and Vercel's Production needs `ENCRYPTION_KEY`; only fictional data may be stored on Hosted
+**And** the rule «registration asks for the Access code on Hosted» is covered by unit tests of `gateDecision` and the registration route with `hosted: true` (since 2026-12-09 it can also be walked through live)
 **And** UJ-1 and UJ-2 are walked through on the local Docker app and recorded in `docs/qa/`
 
 **Given** the README
@@ -2272,7 +2272,7 @@ So that the full v1 is what I grade.
 
 ## Epic 7: Hand in a gradable app (never cut)
 
-The Examiner can run the delivered app from the README alone on a clean machine, see the Hosted skeleton (D23: no AI, no Student data), and trace every feature to a requirement, with the QA evidence and the planning documents matching what was built. This epic is the final period, 12–15 December, which the PRD says is never compressed.
+The Examiner can run the delivered app from the README alone on a clean machine, see the Hosted version (D23 amended: accounts and live AI, fictional data only), and trace every feature to a requirement, with the QA evidence and the planning documents matching what was built. This epic is the final period, 12–15 December, which the PRD says is never compressed.
 
 ### Story 7.1: Record the final checklist runs
 
@@ -2337,7 +2337,7 @@ So that I can grade runnability without asking anyone for help.
 
 **Given** the README
 **When** it is finished
-**Then** it covers what the app does and who it is for (with a screenshot), Docker as the one prerequisite (with the tested version), the three commands, the environment variables and how to run with a live AI key, UJ-1 and UJ-3 and the local test user, the Hosted URL with a note that it is a skeleton with no AI (D23; the Access code comes with the submission), an overview of the folders, and links to the brief (marked as the approved proposal), the PRD and its §11, the UX documents, the architecture, the epics, `docs/qa/` and the session logs
+**Then** it covers what the app does and who it is for (with a screenshot), Docker as the one prerequisite (with the tested version), the three commands, the environment variables and how to run with a live AI key, UJ-1 and UJ-3 and the local test user, the Hosted URL with the rule that only fictional CVs and email addresses may be used on it (D23 amended 2026-12-09; the Access code is noted in the «Refleksjonsrapport»), an overview of the folders, and links to the brief (marked as the approved proposal), the PRD and its §11, the UX documents, the architecture, the epics, `docs/qa/` and the session logs
 
 **Given** a clean machine (a fresh virtual machine, a sandbox or a classmate's computer)
 **When** someone follows only the README
@@ -2388,4 +2388,4 @@ So that I can trace every feature to a requirement and every change to a reason.
 
 **Given** the final commit on `main`
 **When** it is pushed
-**Then** (changed 2026-12-09: Hosted is unfrozen, `main` is `true` in `vercel.json`, and the delivered commit is deployed) the Hosted version (the skeleton, D23) answers at its URL (`/` redirects to `/tilgang`, `/api/health` answers `ok` with `hosted: true`), the Access code is ready to hand over with the submission (never committed), and the keep-alive job keeps the database awake through grading
+**Then** (changed 2026-12-09: Hosted is unfrozen, `main` is `true` in `vercel.json`, and the delivered commit is deployed) the Hosted version (accounts and live AI, fictional data only, D23 amended 2026-12-09) answers at its URL (`/api/health` answers `ok` with `hosted: true`, and registration asks for the Access code), the Access code is noted in the «Refleksjonsrapport» (never committed), and the keep-alive job keeps the database awake through grading

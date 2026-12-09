@@ -3,8 +3,9 @@ import { defineConfig } from "@playwright/test";
 // Accounts are on by default since Story 6.12 (FEATURE_DEFAULTS.accounts), so
 // the servers of the earlier specs, which test the app as it was without an
 // account, set FEATURE_ACCOUNTS=false explicitly. The accounts servers (3107,
-// 3109) set nothing and run on the default; Hosted (3101) has accounts off by
-// default and 3108 switches them on explicitly.
+// 3109) set nothing and run on the default; Hosted has the same default since
+// 2026-12-09, so the gate server (3101) switches accounts off explicitly, and
+// 3108 runs Hosted with them on.
 const PORT = 3100;
 // A second server on the same build runs as Hosted (Story 1.6). The build never
 // reads run-time settings, so it needs no build of its own; Playwright starts
@@ -81,6 +82,7 @@ export default defineConfig({
         APP_ENV: "hosted",
         ACCESS_CODE: HOSTED_ACCESS_CODE,
         DATABASE_URL: "pglite://memory",
+        FEATURE_ACCOUNTS: "false",
         E2E: "1",
       },
     },

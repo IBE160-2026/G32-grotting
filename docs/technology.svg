@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1200" height="1000" viewBox="0 0 1200 1000" role="img" aria-labelledby="t d">
 <title id="t">JobAssistant technology overview</title>
-<desc id="d">The browser runs React 19, Tailwind CSS, TanStack Query and docx. It calls a Next.js 16 server on Node.js 26, which holds the feature slices, the keyword engine, PDF reading and encryption. The server reaches Claude Sonnet 5.5 through the Vercel AI SDK and OpenRouter, and Postgres 17 through Drizzle ORM: Supabase when hosted, a Docker container locally, PGlite in tests. It runs on Docker Compose, with a frozen skeleton without AI on Vercel, and is checked with TypeScript, Biome, Vitest, Playwright and GitHub Actions.</desc>
+<desc id="d">The browser runs React 19, Tailwind CSS, TanStack Query and docx. It calls a Next.js 16 server on Node.js 26, which holds the feature slices, the keyword engine, PDF reading and encryption. The server reaches Claude Sonnet 5.5 through the Vercel AI SDK and OpenRouter, and Postgres 17 through Drizzle ORM: Supabase when hosted, a Docker container locally, PGlite in tests. It runs on Docker Compose, with the Hosted version, with accounts and AI, on Vercel, and is checked with TypeScript, Biome, Vitest, Playwright and GitHub Actions.</desc>
 <defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#a38c70"/></marker></defs>
 <rect x="0" y="0" width="1200" height="1000" fill="#1c140f" stroke="none"/>
 <text x="40" y="56" font-family="'Schibsted Grotesk', 'Segoe UI', Helvetica, Arial, sans-serif" font-size="32" font-weight="600" fill="#f2e8d5" text-anchor="start">JobAssistant: the technology</text>
@@ -108,7 +108,7 @@
 <text x="58" y="860" font-family="Archivo, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="700" fill="#d8c29b" text-anchor="start" letter-spacing="0.12em">WHERE IT RUNS</text>
 <rect x="58" y="874" width="192" height="72" fill="#33251b" stroke="#4a372a"/>
 <text x="70" y="897" font-family="'Schibsted Grotesk', 'Segoe UI', Helvetica, Arial, sans-serif" font-size="15" font-weight="600" fill="#f2e8d5" text-anchor="start">Vercel Hobby</text>
-<text x="70" y="917" font-family="'Schibsted Grotesk', 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12.5" font-weight="400" fill="#c4ae91" text-anchor="start">Frozen skeleton, no AI,</text>
+<text x="70" y="917" font-family="'Schibsted Grotesk', 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12.5" font-weight="400" fill="#c4ae91" text-anchor="start">With accounts and AI,</text>
 <text x="70" y="934" font-family="'Schibsted Grotesk', 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12.5" font-weight="400" fill="#c4ae91" text-anchor="start">region fra1</text>
 <rect x="260" y="874" width="192" height="72" fill="#33251b" stroke="#4a372a"/>
 <text x="272" y="897" font-family="'Schibsted Grotesk', 'Segoe UI', Helvetica, Arial, sans-serif" font-size="15" font-weight="600" fill="#f2e8d5" text-anchor="start">Docker Compose</text>
