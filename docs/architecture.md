@@ -58,7 +58,7 @@ The stack began as a reference stack the developer already knew (a Next.js + Fas
 |---|---|---|
 | Language and framework | TypeScript, Next.js 16, React 19, Node.js 26 LTS | One language for screens and server. Next.js is made by Vercel, the chosen host (FR-30). |
 | Local run | Docker Compose: the app and a Postgres 17 container (AD-17) | The lecturer runs projects with Docker, so Docker is the only thing the examiner installs (NFR-9). |
-| Hosting | Vercel Hobby, functions in Frankfurt (`fra1`) | Decided in the PRD (FR-30). Frozen since 2026-11-19 (D23): the Hosted version is a skeleton with no AI, and a merge to `main` deploys nothing (section 7). A function may run for up to 300 seconds, enough for the 90-second AI timeout. |
+| Hosting | Vercel Hobby, functions in Frankfurt (`fra1`) | Decided in the PRD (FR-30). D23: the Hosted version is a skeleton with no AI. It was frozen 2026-11-19 and unfrozen 2026-12-09, so a merge to `main` deploys it again (section 7). A function may run for up to 300 seconds, enough for the 90-second AI timeout. |
 | Language model access | Vercel AI SDK, through OpenRouter (the only live provider) | see section 4 |
 | Database | Postgres 17 everywhere, through Drizzle ORM | see section 5 |
 | Encryption | AES-256-GCM and scrypt, from Node.js's built-in `crypto` | see section 6 |
@@ -130,7 +130,7 @@ The stack began as a reference stack the developer already knew (a Next.js + Fas
 | Where | How |
 |---|---|
 | The examiner's machine | `docker compose up --build`, then open `http://localhost:3000`. It runs in Test mode with no key. `docker compose run --rm --build test` runs every automated test. |
-| Hosted version | A frozen skeleton (D23): the Access code gate and the app shell, with no AI and accounts off. Automatic deploys are off since 2026-11-19 (`git.deploymentEnabled.main` is `false` in `vercel.json`), so the Hosted version is not the delivered commit; it stays at its last deploy. The database is Supabase in Ireland, the functions run in Frankfurt, and the Access code is handed in with the submission. The `keep-alive` workflow calls `/api/health` twice a day so that the database is not paused. |
+| Hosted version | A skeleton (D23): the Access code gate and the app shell, with no AI and accounts off. Automatic deploys were off from 2026-11-19 to 2026-12-09; `git.deploymentEnabled.main` is `true` in `vercel.json` again, so a merge to `main` deploys it and the Hosted version runs the delivered commit. The database is Supabase in Ireland, the functions run in Frankfurt, and the Access code is handed in with the submission. The `keep-alive` workflow calls `/api/health` twice a day so that the database is not paused. |
 | Every pull request | GitHub Actions runs the same Docker test command, checks the database migrations and starts the app once against real Postgres. A story is merged only when this passes: a convention, since GitHub does not enforce it for this account (`docs/qa/branch-protection.md`). |
 
 ## 8. Where things are

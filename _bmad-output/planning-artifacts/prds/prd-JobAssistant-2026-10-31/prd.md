@@ -14,7 +14,7 @@ This PRD defines what JobAssistant v1 must do by the IBE160 portfolio deadline o
 - The IBE160 examiner (*sensor*), who grades the app, the repository and its history against the plan.
 - The next BMad steps (architecture, epics and stories), which must reuse its IDs.
 
-**In short:** v1 follows the brief's build order. S1–S3 (input, Match score and Letter) form the core flow and must be stable by 24 November. S4–S5 (Gap analysis and Rewording suggestions) come next. S6 + S7 (accounts and encrypted storage) come last. The app runs locally from the README; a Hosted version on Vercel exists only as a frozen skeleton with no AI (FR-30, D23). The Hosted version was frozen first (cut 0, 2026-11-19); no other cut was taken, and S1–S7 are delivered (§5.1, §11).
+**In short:** v1 follows the brief's build order. S1–S3 (input, Match score and Letter) form the core flow and must be stable by 24 November. S4–S5 (Gap analysis and Rewording suggestions) come next. S6 + S7 (accounts and encrypted storage) come last. The app runs locally from the README; a Hosted version on Vercel exists only as a skeleton with no AI (FR-30, D23). The Hosted version was frozen first (cut 0, 2026-11-19) and unfrozen on 2026-12-09; no other cut was taken, and S1–S7 are delivered (§5.1, §11).
 
 It builds on these documents and does not repeat them:
 
@@ -61,7 +61,7 @@ The student gets an application letter that captures their skills and strengths 
 - When the ad asks for something my CV doesn't mention, I want to know whether I already have that experience under another name, so I can describe it in the employer's words without lying.
 - When I write the letter, I want a tailored draft built on my real experience, so I neither start from a blank page nor send a generic letter.
 - When an interviewer asks about my application, I want to be able to back up every claim in it.
-- *Examiner:* when I grade the project, I want to run the core flow from the README without an API key, see that the Hosted version answers (a frozen skeleton with no AI, D23), and trace each feature back to a requirement.
+- *Examiner:* when I grade the project, I want to run the core flow from the README without an API key, see that the Hosted version answers (a skeleton with no AI, D23), and trace each feature back to a requirement.
 
 ### 2.2 Non-users (v1)
 
@@ -107,13 +107,13 @@ The student gets an application letter that captures their skills and strengths 
   3. On Søknad she clicks «Bruk eksempelet», which fills in the Example pair, and submits it. Uploading the example CV file from the repository works too.
   4. She runs the test suite with one command.
 - **Climax:** she sees the whole core flow with no key and no cost: the Match score from code, and the Gaps, Rewording suggestions and Letter from Cached responses.
-- **Resolution:** she moves on to the planning documents and the code, which cite FR IDs. With the Access code handed in with the submission, she can also open the Hosted version, a frozen skeleton with no AI (D23, FR-30, FR-31); the core flow runs only locally.
+- **Resolution:** she moves on to the planning documents and the code, which cite FR IDs. With the Access code handed in with the submission, she can also open the Hosted version, a skeleton with no AI (D23, FR-30, FR-31); the core flow runs only locally.
 - **Edge case:** she pastes her own Job ad in Test mode. The Match score still works, because it is calculated locally, with code-only Keywords marked as less precise (FR-5b). The AI sections say they are not available in Test mode.
 
 ## 3. Glossary
 
 - **Student**: a person using JobAssistant to apply for a job. It is the only role (FR-19).
-- **Examiner**: the IBE160 *sensor* who runs and grades the app, locally in Test mode; the Hosted version is a frozen skeleton she can open with the Access code.
+- **Examiner**: the IBE160 *sensor* who runs and grades the app, locally in Test mode; the Hosted version is a skeleton she can open with the Access code.
 - **Profile**: a Student's name and current CV text. Each Student has one Profile.
 - **CV text**: the plain text of the Student's CV, which all analysis uses. It comes from an upload (with text extraction) or from pasting, and the Student confirms it. Each Profile holds one CV text.
 - **CV entry**: one item in the CV text, such as a course, project, job, volunteer role or skills line. In code, the entry around an Evidence citation is the block of lines, bounded by blank lines, that contains it. A CV text without blank lines is therefore one entry (D29).
@@ -191,7 +191,7 @@ S6 and S7 ship together, because nothing about a Student is written to disk unti
 Hosting is set up in step 1, so problems show up early. If the Hosted version can't be made to work, the README run (NFR-9) is the delivery, and the change is logged in §11.
 
 **Cut order and what each cut means**
-0. **The Hosted version is frozen first.** This cut applies if the core-flow checkpoint on 24 November (§5.2) is not passed. The Hosted version stays at the step-1 skeleton: it is not redeployed, and no more time goes to hosting problems. FR-30 and FR-31 are reduced to a README note that explains why. The README run (NFR-9) is the delivery, and the Examiner can try the live AI only by running locally with a key of their own. UJ-3 loses its last step, and D23 is reported in §11 as not delivered. **As built:** cut 0 was applied on 2026-11-19, not because the checkpoint failed but because Vercel's data processing agreement does not name the Hobby plan (D23); it was a decision made on 2026-11-15 and carried out by switching off the automatic deploys of `main`.
+0. **The Hosted version is frozen first.** This cut applies if the core-flow checkpoint on 24 November (§5.2) is not passed. The Hosted version stays at the step-1 skeleton: it is not redeployed, and no more time goes to hosting problems. FR-30 and FR-31 are reduced to a README note that explains why. The README run (NFR-9) is the delivery, and the Examiner can try the live AI only by running locally with a key of their own. UJ-3 loses its last step, and D23 is reported in §11 as not delivered. **As built:** cut 0 was applied on 2026-11-19 and reversed on 2026-12-09 (the skeleton rule of D23 stands), not because the checkpoint failed but because Vercel's data processing agreement does not name the Hobby plan (D23); it was a decision made on 2026-11-15 and carried out by switching off the automatic deploys of `main`.
 1. **S6 + S7 go next.** The app stays as described under "Before accounts exist": the Student uploads or pastes the CV on every visit, nothing is saved in Historikk, and UJ-2 starts with a new upload. In UJ-3 the Examiner skips the login, and the seeded test user (FR-29) is dropped. Gap analysis and Rewording suggestions matter more to what the app does than saving data, so they are protected longer. Note that the delivered scope then falls short of the proposal, while the examiner guide's top grades for criterion 2 require scope that matches it.
 2. **S5 goes after that.** Gaps still cite the supporting CV entry, but without a suggested new phrasing. Brief criterion SC6 is then not delivered.
 3. **S4 goes last.** The Reflection Note shows only the Matched keywords with their Evidence, the Missing keywords and the code-written explanations (FR-8). SC3 and the gap half of SC4 are then not delivered.
@@ -218,7 +218,7 @@ Planned against the submission deadline of 15 December 2026, with one developer.
 | 47–48 | 18–24 Nov | S3: Letter, Test mode, AI safeguards (provider bake-off first). **Core-flow checkpoint** |
 | 48–49 | 25 Nov–3 Dec | S4 and S5, with their Integrity guards |
 | 49–50 | 4–11 Dec | S6 + S7: accounts, Profile, History, encryption |
-| 50–51 | 12–15 Dec | README, checklist runs (§9.2), clean-machine dry run, check that the frozen Hosted version still answers (no final deploy, D23), check of every planning document against the delivered app, repository clean-up (including the UX `.working/` folder), buffer |
+| 50–51 | 12–15 Dec | README, checklist runs (§9.2), clean-machine dry run, unfreeze the Hosted version and check that it answers on the delivered commit (D23, unfrozen 2026-12-09), check of every planning document against the delivered app, repository clean-up (including the UX `.working/` folder), buffer |
 
 Some weeks will have less working time than others, so the plan relies on two decision points instead of long working weeks:
 - **24 November, core-flow checkpoint.** S1–S3 count as stable when:
@@ -542,14 +542,14 @@ The Reflection Note shows how the score was reached.
 
 ### 6.10 Hosted version (cross-cutting, set up in step 1)
 
-**Description:** v1 was meant to be deployed to a host too, so the Examiner could try it with live AI without a key of their own. As delivered (D23), the Hosted version is a frozen skeleton: the Access code gate and the app shell, with no AI and accounts off. It does not show what is delivered. The README run (NFR-9) is the delivery and what the examiner guide grades for runnability. Realises the first steps of UJ-3.
+**Description:** v1 was meant to be deployed to a host too, so the Examiner could try it with live AI without a key of their own. As delivered (D23), the Hosted version is a skeleton: the Access code gate and the app shell, with no AI and accounts off. It does not show the AI features. The README run (NFR-9) is the delivery and what the examiner guide grades for runnability. Realises the first steps of UJ-3.
 
 #### FR-30: Deploy a Hosted version
 - The app was deployed to Vercel once (product owner, 2026-10-31), is served over HTTPS only, and answers at the stable URL named in the README and the submission.
 - The Hosted version is a skeleton (D23): the Access code gate and the app shell. No AI variable is set there, so it runs in Test mode with the AI sections unavailable; accounts are off, so it stores no Student data. The Daily cap (FR-25) and the provider's monthly spending limit (NFR-8) therefore have nothing to limit there.
 - Its functions run in Frankfurt (`fra1`) and its database, Supabase, in Ireland (`eu-west-1`): both in an EU region. Vercel's data processing agreement names the Enterprise and Pro plans, not Hobby, which is why the Hosted version is not used with live AI (D23). It fits Vercel's free Hobby plan and a free database tier.
 - Its secrets are stored as NFR-7 requires.
-- It was first deployed in week 45 (2026-11-15). Since 2026-11-19 a merge to `main` deploys nothing (`vercel.json`: `main` is `false`), so the Hosted version stays at its last deploy and is not the delivered commit. The `keep-alive` workflow calls `/api/health` twice a day so that the database is not paused during grading.
+- It was first deployed in week 45 (2026-11-15). From 2026-11-19 to 2026-12-09 a merge to `main` deployed nothing (`vercel.json`: `main` was `false`); since 2026-12-09 `main` is `true` again, so a merge deploys the skeleton and Hosted runs the delivered commit. The `keep-alive` workflow calls `/api/health` twice a day so that the database is not paused during grading.
 
 **Verify:** Manual (the Hosted version answers at its URL: `/` sends a visitor without the code to `/tilgang`, and `/api/health` answers `ok`; `docs/qa/hosted-deployment.md` section 3). UJ-1 on a laptop and a phone is walked through against the local app (`docs/qa/core-flow-checkpoint-2026-11-20.md`).
 
@@ -878,7 +878,7 @@ The brief's success criteria SC1–SC9 remain the acceptance criteria. They map 
   - G1 and R1 are checked in the same runs. **R1 is changed by D27:** the «stakeholders» suggestion, if it comes back, is accepted and does not count; every other R1 finding does. A failure on any of the four (for L2, any finding other than the three named in D26), including one found later, leads to a prompt fix, a new set of 3 runs and an entry in `docs/qa/`.
   - Validates FR-9, FR-11 and FR-13 to FR-17.
 - **SM-4. The Examiner can run it.**
-  - Definition: someone who doesn't know the project, such as a classmate, gets the app running in Test mode in a clean environment using only the README. If no such person is available, Helene does the run on a fresh virtual machine, following only the README, and notes that limitation. The Hosted version (a frozen skeleton, D23) answers at its URL throughout the grading period.
+  - Definition: someone who doesn't know the project, such as a classmate, gets the app running in Test mode in a clean environment using only the README. If no such person is available, Helene does the run on a fresh virtual machine, following only the README, and notes that limitation. The Hosted version (a skeleton, D23) answers at its URL throughout the grading period.
   - Target: within 15 minutes.
   - Validates FR-27, FR-29, FR-30 and NFR-9.
 - **SM-5. The suggestions are useful.**

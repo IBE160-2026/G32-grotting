@@ -382,9 +382,9 @@ The Student registers once, keeps the CV in Profil, and finds every Application 
 
 ### Epic 7: Hand in a gradable app (never cut)
 
-The Examiner can run the delivered app from the README alone on a clean machine, see the frozen Hosted skeleton (D23: no AI, no Student data), and trace every feature to a requirement, with the QA evidence and the planning documents matching what was built.
+The Examiner can run the delivered app from the README alone on a clean machine, see the Hosted skeleton (D23: no AI, no Student data), and trace every feature to a requirement, with the QA evidence and the planning documents matching what was built.
 
-**FRs covered:** FR-30 (README note on the frozen Hosted skeleton, grading-period check)
+**FRs covered:** FR-30 (README note on the Hosted skeleton, grading-period check)
 **NFR focus:** NFR-2 (final axe and keyboard pass), NFR-4 (timed runs), NFR-7 (secret scan), NFR-9 (full README and dry run), NFR-10, NFR-11
 **Includes:** final §9.2 checklist runs for the final prompt version (SM-3, SM-5), clean-machine dry run (SM-4), check of every planning document against the app, repository clean-up
 
@@ -2272,7 +2272,7 @@ So that the full v1 is what I grade.
 
 ## Epic 7: Hand in a gradable app (never cut)
 
-The Examiner can run the delivered app from the README alone on a clean machine, see the frozen Hosted skeleton (D23: no AI, no Student data), and trace every feature to a requirement, with the QA evidence and the planning documents matching what was built. This epic is the final period, 12–15 December, which the PRD says is never compressed.
+The Examiner can run the delivered app from the README alone on a clean machine, see the Hosted skeleton (D23: no AI, no Student data), and trace every feature to a requirement, with the QA evidence and the planning documents matching what was built. This epic is the final period, 12–15 December, which the PRD says is never compressed.
 
 ### Story 7.1: Record the final checklist runs
 
@@ -2337,7 +2337,7 @@ So that I can grade runnability without asking anyone for help.
 
 **Given** the README
 **When** it is finished
-**Then** it covers what the app does and who it is for (with a screenshot), Docker as the one prerequisite (with the tested version), the three commands, the environment variables and how to run with a live AI key, UJ-1 and UJ-3 and the local test user, the Hosted URL with a note that it is a frozen skeleton with no AI (D23; the Access code comes with the submission), an overview of the folders, and links to the brief (marked as the approved proposal), the PRD and its §11, the UX documents, the architecture, the epics, `docs/qa/` and the session logs
+**Then** it covers what the app does and who it is for (with a screenshot), Docker as the one prerequisite (with the tested version), the three commands, the environment variables and how to run with a live AI key, UJ-1 and UJ-3 and the local test user, the Hosted URL with a note that it is a skeleton with no AI (D23; the Access code comes with the submission), an overview of the folders, and links to the brief (marked as the approved proposal), the PRD and its §11, the UX documents, the architecture, the epics, `docs/qa/` and the session logs
 
 **Given** a clean machine (a fresh virtual machine, a sandbox or a classmate's computer)
 **When** someone follows only the README
@@ -2388,4 +2388,4 @@ So that I can trace every feature to a requirement and every change to a reason.
 
 **Given** the final commit on `main`
 **When** it is pushed
-**Then** nothing is deployed (D23: `main` is `false` in `vercel.json`), the Hosted version (the frozen skeleton) still answers at its URL (`/` redirects to `/tilgang`, `/api/health` answers `ok` with `hosted: true`), the Access code is ready to hand over with the submission (never committed), and the keep-alive job keeps the database awake through grading
+**Then** (changed 2026-12-09: Hosted is unfrozen, `main` is `true` in `vercel.json`, and the delivered commit is deployed) the Hosted version (the skeleton, D23) answers at its URL (`/` redirects to `/tilgang`, `/api/health` answers `ok` with `hosted: true`), the Access code is ready to hand over with the submission (never committed), and the keep-alive job keeps the database awake through grading

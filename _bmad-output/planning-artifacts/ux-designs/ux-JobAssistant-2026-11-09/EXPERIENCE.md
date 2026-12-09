@@ -368,7 +368,7 @@ Kari grades IBE160 portfolios: a clean machine, a fresh clone, no API keys, and 
 3. On **Søknad** she clicks «Bruk eksempelet». The Example pair fills in (the CV text too, before S6), and focus moves to «Analyser og skriv utkast». She submits. No AI notice appears, because no text leaves the app.
 4. She runs the test suite with one command, outside the UI.
 5. **Climax:** the whole Refleksjonsnotat arrives through the same two phases as a live run, with no key and no cost: the score from code, then the Gapanalyse, Omformuleringsforslag and Letter from Cached responses.
-6. **Resolution:** with the Access code from the submission she opens the Hosted version and passes **Tilgangskode (S04)**. The Hosted version is a frozen skeleton with no AI and no accounts (D23), so the flow runs only locally (FR-30, FR-31).
+6. **Resolution:** with the Access code from the submission she opens the Hosted version and passes **Tilgangskode (S04)**. The Hosted version is a skeleton with no AI and no accounts (D23), so the flow runs only locally (FR-30, FR-31).
 
 - **Edge case:** she pastes her own Job ad in Test mode → the score still works (with code-only Keywords, FR-5b, and the «Mindre presist» notice), and each AI section shows «Ikke tilgjengelig i testmodus. Bruk eksempelet for å se hele flyten.» (FR-27).
 - **Failure:** she mistypes the Access code on the Hosted version → the field error «Feil tilgangskode.», with the field kept, and she tries again (FR-31).

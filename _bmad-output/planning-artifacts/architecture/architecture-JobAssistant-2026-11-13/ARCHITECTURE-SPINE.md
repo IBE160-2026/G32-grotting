@@ -4,7 +4,7 @@ type: architecture-spine
 purpose: build-substrate
 altitude: feature
 paradigm: 'modular monolith of vertical slices, each with a functional core and an imperative shell, in one Next.js app'
-scope: 'JobAssistant v1, S1–S7 (FR-1–FR-31, FR-5b, NFR-1–NFR-11): the local Test-mode run and the Vercel Hosted version (a frozen skeleton since 2026-11-19, D23)'
+scope: 'JobAssistant v1, S1–S7 (FR-1–FR-31, FR-5b, NFR-1–NFR-11): the local Test-mode run and the Vercel Hosted version (a skeleton with no AI, D23; frozen 2026-11-19, unfrozen 2026-12-09)'
 status: final
 created: '2026-11-13'
 updated: '2026-12-05'
@@ -132,7 +132,7 @@ flowchart TD
     - always: `ACCESS_CODE` (16 characters or more) and `DATABASE_URL`;
     - once `AI_PROVIDER` is set: `AI_API_KEY` and `AI_MODEL`; and `AI_API_KEY` or `AI_MODEL` without `AI_PROVIDER` is an error too;
     - once `features.accounts` is on: `ENCRYPTION_KEY` (checked by `assertEncryptionKey` at startup, not in `parseConfig`).
-  - Hosted is the frozen skeleton with no AI (D23): with no `AI_*` setting it runs in Test mode on Cached responses and the AI sections are unavailable. `TEST_MODE=true` with `APP_ENV=hosted` is a startup error.
+  - Hosted is the skeleton with no AI (D23): with no `AI_*` setting it runs in Test mode on Cached responses and the AI sections are unavailable. `TEST_MODE=true` with `APP_ENV=hosted` is a startup error.
   - Live AI means `AI_PROVIDER=openrouter` (the only accepted value), an `AI_MODEL` (an OpenRouter model id such as `anthropic/claude-sonnet-5.5`) and an `AI_API_KEY`; `AI_RETENTION_DAYS` is optional. `parseConfig` never gives `adapter = mock`; tests reach it through `createAdapter("mock")`.
   - **Local fallbacks:** a missing setting falls back and is never fatal, with one exception.
     - A missing AI key gives Test mode.
@@ -646,11 +646,11 @@ flowchart LR
     test["test container: npm test, PGlite in memory"]
   end
   subgraph Hosted["Hosted version"]
-    vercel["Vercel Hobby, functions in fra1, Node 26; frozen skeleton, no AI (D23)"] --> supa[("Supabase Postgres Free, Ireland")]
+    vercel["Vercel Hobby, functions in fra1, Node 26; skeleton, no AI (D23)"] --> supa[("Supabase Postgres Free, Ireland")]
   end
   pr["Pull request"] --> ci["GitHub Actions CI: docker compose run test, db check, build app"]
   ci -- "green, merge" --> main["main (convention, not enforced)"]
-  main -. "frozen: no automatic deploy (cut 0)" .-> vercel
+  main -. "automatic deploy (unfrozen 2026-12-09)" .-> vercel
   cron["GitHub Actions keep-alive, twice daily"] --> health["/api/health"] --> supa
 ```
 
@@ -660,12 +660,12 @@ flowchart LR
 | Local, live | `db` container | `live` | plus optional `.env` with `AI_PROVIDER`, `AI_MODEL`, `AI_API_KEY` | README section |
 | Developer loop | `db` container on `127.0.0.1:54320` | either | `.data/secrets.env`, optional `.env` | `docker compose up db` + `npm run dev` |
 | Tests and CI | PGlite 0.4.6 (Postgres 17) in memory; CI smoke run on the `db` container | `cached` or `mock`, never `live` (AD-3) | fixed test values in `vitest.config.ts` and `webServer.env` | `docker compose run --rm --build test` runs everything |
-| Hosted (`APP_ENV=hosted`) | Supabase | `cached`, `testMode`: no AI variable is set (D23) | Vercel environment variables (Production scope) | Frozen since 2026-11-19: `vercel.json` has `"framework": "nextjs"`, `"regions": ["fra1"]`, `"buildCommand": "npm run db:migrate && npm run build"` and `"git": { "deploymentEnabled": { "**": false, "main": false } }`, so a merge deploys nothing; a deploy is started by hand in Vercel (Redeploy), and its build runs `db:migrate`, then `next build` |
+| Hosted (`APP_ENV=hosted`) | Supabase | `cached`, `testMode`: no AI variable is set (D23) | Vercel environment variables (Production scope) | Frozen 2026-11-19, unfrozen 2026-12-09: `vercel.json` has `"framework": "nextjs"`, `"regions": ["fra1"]`, `"buildCommand": "npm run db:migrate && npm run build"` and `"git": { "deploymentEnabled": { "**": false, "main": true } }`, so a merge to `main` deploys; its build runs `db:migrate`, then `next build` |
 
 **Environment variables:** `APP_ENV` (`local` \| `hosted`), `TEST_MODE`, `AI_PROVIDER`, `AI_MODEL`, `AI_API_KEY`, `AI_RETENTION_DAYS`, `DATABASE_URL`, `SECRETS_FILE`, `ENCRYPTION_KEY`, `ACCESS_CODE`, `FEATURE_ACCOUNTS`, `FEATURE_GAPS`, `FEATURE_REWORDING`, `FEATURE_KEYWORD_FALLBACK`.
 
 **Operations**
-- **Cut 0** (PRD §5.1) **taken 2026-11-19** (D23): `main` is `false` in `git.deploymentEnabled`. The Hosted version stays at its last deploy, a skeleton with no AI and accounts off. A merge to `main` deploys nothing; to deploy again, set it back to `true` (and change `scripts/hosted-config.test.ts`).
+- **Cut 0** (PRD §5.1) **taken 2026-11-19 and reversed 2026-12-09** (D23): `main` was `false` in `git.deploymentEnabled`; it is `true` again, so a merge to `main` deploys the Hosted skeleton (no AI, accounts off). The skeleton rule of D23 stands.
 - **Keep-alive:** a cron calls `/api/health` twice a day, so the Free Supabase project doesn't pause; it pauses after 7 days without activity. GitHub disables scheduled workflows after 60 days without repository activity, so check that `keep-alive.yml` is still enabled when grading starts.
 - **Spending limit:** set a monthly limit with the AI provider when the key is created (NFR-8).
 - **Monitoring and backups:** none. Vercel's function logs are the only monitoring, and there are no backups.
@@ -733,7 +733,7 @@ Recorded 2026-11-30 (Story 7.4), where the delivered tree differed from the text
 - Tests: there is no Vitest setup file; `shared/server/db.ts` migrates each in-memory database when it first opens it.
 - Tests: `playwright.config.ts` starts ten web servers (ports 3100–3109), not one, all on `pglite://memory`: four in Test mode, four with `TEST_MODE=false` and a made-up AI key (these set no `E2E=1`), and two as Hosted. Their feature flags differ, and only the first builds the app.
 - Route inventory: step 6 also has `GET /api/applications/next`, `GET /api/applications/count` and `GET /api/applications/[id]/letter`.
-- Deployment: `vercel.json` has `git.deploymentEnabled.main` `false`, because Hosted is frozen (Cut 0, D23 option (a)).
+- Deployment: `vercel.json` has `git.deploymentEnabled.main` `true` again (2026-12-09); Hosted is a skeleton with no AI (D23), no longer frozen.
 - Stack: `ai` is 7.0.176 and `docx` 9.16.0; the AI provider package is `@openrouter/ai-sdk-provider` 3.1.0, and the two bake-off packages are removed; `fflate` 0.8.3 is a development dependency for tests.
 
 ## Deferred
@@ -745,5 +745,5 @@ Recorded 2026-11-30 (Story 7.4), where the delivered tree differed from the text
 | Vocabulary contents and size | Done in Epic 2 (`data/vocabulary/nb.json`, versioned). The Norwegian ESCO backup list was not built; the vocabulary is the curated list only. | Epic 2 |
 | Prompt wording | Done: `gaps-4`, `keywords-1`, `letter-1` (versioned by AD-15; locked until the final runs of Story 7.1 are recorded). | Epics 3–5 |
 | Login rate limiting | **Not built:** no story needed it (two users, and a random Access code of 16 or more characters). It, AAD for the ciphertext and a tab-synchronised session would be needed before accounts are ever switched on on Hosted. | Epic 6 |
-| DPA records | Recorded 2026-11-15 in `docs/qa/hosted-deployment.md` §1: Vercel's names Enterprise and Pro, not Hobby, so the README run is the delivery and Hosted is a frozen skeleton (D23); Supabase's makes no difference between plans. Helene's confirmation in the dashboards is open. | Helene |
+| DPA records | Recorded 2026-11-15 in `docs/qa/hosted-deployment.md` §1: Vercel's names Enterprise and Pro, not Hobby, so the README run is the delivery and Hosted is a skeleton with no AI (D23); Supabase's makes no difference between plans. Helene's confirmation in the dashboards is open. | Helene |
 | Key rotation, backups, uptime monitoring | Out of scope: fictional data, deleted at course end (addendum §2.6). | after v1 |

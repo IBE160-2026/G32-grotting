@@ -8,12 +8,12 @@ web
 
 ## Stack
 
-Next.js 16 with TypeScript on Node.js 26 LTS, a frozen Hosted skeleton on Vercel (Hobby, Frankfurt functions, no AI) with Supabase Postgres 17 in Ireland. The local run and the tests run in Docker Compose (app + Postgres 17 container), and Docker is the one prerequisite for the Examiner. Biome for lint and format; Vitest and Playwright with axe for tests. Decided in the architecture spine of 2026-11-13 (explained in `docs/architecture.md`), not by this design round. The UI is built (matched to the delivered app 2026-12-05).
+Next.js 16 with TypeScript on Node.js 26 LTS, a Hosted skeleton on Vercel (Hobby, Frankfurt functions, no AI) with Supabase Postgres 17 in Ireland. The local run and the tests run in Docker Compose (app + Postgres 17 container), and Docker is the one prerequisite for the Examiner. Biome for lint and format; Vitest and Playwright with axe for tests. Decided in the architecture spine of 2026-11-13 (explained in `docs/architecture.md`), not by this design round. The UI is built (matched to the delivered app 2026-12-05).
 
 ## Users
 
 - **Primary: the Student.** A Norwegian student or recent graduate applying for their first full-time job. Their CV is built from courses, group projects, part-time jobs and volunteering, described in academic language. They have just found an ad they want to apply for, usually on a laptop, sometimes on a phone. They want to know quickly how well the CV matches and why, describe experience they already have in the employer's words without lying, and get a letter draft that is about them, not generic. They must be able to defend every claim in a job interview.
-- **Secondary: the Examiner (IBE160 *sensor*).** Grades the course project. Runs the app from the README on a clean machine with no API key (Test mode, the «Bruk eksempelet» Example pair), can open the Hosted version (a frozen skeleton with no AI) with an Access code, and traces features back to PRD requirement IDs. Has about 15–20 minutes per project.
+- **Secondary: the Examiner (IBE160 *sensor*).** Grades the course project. Runs the app from the README on a clean machine with no API key (Test mode, the «Bruk eksempelet» Example pair), can open the Hosted version (a skeleton with no AI) with an Access code, and traces features back to PRD requirement IDs. Has about 15–20 minutes per project.
 - **Not users in v1:** experienced professionals and career changers, recruiters, employers, career centres, and anyone needing an English or nynorsk interface. Only the developer and the Examiner can reach the Hosted version.
 
 ## Product Purpose

@@ -5,7 +5,7 @@ import { z } from "zod";
 // overrides them.
 export const FEATURE_DEFAULTS = {
   // On since Story 6.12 (D23): a local run has accounts, Profil and Historikk.
-  // The default never applies on Hosted, which stays frozen with accounts off
+  // The default never applies on Hosted, which stays a skeleton with accounts off
   // and no `ENCRYPTION_KEY`: only an explicit FEATURE_ACCOUNTS=true can turn
   // them on there, and then the missing key stops startup (`assertEncryptionKey`).
   accounts: true,
@@ -167,7 +167,7 @@ export function parseConfig(env: Record<string, string | undefined>): Config {
         "Invalid configuration: TEST_MODE cannot be true on Hosted",
       );
     }
-    // Hosted is the frozen skeleton with no AI (D23). A half-set AI config
+    // Hosted is the skeleton with no AI (D23). A half-set AI config
     // there is a mistake, so it fails at startup and names the setting, never
     // its value. A complete one (provider, key and model) is accepted here: it
     // is the deploy that keeps AI off Hosted (`vercel.json`, no `AI_*` in
@@ -236,7 +236,7 @@ export function parseConfig(env: Record<string, string | undefined>): Config {
     rewording: hosted
       ? false
       : (e.FEATURE_REWORDING ?? FEATURE_DEFAULTS.rewording),
-    // Hosted is the frozen skeleton with no AI and no Student data (D23), so
+    // Hosted is the skeleton with no AI and no Student data (D23), so
     // the Keyword fallback is off there whatever the environment says.
     keywordFallback: hosted
       ? false
