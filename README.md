@@ -111,7 +111,7 @@ For Docker, put the AI settings and `TEST_MODE` in `.env`; one set only in your 
 
 ## Hosted version
 
-A copy of the app runs on Vercel (functions in Frankfurt) with a Supabase database (in Ireland), closed with an Access code, at <https://g32-grotting.vercel.app/>. It is a frozen skeleton only: the Access code gate and the app shell, with no AI. Automatic deploys are off, so it does not show what is delivered here. Vercel's data processing agreement names the Enterprise and Pro plans, not Hobby, so the delivery is the run above, not this copy (PRD §5.1, D23). The Access code comes with the submission and is never committed. It stays closed with accounts off: no Student data is stored there. Set-up, the data processing agreement record and the manual checks are in [`docs/qa/hosted-deployment.md`](docs/qa/hosted-deployment.md).
+A copy of the app runs on Vercel (functions in Frankfurt) with a Supabase database (in Ireland), closed with an Access code, at <https://g32-grotting.vercel.app/>. It is a skeleton only: the Access code gate and the app shell, with no AI. It was frozen from 2026-11-19 and unfrozen on 2026-12-09: a merge to `main` deploys it again, so it runs the delivered commit, but it still shows no AI. Vercel's data processing agreement names the Enterprise and Pro plans, not Hobby, so the delivery is the run above, not this copy (PRD §5.1, D23). The Access code comes with the submission and is never committed. It stays closed with accounts off: no Student data is stored there. Set-up, the data processing agreement record and the manual checks are in [`docs/qa/hosted-deployment.md`](docs/qa/hosted-deployment.md).
 
 ## Accepted limits
 

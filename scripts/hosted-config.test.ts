@@ -17,9 +17,9 @@ describe("FR-30 vercel.json", () => {
     expect(vercel.buildCommand).toBe("npm run db:migrate && npm run build");
   });
 
-  it("deploys nothing: the Hosted version is frozen (cut 0, D23)", () => {
+  it("deploys only main: the Hosted version is unfrozen (cut 0 reversed, D23 skeleton kept)", () => {
     expect(vercel.git).toEqual({
-      deploymentEnabled: { "**": false, main: false },
+      deploymentEnabled: { "**": false, main: true },
     });
   });
 

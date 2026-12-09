@@ -20,9 +20,11 @@ Drafted 2026-11-15 from the public terms. **Not yet confirmed in the dashboards.
 
 **Frozen 2026-11-19 (Helene, option (a)):** `git.deploymentEnabled.main` in `vercel.json` is `false`, so no merge deploys any more and Hosted stays at its last skeleton deploy (the one from the merge of Story 3.4, PR #48, or earlier; no `AI_*` variable is set). Stories 3.12 and 6.12 in `epics.md` were rewritten to match. To confirm in Vercel: Settings → Git shows no Production deployment after this change, and Production has no `AI_*`, `FEATURE_*` or `ENCRYPTION_KEY` variable.
 
+**Unfrozen 2026-12-09 (Helene):** `git.deploymentEnabled.main` in `vercel.json` is `true` again, so a merge to `main` deploys the Production skeleton. D23 itself stands: no `AI_*`, `FEATURE_*` or `ENCRYPTION_KEY` on Production, accounts off, no Student data. The build runs `db:migrate`, so the first deploy applies migrations 0001 to 0006 to the Supabase database (tables only; nothing is written to them while accounts are off). See section 4.
+
 ## 2. Set-up (once)
 
-Do these in order. Since the freeze (2026-11-19, D23) a merge to `main` deploys nothing: the first Production build starts from the import page (Deploy) or from Vercel → Deployments → Redeploy, so finish steps 1 and 2 before that.
+Do these in order. A merge to `main` deploys again since 2026-12-09 (it deployed nothing between 2026-11-19 and then). The first Production build starts from the import page (Deploy) or from a merge to `main`, so finish steps 1 and 2 before that.
 
 ### Supabase
 
@@ -44,7 +46,7 @@ Do these in order. Since the freeze (2026-11-19, D23) a merge to `main` deploys 
 
 3. Do **not** set `AI_PROVIDER`, `AI_MODEL`, `AI_API_KEY` or any `FEATURE_*`. Without them the Hosted version runs in Test mode and the AI sections are unavailable.
 4. Settings → Git: check that only `main` deploys to Production.
-5. Press Deploy on the import page, or Redeploy the latest deployment in Vercel (a merge to `main` deploys nothing since D23). The build runs `npm run db:migrate`, then `next build`.
+5. Press Deploy on the import page, or merge to `main`, or Redeploy the latest deployment in Vercel. The build runs `npm run db:migrate`, then `next build`.
 6. If the build fails: the log names the setting («Invalid configuration: …») and never prints its value. A wrong `DATABASE_URL` fails the build at `db:migrate`. Fix the variable and redeploy.
 
 ### GitHub
@@ -80,7 +82,8 @@ FR-30 is verified by hand. This row covers the skeleton; the core-flow walk-thro
 
 - GitHub disables scheduled workflows after 60 days without repository activity. Check that `keep-alive` is still enabled when grading starts.
 - Supabase Free pauses a project after 7 days without activity; the keep-alive prevents that. A paused project is resumed in the dashboard.
-- Cut 0 (PRD §5.1): applied on 2026-11-19. `main` is `false` in `git.deploymentEnabled` in `vercel.json`, so the Hosted version stays at its last deploy. To deploy again, set it back to `true` (and the test in `scripts/hosted-config.test.ts`).
-- The Access code is handed in with the submission and never committed (NFR-7). To change it, edit `ACCESS_CODE` in Vercel and redeploy the latest deployment (Deployments → Redeploy; a merge to `main` deploys nothing since D23): a changed variable applies only to a new build. Everyone then needs the new code.
+- Cut 0 (PRD §5.1): applied on 2026-11-19 and reversed on 2026-12-09. `main` is `true` in `git.deploymentEnabled` in `vercel.json`, so a merge to `main` deploys the Hosted skeleton. To freeze again, set it to `false` (and the test in `scripts/hosted-config.test.ts`).
+- The first deploy after the unfreeze runs migrations 0001 to 0006 on the Supabase database. The architecture (AD-9) wants RLS on every table; no migration enables it (see Story 7.5). The Data API is off, so the tables are not reachable from outside the app's own `DATABASE_URL`. Check Supabase → Table Editor after the deploy.
+- The Access code is handed in with the submission and never committed (NFR-7). To change it, edit `ACCESS_CODE` in Vercel and redeploy the latest deployment (Deployments → Redeploy, or a merge to `main`): a changed variable applies only to a new build. Everyone then needs the new code.
 - `/api/health` is open without the code on purpose (the keep-alive calls it). It answers only `ok` and `hosted`.
-- Cut 0 stops deploys but not the keep-alive. Leave the keep-alive on, so the frozen Hosted version keeps a database that is not paused.
+- Leave the keep-alive on, so the Hosted version keeps a database that is not paused.
