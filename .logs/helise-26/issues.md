@@ -469,3 +469,4 @@
 - [ ] 2026-12-09 [unfreeze-hosted](922-2026-12-09-11-01-00-unfreeze-hosted.md) — etter merge: fyll sjekktabellen «Checks for the amended Hosted version» i `docs/qa/hosted-deployment.md`
 - [ ] 2026-12-09 [unfreeze-hosted](922-2026-12-09-11-01-00-unfreeze-hosted.md) — skriv tilgangskoden inn i «Refleksjonsrapport» (README peker dit); koden står ikke i repoet
 - [ ] 2026-12-09 [unfreeze-hosted](922-2026-12-09-11-01-00-unfreeze-hosted.md) — RLS er ikke slått på i noen migrasjon (AD-9-avvik), og nå ligger fiktive Student-data i tabellene (Data API er av)
+- [ ] 2026-12-09 [unfreeze-hosted](922-2026-12-09-11-01-00-unfreeze-hosted.md) — når tilgangskoden er skrevet inn i Refleksjonsrapporten: oppdater README («Hosted version»-avsnittet) med hvilket vedlegg koden ligger i, og samme henvisning i `docs/qa/hosted-deployment.md` (seksjon 4)
