@@ -80,18 +80,18 @@ The rows below record the skeleton, which was true until the amendment of 2026-1
 | Frozen version still answers (read-only) | `GET /` and `GET /api/health` with no Access code, at 12:12 (UTC+1), by Claude | pass: `/` answers 307 to `/tilgang`; `/api/health` answers 200 `{"ok":true,"data":{"hosted":true}}`. Not covered: entering the Access code or anything behind it; whether the build is unchanged since the freeze (no deployment history was read); the Vercel and Supabase dashboards. The same two requests gave the same answers on 2026-12-01 (`clean-machine-dry-run.md`) | 2026-12-05 |
 | Keep-alive enabled (read-only) | `gh workflow list --all` and `gh run list --workflow keep-alive.yml`, by Claude | pass: `keep-alive` is active; the latest run, 47458354535, was started by the schedule at 2026-12-05T00:59:58Z and succeeded. Not covered: that it stays enabled through grading (GitHub disables a scheduled workflow after 60 days without repository activity); Helene's own check on the delivery commit stays open in `repository-cleanup.md` section 6 | 2026-12-05 |
 
-**Checks for the amended Hosted version (2026-12-09).** Not done until Helene (or Claude, read-only where stated) fills the Result and Date columns.
+**Checks for the amended Hosted version (2026-12-09).** Filled on 2026-12-09 by Helene and, where marked, by Claude (read-only). The Daily-cap row is not yet checked (it takes 30 AI requests).
 
 | Check | Procedure | Result | Date |
 | --- | --- | --- | --- |
-| Production variables | Vercel → Settings → Environment Variables → Production: `APP_ENV`, `ACCESS_CODE`, `DATABASE_URL`, `ENCRYPTION_KEY`, `AI_PROVIDER`, `AI_MODEL`, `AI_API_KEY` are set; no `FEATURE_*`, no `TEST_MODE` | | |
-| Deploy is green | Vercel → Deployments: the Production deployment of the merge commit is «Ready» | | |
-| Health | `curl https://<host>/api/health` | | |
-| Register needs the code | `/registrer` with a wrong Access code is refused; with the right one an account is made | | |
-| Live AI | Log in, enter a fictional CV and a Job ad, accept the AI notice: Letter, Gap analysis and rewording come back and no «Testmodus» banner shows | | |
-| Stored fields are encrypted | Supabase → Table Editor → `profiles`: the personal fields are not readable text | | |
+| Production variables | Vercel → Settings → Environment Variables → Production: `APP_ENV`, `ACCESS_CODE`, `DATABASE_URL`, `ENCRYPTION_KEY`, `AI_PROVIDER`, `AI_MODEL`, `AI_API_KEY` are set; no `FEATURE_*`, no `TEST_MODE` | pass, by Helene's word: she set `ENCRYPTION_KEY`, `AI_PROVIDER`, `AI_MODEL` and `AI_API_KEY` before the merge. The deployment started, which needs `ACCESS_CODE`, `DATABASE_URL` and `ENCRYPTION_KEY`. Not confirmed: that no `FEATURE_*` or `TEST_MODE` is set, and that the three sensitive values are marked Sensitive | 2026-12-09 |
+| Deploy is green | Vercel → Deployments: the Production deployment of the merge commit is «Ready» | pass (Claude, read-only): the GitHub status of merge commit c7c8094 (PR #121) says «Vercel: Deployment has completed» | 2026-12-09 |
+| Health | `curl https://<host>/api/health` | pass (Claude): 200 `{"ok":true,"data":{"hosted":true}}`; `/registrer`, `/logg-inn` and `/` also 200, and no «Testmodus» text on `/` | 2026-12-09 |
+| Register needs the code | `/registrer` with a wrong Access code is refused; with the right one an account is made | pass (Helene): a wrong Access code is rejected; with the right one the account is made and she lands on Profil with an empty CV field, as `register-form.tsx` sends a new account to `/profil` | 2026-12-09 |
+| Live AI | Log in, enter a fictional CV and a Job ad, accept the AI notice: Letter, Gap analysis and rewording come back and no «Testmodus» banner shows | pass (Helene): with a fictional CV and Job ad. Which parts she looked at is not recorded here | 2026-12-09 |
+| Stored fields are encrypted | Supabase → Table Editor → `profiles`: the personal fields are not readable text | pass (Helene): the personal fields in `profiles` show as random strings | 2026-12-09 |
 | Daily cap | 30 AI requests a day per account (FR-25); the 31st is refused | | |
-| OpenRouter limit | The OpenRouter key has a spending limit (NFR-8) | | |
+| OpenRouter limit | The OpenRouter key has a spending limit (NFR-8) | pass (Helene): a limit of about 20 USD a month; 3.13 USD used so far (6.3 %) | 2026-12-09 |
 
 `regions` in `vercel.json` sets where the functions run. The Access-code gate and every API route run there. Static files come from Vercel's CDN and hold no Student data.
 
