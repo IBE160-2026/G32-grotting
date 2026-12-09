@@ -309,7 +309,7 @@ sequenceDiagram
     - `DATABASE_URL` points at the session pooler (port 5432), opened with `{ max: 1, idle_timeout: 20 }`. The transaction pooler is never used, because postgres-js pipelining there can return mismatched rows.
     - The Vercel build step runs the migrations over the same URL.
     - `DATABASE_URL` is set only for Vercel's Production environment.
-  - **Supabase settings:** a plain database. The Data API is off, `supabase-js` is not used, and the project's automatic RLS for new tables is on with no policies (a dashboard setting; no migration enables RLS itself, and nothing in the repository can show the dashboard setting).
+  - **Supabase settings:** a plain database. The Data API is off, `supabase-js` is not used, and the project's automatic RLS for new tables is on with no policies (a dashboard setting that nothing in the repository can show; as built, migration 0007 of 2026-12-09 also enables RLS on all seven tables, each table says `enableRLS()` in its `schema.ts`, and `src/shared/server/rls.test.ts` checks it).
 
 ### AD-10 — Data ownership and isolation
 

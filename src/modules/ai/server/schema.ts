@@ -11,4 +11,4 @@ export const aiUsage = pgTable(
     count: integer("count").notNull().default(0),
   },
   (table) => [primaryKey({ columns: [table.scope, table.day] })],
-);
+).enableRLS();

@@ -45,4 +45,4 @@ export const applications = pgTable(
   (table) => [
     unique("applications_student_id_seq_unique").on(table.studentId, table.seq),
   ],
-);
+).enableRLS();

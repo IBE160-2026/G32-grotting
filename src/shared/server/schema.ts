@@ -14,4 +14,4 @@ export const localMeta = pgTable(
       .defaultNow(),
   },
   (table) => [check("local_meta_single_row", sql`${table.id} = 1`)],
-);
+).enableRLS();
