@@ -49,6 +49,24 @@ Setup creates a ready-made user when the app starts (`docker compose up`), so yo
 
 The Profile holds the Example pair's CV, saved encrypted like any other Profile CV. Setup puts that CV back on every start. Both values are made up and work only against the local database.
 
+### Run with your own API key (live AI)
+
+The app needs **no key** to run (Test mode, above). To try it with live AI, you need **one key**: an [OpenRouter](https://openrouter.ai/) API key, made at <https://openrouter.ai/keys> (paid models are billed to the account, so it needs credit). No other key or account is needed: not an OpenAI, Anthropic or Google key, and nothing for the database or login.
+
+1. In the folder that holds `compose.yaml`, create a file named `.env` (copy `.env.example`, or make an empty file) with these three lines:
+
+   ```
+   AI_PROVIDER=openrouter
+   AI_MODEL=anthropic/claude-sonnet-5.5
+   AI_API_KEY=<your OpenRouter key>
+   ```
+
+   Write the key without quotes or spaces. `AI_PROVIDER` must be exactly `openrouter`, and `AI_MODEL` can be any OpenRouter model id.
+2. If you have run the app before, run `docker compose down -v` first (it deletes the local data), so no saved keyword list from Test mode is reused.
+3. Run `docker compose up --build` and open <http://localhost:3000>. The «Testmodus» banner is gone when the key is picked up. Log in as the test user and press «Bruk eksempelet», or register and use your own CV and ad. Before anything is sent, the app shows a notice about what leaves your machine; press «Godta og fortsett».
+
+If the banner is still there, one of the three lines is missing or misspelled, or `.env` is not next to `compose.yaml`. `TEST_MODE=true` in `.env` also forces Test mode. A key exported only in your shell does not reach the app; it has to be in `.env`. Never commit `.env` (it is in `.gitignore`). All variables are listed under [Environment variables and live AI](#environment-variables-and-live-ai), together with what is sent to the AI provider.
+
 ## The two journeys
 
 The journeys are UJ-1 and UJ-3 of the PRD. The Example pair is a made-up CV and job ad in [`data/fixtures/example-nordic-digital/`](data/fixtures/example-nordic-digital/).
@@ -85,15 +103,7 @@ Without an AI key (Test mode), use the Example folder, or the AI sections say «
 
 **What leaves your machine with live AI:** your CV text and the job ad (with the job title and employer) are sent to OpenRouter, which passes them on to Google (Vertex AI) or Amazon (Bedrock), where the model runs. Email addresses and phone numbers are removed from the CV text first. To pick out keywords, only the job ad is sent, never the CV. In Test mode nothing is sent.
 
-**To run with live AI**, copy `.env.example` to `.env` (next to `compose.yaml`), add these three lines and run `docker compose up --build` again:
-
-```
-AI_PROVIDER=openrouter
-AI_MODEL=anthropic/claude-sonnet-5.5
-AI_API_KEY=<your OpenRouter key>
-```
-
-The «Testmodus» banner is then gone. Live requests are paid from your OpenRouter account. A new application uses up to three (keywords, letter, gap analysis), a retry or a new draft uses more, and each account has at most 30 a day. The only valid `AI_PROVIDER` is `openrouter`, `AI_API_KEY` must be an OpenRouter key and `AI_MODEL` an OpenRouter model id; any other provider fails after a Daily-cap slot is used. Never commit `.env`. The test command does not read it.
+**To run with live AI**, follow [Run with your own API key](#run-with-your-own-api-key-live-ai). With it on, the «Testmodus» banner is gone. Live requests are paid from your OpenRouter account. A new application uses up to three (keywords, letter, gap analysis), a retry or a new draft uses more, and each account has at most 30 a day. The only valid `AI_PROVIDER` is `openrouter`, `AI_API_KEY` must be an OpenRouter key and `AI_MODEL` an OpenRouter model id; any other provider fails after a Daily-cap slot is used. Never commit `.env`. The test command does not read it.
 
 | Variable | Meaning | Do you set it? |
 |---|---|---|
